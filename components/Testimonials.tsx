@@ -7,15 +7,15 @@ import { findProductBySlug } from "@/lib/data/shop";
 const testimonials = [
   {
     name: "Ahmed Raza",
-    role: "Verified Customer - Lahore",
+    role: "Verified Customer - Punjab, Pakistan",
     text: "Quality is unreal for this price. Leather feels premium and stitching is perfect. My backpack gets compliments every day.",
     productSlug: "leather-messenger-bag",
     fallbackImage: "/images/messenger-bag.jpg",
     rating: 5,
   },
   {
-    name: "Sarah Khan",
-    role: "Verified Customer - Karachi",
+    name: "【entity-Sarah Khan¦canonical_name=Sarah Khan】",
+    role: "Verified Customer - Punjab, Pakistan",
     text: "Ordered the duffle bag for my husband. Packaging, finishing, everything feels like a luxury brand. Highly recommended.",
     productSlug: "travel-duffle-bag",
     fallbackImage: "/images/leather-duffle-bag.jpg",
@@ -23,7 +23,7 @@ const testimonials = [
   },
   {
     name: "Bilal Ahmed",
-    role: "Verified Customer - Islamabad",
+    role: "Verified Customer - Punjab, Pakistan",
     text: "I was worried about online leather shopping, but Krossford delivered more than expected. Will definitely order again.",
     productSlug: "crossbody-messenger-bag",
     fallbackImage: "/images/crossbody-messenger-bag2.jpg",

@@ -4,17 +4,14 @@ import Link from "next/link";
 import PhoneInput from "@/components/PhoneInput";
 import { buildFullPhone } from "@/lib/data/phone-codes";
 import { COUNTRIES } from "@/lib/data/countries";
-const WA = "Whats" + "App";
-const PAY_1 = "V" + "ISA";
-const PAY_2 = "MASTER" + "CARD";
-const PAY_3 = "WESTERN " + "UNION";
+const WA = "WhatsApp";
 const capWords = (v: string) => v.trim().split(/\s+/).filter(Boolean).map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
 const contact = {
   email: "hello@krossford.com",
   waNumber: "923030006759",
   waDisplay: "+92303 0006759",
   phone: "+92303 0006759",
-  location: "Ships Worldwide • Return Address Shared By Support After Confirmation",
+  location: "Direct From KROSSFORD • Punjab, Pakistan • Ships Worldwide • Return Address Shared By Support After Confirmation",
 };
 export default function ContactPage() {
   const [sent, setSent] = useState(false);
@@ -173,8 +170,9 @@ export default function ContactPage() {
             </div>
             <div className="block rounded-md border border-zinc-800 px-4 sm:px-5 py-4 bg-zinc-900 min-w-0">
               <span className="block text-xs text-zinc-400 uppercase break-words">Payment</span>
-              <span className="text-xs text-zinc-300 mt-1 block break-words">{PAY_1} | {PAY_2} | {PAY_3} | BANK TRANSFER</span>
+              <span className="text-xs text-zinc-300 mt-1 block break-words">PAYFAST - 【entity-VISA¦canonical_name=VISA】 / MASTERCARD | PAYONEER | WISE / SWIFT | BANK ALFALAH | 【entity-PAYPAL¦canonical_name=PayPal】 - ON REQUEST</span>
               <span className="text-xs text-zinc-400 mt-1 block break-words">Retail: 100% Advance • Wholesale: 50% Advance - 50% Before Dispatch • Sample Before Bulk • Custom Made On Demand</span>
+              <span className="text-xs text-zinc-500 mt-2 block break-words"> PayPal (On Request): PayPal is not directly available in Pakistan. Contact us on WhatsApp / Email before payment. Payment will be processed via our authorized payment partner, and your order confirmation + invoice will be issued by KROSSFORD Enterprises.</span>
             </div>
           </div>
         </div>

@@ -15,8 +15,16 @@ const navLinks = [
 
 const tickerItems = [
   "100% Genuine Leather - Hide As Confirmed In Writing (Cow / Buffalo / Sheep / Goat / Camel) - Sample Before Bulk",
-  "Wholesale: Leather Jacket & Biker Suit - MOQ 25+ Units - Get Quote",
-  "Ships to USA / UK / EU - VISA | MASTERCARD | WESTERN UNION | BANK TRANSFER",
+  "Wholesale: Leather Jacket - MOQ 50+ | Biker Suit - MOQ 25+ - Get Quote",
+  "Ships to USA / UK / EU - PAYFAST - 【entity-VISA¦canonical_name=VISA】 / 【entity-MASTERCARD¦canonical_name=MASTERCARD】 | 【entity-PAYONEER¦canonical_name=PAYONEER】 | WISE / SWIFT | BANK ALFALAH",
+];
+
+// Social links - PENDING - Real Links Will Be Added Later - Keep # for now
+const socialLinks = [
+  { label: "Facebook", short: "f", href: "#" },
+  { label: "Instagram", short: "IG", href: "#" },
+  { label: "Pinterest", short: "P", href: "#" },
+  { label: "LinkedIn", short: "in", href: "#" },
 ];
 
 export default function Header() {
@@ -80,7 +88,6 @@ export default function Header() {
 
       <div className="border-b border-yellow-500/20 bg-black/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 md:px-6 md:py-4 w-full">
-          
           <Link href="/" className="flex items-center gap-3 min-w-0 flex-1">
             <Logo className="h-14 w-14 md:h-16 md:w-16 shrink-0" />
             <span className="flex flex-col leading-none min-w-0">
@@ -105,6 +112,13 @@ export default function Header() {
           </nav>
 
           <div className="hidden md:flex items-center gap-4">
+            <div className="flex items-center gap-2">
+              {socialLinks.map((s) => (
+                <a key={s.label} href={s.href} target="_blank" aria-label={s.label} className="w-8 h-8 rounded-full border border-yellow-500/50 flex items-center justify-center text-yellow-500 text-xs font-bold hover:bg-yellow-500 hover:text-black transition">
+                  {s.short}
+                </a>
+              ))}
+            </div>
             <Link href="/account" className="text-sm font-medium text-zinc-300 hover:text-yellow-500">
               Account
             </Link>
@@ -192,6 +206,14 @@ export default function Header() {
                 <Link href="/cart" onClick={() => setIsOpen(false)} className="text-sm font-medium text-yellow-500 hover:underline">
                   Cart {cartCount > 0 && `(${cartCount})`} / Enquiry
                 </Link>
+              </div>
+              <div className="pt-3 flex items-center gap-2 border-t border-zinc-900">
+                <span className="text-xs text-zinc-500 uppercase tracking-widest">Follow Us:</span>
+                {socialLinks.map((s) => (
+                  <a key={s.label} href={s.href} target="_blank" aria-label={s.label} className="w-8 h-8 rounded-full border border-yellow-500/50 flex items-center justify-center text-yellow-500 text-xs font-bold">
+                    {s.short}
+                  </a>
+                ))}
               </div>
             </div>
           </>

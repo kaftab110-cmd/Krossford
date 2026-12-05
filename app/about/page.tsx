@@ -29,7 +29,7 @@ export default function AboutUsPage() {
           </div>
           <div className="border border-zinc-800 rounded-lg p-5 bg-zinc-950">
             <p className="text-amber-400 font-bold text-sm">Sample Before Bulk</p>
-            <p className="text-zinc-400 text-xs mt-2">Pehle sample dekho, phir bulk ka faisla karo.</p>
+            <p className="text-zinc-400 text-xs mt-2">Order a paid sample first, then order bulk with confidence.</p>
           </div>
           <div className="border border-zinc-800 rounded-lg p-5 bg-zinc-950">
             <p className="text-amber-400 font-bold text-sm">Fastest Delivery</p>

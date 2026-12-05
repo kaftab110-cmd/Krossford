@@ -5,7 +5,7 @@ import { products } from "@/lib/data/shop";
 
 type Msg = { sender: "user" | "ai"; text: string; image?: string };
 
-// ===== TUMHARA BUSINESS 【entity-WhatsApp¦canonical_name=WhatsApp】 NUMBER =====
+// ===== TUMHARA BUSINESS WHATSAPP NUMBER =====
 const BUSINESS_WHATSAPP = "923030006759"; // +92303 0006759
 const WHATSAPP_LINK = `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent("Hi KROSSFORD, I want to order leather products.")}`;
 
@@ -56,8 +56,8 @@ export default function AIChatbot() {
     if (lower.includes("b2c") || lower.includes("single")) return `Single-piece orders are available, with delivery via fastest delivery.`;
     if (lower.includes("sample")) return "Paid samples are available. If you place an order, the sample price will be applied to your order.";
     if (lower.includes("shipment") || lower.includes("delivery") || lower.includes("shipping") || lower.includes("total") || lower.includes("courier")) return "Shipping and delivery charges are confirmed based on your country and are not included in the product price. Your tracking number will be shared after dispatch. Estimated Total: 12-17 Working Days.";
-    if (lower.includes("custom") || lower.includes("engrav") || lower.includes("logo") || lower.includes("design") || lower.includes("photo") || lower.includes("image") || lower.includes("glove")) return `Thanks for your design! For ${q}, custom names, engraving, and logos are available. Extra charges may apply and will be confirmed with your order. You can also send the design on WhatsApp.`;
-    if (lower.includes("payment") || lower.includes("pay")) return "Payment details will be shared on 【entity-WhatsApp¦canonical_name=WhatsApp】 after your order is confirmed. Payments are secure and protected.";
+    if (lower.includes("custom") || lower.includes("engrav") || lower.includes("logo") || lower.includes("design") || lower.includes("photo") || lower.includes("image") || lower.includes("glove")) return `Thanks for your design! For ${q}, custom names, engraving, and logos are available. Extra charges may apply and will be confirmed with your order. You can also send the design on 【entity-WhatsApp¦canonical_name=WhatsApp】.`;
+    if (lower.includes("payment") || lower.includes("pay")) return "Payment details will be shared on WhatsApp after your order is confirmed. Payments are secure and protected.";
     const found = products.find(p => lower.includes(p.name.toLowerCase().split(" ")[0]));
     if (found) return `${found.name} - $${found.price} - ${found.description || found.category}. Select a colour and add it to your cart.`;
     return "You can select a product from the Shop page and check out, or place an order on 【entity-WhatsApp¦canonical_name=WhatsApp】. Would you like information about pricing, wholesale orders, samples, or shipping?";
@@ -97,30 +97,32 @@ export default function AIChatbot() {
   return (
     <>
       {!isOpen && (
-        // WA LOCKED — Mobile pe bottom-24 (writing se upar), Laptop pe bottom-4 (waisa hi)
-        <div className="fixed right-3 bottom-24 sm:bottom-4 z-50 flex flex-col items-end gap-2">
-          <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className="w-11 h-11 sm:w-12 sm:h-12 bg-green-500 rounded-full flex items-center justify-center text-sm font-bold shadow-lg border-2 border-white" title="Chat on WhatsApp - +92303 0006759">
+        // SINGLE SOURCE - WhatsApp + AI SIRF YAHAN - page.tsx me dobara mat lagana
+        // FIXED: Mobile + Laptop dono pe same safe position - bottom-4, footer se takrayega nahi
+        <div className="fixed right-3 bottom-4 sm:right-4 sm:bottom-4 z-50 flex flex-col items-end gap-2">
+          <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className="w-11 h-11 sm:w-12 sm:h-12 bg-green-500 rounded-full flex items-center justify-center text-sm font-bold shadow-lg border-2 border-white shrink-0" title="Chat on WhatsApp - +92303 0006759">
             WA
           </a>
-          <button onClick={() => setIsOpen(true)} className="bg-black text-white px-3 py-2 rounded-full shadow-lg text-xs font-bold border border-zinc-700 whitespace-nowrap">
+          <button onClick={() => setIsOpen(true)} className="bg-black text-white px-3 py-2 rounded-full shadow-lg text-xs font-bold border border-zinc-700 whitespace-nowrap shrink-0">
             💬 Ask Krossford AI
           </button>
         </div>
       )}
       {isOpen && (
-        // CHAT BOX LOCKED — Tooti hui w- / h- class fix kar di — Ab w- h- pori hai
-        <div className="fixed right-3 bottom-4 z-50 w- max-w-[calc(100vw-24px)] h- max-h-[calc(100dvh-32px)] bg-white rounded-xl shadow-2xl flex flex-col overflow-hidden border">
-          <div className="bg-black text-white p-3 flex justify-between items-center">
-            <div>
-              <p className="text-sm font-bold">KROSSFORD AI Assistant</p>
-              <p className="text-xs text-zinc-400">Online • Replies in your language • WhatsApp +92303 0006759</p>
+        // CHAT BOX FIXED - Tooti hui w- / h- class theek ki - Ab w- / h- poori hai
+        // Mobile pe screen se bahar nahi jayega - max-w / max-h se cutting khatam
+        <div className="fixed right-3 bottom-4 z-50 w- sm:w- max-w-[calc(100vw-24px)] h- max-h-[calc(100dvh-32px)] bg-white rounded-xl shadow-2xl flex flex-col overflow-hidden border">
+          <div className="bg-black text-white p-3 flex justify-between items-center gap-2 min-w-0">
+            <div className="min-w-0">
+              <p className="text-sm font-bold truncate">KROSSFORD AI Assistant</p>
+              <p className="text-xs text-zinc-400 truncate">Online • Replies in your language • WhatsApp +92303 0006759</p>
             </div>
-            <button onClick={() => setIsOpen(false)} className="text-xl leading-none px-2">×</button>
+            <button onClick={() => setIsOpen(false)} className="text-xl leading-none px-2 shrink-0 cursor-pointer">×</button>
           </div>
-          <div className="flex-1 overflow-y-auto p-3 space-y-3 bg-zinc-50">
+          <div className="flex-1 overflow-y-auto p-3 space-y-3 bg-zinc-50 min-h-0">
             {messages.map((m, i) => (
               <div key={i} className={`flex ${m.sender === "user" ? "justify-end" : "justify-start"}`}>
-                <div className={`max-w-[80%] px-3 py-2 rounded-lg text-sm leading-relaxed whitespace-pre-line ${m.sender === "user" ? "bg-black text-white" : "bg-white border text-black"}`}>
+                <div className={`max-w-[80%] px-3 py-2 rounded-lg text-sm leading-relaxed whitespace-pre-line break-words ${m.sender === "user" ? "bg-black text-white" : "bg-white border text-black"}`}>
                   {m.image && <img src={m.image} alt="design" className="w-full rounded mb-1" />}
                   {m.text}
                 </div>
@@ -143,7 +145,7 @@ export default function AIChatbot() {
               <p className="text-xs text-zinc-500 mt-1">Image ready ✅ Now write text below and press Send</p>
             </div>
           )}
-          <div className="p-2 border-t flex gap-2 items-center bg-white">
+          <div className="p-2 border-t flex gap-2 items-center bg-white min-w-0">
             <button onClick={() => fileRef.current?.click()} className="text-lg px-1 shrink-0" title="Upload design photo">📷</button>
             <input type="file" accept="image/*" ref={fileRef} className="hidden" onChange={handleImageSelect} />
             <input ref={inputRef} type="text" value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") handleSend(); }} placeholder="Type in any language..." autoFocus className="flex-1 border rounded-full px-3 py-2 text-sm outline-none bg-white text-black min-w-0" />

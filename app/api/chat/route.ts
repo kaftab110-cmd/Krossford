@@ -23,7 +23,7 @@ function isRateLimited(ip: string): boolean {
 
 export async function POST(req: Request) {
   try {
-    // ===== RATE LIMIT CHECK - PEHLE YAHI =====
+    // ===== RATE LIMIT CHECK - FIRST =====
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
     if (isRateLimited(ip)) {
       return NextResponse.json(
@@ -42,22 +42,22 @@ export async function POST(req: Request) {
       );
     }
 
-    // ===== SAFETY: Messages zyada aayen to sirf last 15 rakho =====
+    // ===== SAFETY: Keep only last 15 messages =====
     const safeMessages = Array.isArray(messages) ? messages.slice(-MAX_MESSAGES) : [];
 
-    // FIX 1: Pehla Greeting wala message hata do, warna Gemini usi ko copy karega
+    // FIX 1: Remove first greeting message, otherwise Gemini will copy it
     const chatMessages = safeMessages.filter((m: any, index: number) => {
       if (index === 0 && m.sender === "ai") return false;
       return true;
     });
 
-    // FIX 2: TimeZone se Country nikaalo - Asia/Karachi = Pakistan
-    let countryName = userCountry || "unknown";
-    if (userCountry?.includes("Karachi") || userCountry?.includes("Lahore") || userCountry?.includes("Islamabad")) countryName = "Pakistan";
-    if (userCountry?.includes("Dubai")) countryName = "UAE";
-    if (userCountry?.includes("Riyadh")) countryName = "Saudi Arabia";
-    if (userCountry?.includes("Berlin")) countryName = "Germany";
-    if (userCountry?.includes("Paris")) countryName = "France";
+    // FIX 2: Country from frontend only - No city names, no timezone city names
+    // Frontend must send country name only (e.g. Pakistan, UAE).
+    // If a timezone string with "/" is received, ignore it - do not parse city from it.
+    let countryName = "unknown";
+    if (typeof userCountry === "string" && userCountry.trim() !== "" && !userCountry.includes("/")) {
+      countryName = userCountry.trim();
+    }
 
     // Format messages for Gemini
     const formattedContents = chatMessages.map((m: { sender: string; text: string; image?: string }) => {
@@ -79,7 +79,7 @@ export async function POST(req: Request) {
       };
     });
 
-    // FIX 3: System Prompt ab sahi jagah - systemInstruction field me
+    // FIX 3: System Prompt in correct place - systemInstruction field
     const systemInstruction = {
       parts: [
         {
@@ -95,7 +95,7 @@ export async function POST(req: Request) {
           - Reply in the customer's own language. Use the Customer Browser Language below as the main signal.
           - Location is ONLY a hint for the FIRST message, never override the customer's actual language.
           - Customer Browser Language: ${userLanguage || "unknown"}
-          - Customer Country (from timezone): ${countryName}
+          - Customer Country: ${countryName}
 
           *** BRAND RULES ***
           - BRAND NAME: KROSSFORD only. Never use "KF" or "A.H Leather".
@@ -111,6 +111,10 @@ export async function POST(req: Request) {
           - Do NOT give fixed price in chat. Say "Our team will send you wholesale quote on Email / WhatsApp".
           - Total Price = Product Price + Shipment + Delivery. Shipment/Delivery not included in product price.
           - Delivery is via fastest delivery. Never name a courier company.
+
+          *** PAYMENT RULES - LOCKED ***
+          - Primary: PayFast - Visa / Mastercard. Fallback: Payoneer - Payment Link. B2B Bulk 50+ Only: Wise / SWIFT. Bank Transfer: Bank Alfalah.
+          - PayPal (On Request): PayPal is not directly available in Pakistan. If customer asks for PayPal, say payment will be processed via our authorized payment partner, and order confirmation + invoice will be issued by KROSSFORD Enterprises. Ask customer to confirm on WhatsApp / Email before payment. Never share PayPal account details in chat.
 
           *** EXAMPLES - FOLLOW THIS ***
           - Customer: "I need 50 jackets. What is your bulk price?" -> You: "Absolutely! 50 jackets meet our MOQ of 50. Which color do you need? Our team will send you wholesale quote on WhatsApp. Shall we start with a Sample?"

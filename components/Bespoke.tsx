@@ -15,7 +15,7 @@ const images = [
   },
   {
     src: "/images/bespoke-2.jpg",
-    alt: "Pakistani Leather Artisan",
+    alt: "Krossford Leather Artisan",
   },
   {
     src: "/images/bespoke-3.jpg",
@@ -27,6 +27,12 @@ const images = [
   },
 ];
 
+// Hides - Only for material selection - Not for sale
+// LOCKED - Horse REMOVED - Horse hide raw material not available in Pakistan
+// Now only 5 hides - Cow / Buffalo / Sheep / Goat / Camel
+const hides = ["Cow", "Buffalo", "Sheep", "Goat", "Camel"];
+const colours = ["Brown", "Black", "Tan", "Natural"];
+
 export default function Bespoke() {
   return (
     <section
@@ -35,9 +41,8 @@ export default function Bespoke() {
       className="bg-zinc-950 py-24 text-white"
     >
       <div className="mx-auto grid max-w-7xl items-center justify-center gap-16 px-6 lg:grid-cols-2">
-        {/* Left Content */}
         <div className="flex flex-col items-center text-center">
-          <span className="text-sm font-semibold uppercase tracking-[0.35em] text-yellow-500">
+          <span className="text-sm font-semibold uppercase tracking-widest text-yellow-500">
             Bespoke Luxury
           </span>
 
@@ -67,16 +72,40 @@ export default function Bespoke() {
             ))}
           </ul>
 
+          <div className="mt-8 w-full max-w-xl space-y-4">
+            <div>
+              <p className="text-sm tracking-widest uppercase text-zinc-400 mb-2">Choose Your Hide — Material Selection Only</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {hides.map((h) => (
+                  <span key={h} style={{ fontSize: "12px" }} className="border border-yellow-500/40 text-yellow-500 font-bold uppercase tracking-wider px-3 py-1.5 rounded-full">{h}</span>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="text-sm tracking-widest uppercase text-zinc-400 mb-2">Choose Your Colour</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {colours.map((c) => (
+                  <span key={c} style={{ fontSize: "12px" }} className="border border-zinc-700 text-zinc-200 font-bold uppercase tracking-wider px-3 py-1.5 rounded-full">{c}</span>
+                ))}
+              </div>
+            </div>
+            <p style={{ fontSize: "12px" }} className="text-zinc-500 leading-relaxed">
+              Hides are not sold separately. Hide selection leads to custom manufacturing for your demand. Hide type is confirmed in writing before production.
+            </p>
+          </div>
+
           <Link
             href="/bespoke"
             className="mt-10 inline-flex rounded-lg bg-yellow-500 px-7 py-4 font-semibold text-black transition duration-300 hover:bg-yellow-400"
           >
             Book Private Consultation
           </Link>
+          <p style={{ fontSize: "12px" }} className="mt-3 text-zinc-500 tracking-widest uppercase">
+            Made To Order • Sample Before Bulk • Retail 12-17 Working Days • Bulk 30-45 Days After Sample Approval
+          </p>
         </div>
 
-        {/* Right Images */}
-        <div className="mx-auto grid w-full max-w-[480px] grid-cols-2 gap-5">
+        <div className="mx-auto grid w-full gap-5 grid-cols-2" style={{ maxWidth: "480px" }}>
           {images.map((image) => (
             <div
               key={image.src}

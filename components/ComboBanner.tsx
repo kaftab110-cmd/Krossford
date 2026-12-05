@@ -42,11 +42,11 @@ export default function ComboBanner() {
                 Shop Collection
               </Link>
             </div>
-            <p className="text-xs text-zinc-500 mt-4">Combo Price: $169 — Bag + Wallet • 100% Real Leather</p>
+            <p className="text-xs text-zinc-500 mt-4">Bag + Wallet • 100% Real Leather</p>
           </div>
 
           {/* RIGHT - IMAGE */}
-          <div className="relative min-h-[220px] md:min-h-[280px] bg-black">
+          <div className="relative min-h- md:min-h- bg-black">
             <img
               src="/images/wallet.jpg"
               alt="Krossford Bag + Wallet Combo"

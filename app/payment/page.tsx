@@ -4,16 +4,16 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Payment Methods | KROSSFORD Enterprises",
-  description: "Retail 100% Secure Advance Payment | Wholesale 50% Advance - 50% Before Dispatch. VISA, Mastercard, Western Union, Bank Transfer.",
+  description: "Retail 100% Secure Advance Payment | Wholesale 50% Advance - 50% Before Dispatch. PayFast 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】 PRIMARY, 【entity-Payoneer¦canonical_name=Payoneer】 FALLBACK, Wise / SWIFT B2B Bulk 50+ only, Bank Alfalah Bank Transfer, 【entity-PayPal¦canonical_name=PayPal】 On Request.",
 };
 
-// PAYMENT - FINAL - ONE TIME ALL FIXES - ENGLISH ONLY - app/payment/page.tsx
-// 1. Self-contained kar diya - Pehle content lib/data/payment se aa raha tha, ab isi file me hai
-//    Taake galat payment method kahin aur chhupa hua na reh jaye
-// 2. Payment methods - Only VISA / MASTERCARD / WESTERN UNION / BANK TRANSFER - No PayPal / Stripe / Apple Pay / Klarna
-// 3. Retail 100% Advance / Wholesale 50% Advance - 50% Before Dispatch - Clear likha
-// 4. All text English only - No Roman Urdu
-// 5. Display the estimated total delivery time without a breakdown.
+// PAYMENT - BLUEPRINT v3 - LOCKED - ENGLISH ONLY - app/payment-policy/page.tsx
+// PRIMARY: PayFast - 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】
+// FALLBACK: 【entity-Payoneer¦canonical_name=Payoneer】
+// B2B BULK 50+ ONLY: Wise / SWIFT
+// BANK TRANSFER: Bank Alfalah
+// 【entity-PayPal¦canonical_name=PayPal】: On Request only via authorized payment partner - never share 【entity-PayPal¦canonical_name=PayPal】 account details publicly
+// REMOVED: 【entity-Western Union¦canonical_name=Western Union】 - everywhere
 
 export default function PaymentPage() {
   return (
@@ -32,8 +32,15 @@ export default function PaymentPage() {
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
             <h2 className="text-lg font-semibold text-white mb-3">1. We Accept Only These Methods</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              We accept only VISA, MASTERCARD, WESTERN UNION, and BANK TRANSFER. We do not accept PayPal, Stripe, Apple Pay, Klarna, or Bancontact. If anyone asks you to pay by any other method using our name, please do not pay and contact us on WhatsApp immediately.
+              We accept only the methods below. We do not accept Stripe, Apple Pay, Klarna, or Bancontact. If anyone asks you to pay by any other method using our name, please do not pay and contact us on WhatsApp immediately.
             </p>
+            <ul className="mt-4 space-y-3 text-xs sm:text-sm text-zinc-300">
+              <li><strong className="text-white">PRIMARY — PayFast:</strong> 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】. For retail and wholesale orders.</li>
+              <li><strong className="text-white">FALLBACK — Payoneer:</strong> If PayFast is not available for your order, we will share Payoneer details.</li>
+              <li><strong className="text-white">B2B BULK 50+ ONLY — Wise / SWIFT:</strong> For B2B bulk orders of 50+ units only. Not for retail single-piece orders.</li>
+              <li><strong className="text-white">BANK TRANSFER — Bank Alfalah:</strong> Direct bank transfer. Details are shared after you confirm your order on WhatsApp.</li>
+              <li><strong className="text-white">PayPal — On Request Only:</strong> PayPal is not directly available in Pakistan. If you prefer PayPal, please contact us on WhatsApp / Email before payment. Payment will be processed via our authorized payment partner, and your order confirmation + invoice will be issued by KROSSFORD Enterprises. Please do not send payment without confirming with us first.</li>
+            </ul>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
@@ -67,7 +74,7 @@ export default function PaymentPage() {
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
             <h2 className="text-lg font-semibold text-white mb-3">6. Delivery Time</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              Estimated Total: 12-17 Working Days.
+              Retail Estimated Total: 12-17 Working Days. Bulk Production: 30-45 Days After Sample Approval.
             </p>
           </section>
 

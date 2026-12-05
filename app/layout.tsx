@@ -48,20 +48,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${brandFont.variable} overflow-x-hidden overflow-x-clip max-w-full`}>
+    <html lang="en" className={`${brandFont.variable} overflow-x-clip`}>
       <body
-        className="bg-black text-white min-h-screen w-full min-w-0 overflow-x-hidden overflow-x-clip max-w-full antialiased flex flex-col justify-between selection:bg-[#D4AF37] selection:text-black"
+        className="bg-black text-white min-h-screen w-full min-w-0 overflow-x-clip antialiased flex flex-col selection:bg-[#D4AF37] selection:text-black"
         style={{ fontFamily: "var(--font-brand), 'Playfair Display', Georgia, serif" }}
       >
-        <div className="w-full min-w-0 overflow-x-clip flex-1">
+        <div className="w-full min-w-0 overflow-x-clip flex-1 flex flex-col">
           <Navbar />
-          {/* ALL DEVICES SUPPORTED - Navbar ab 2 lines ka hai, is liye padding bhi har device ke hisaab se - warna Hero wala KROSSFORD Navbar ke neeche chhup ke kata hua lagega */}
-          {/* Mobile 92px / Tablet 112px / Laptop-Desktop 132px */}
-          <div className="w-full min-w-0 overflow-x-clip pt- sm:pt- md:pt- lg:pt-">
+          {/* FIXED: pt- wali tooti line hata di - Navbar sticky hai, isliye upar extra padding nahi chahiye. Ab page Navbar ke neeche se seedha shuru hoga. */}
+          <div className="w-full min-w-0 overflow-x-clip flex-1">
             {children}
           </div>
         </div>
         <Footer />
+        {/* SINGLE SOURCE: WhatsApp + AI Chatbot SIRF yahan se aayega. page.tsx se dobara mat lagana, warna double ho jayega. */}
         <AIChatbot />
       </body>
     </html>

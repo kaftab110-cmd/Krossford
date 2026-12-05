@@ -1,10 +1,10 @@
 // lib/data/homepage.ts - FIXED - RETAIL + WHOLESALE - Since 2025
 // FIXES:
-// 1. Repetitive "100% Genuine Leather - Hide As Confirmed..." - 7 baar tha - AB SIRF 1 BAAR - Hero me - Baaki jagah dobara NAHI
-// 2. "Made in Pakistan" KHATAM - Manufacturing kahin se bhi ho sakti hai - Customer-facing me location fix NAHI karte - Sirf KROSSFORD
-// 3. Video SEO Keywords - Natural tarike se - Full-Grain / Vegetable-Tanned / Handcrafted / Handmade / Custom Design / Sample Before Bulk / Leather Care
-// 4. No third-party mention - Sirf KROSSFORD - Koi partner / manufacturer / Sialkot / Turkey ka zikr NAHI
-// 5. Structure SAME hai - Koi key delete NAHI ki - Sirf text saaf kiya - Taake koi component na toote
+// 1. Repetitive "100% Genuine Leather - Hide As Confirmed..." - Was 7 times - NOW ONLY 1 TIME - In Hero - Not repeated elsewhere
+// 2. "Made in Pakistan" REMOVED - Manufacturing can be anywhere - Do not fix location on customer-facing pages - Only KROSSFORD
+// 3. Video SEO Keywords - Natural way - Full-Grain / Vegetable-Tanned / Handcrafted / Handmade / Custom Design / Sample Before Bulk / Leather Care
+// 4. No third-party mention - Only KROSSFORD - No partner / manufacturer / specific city / country mention
+// 5. Structure SAME - No key deleted - Only text cleaned - So no component breaks
 
 export const hero = {
   title: "KROSSFORD",
@@ -45,7 +45,7 @@ export const craftsmanshipSection = {
   image: "/images/belt.jpg",
   items: [
     { id: 1, title: "Full-Grain Leather", description: "Full-grain leather that ages beautifully and lasts for years.", image: "/images/belt.jpg" },
-    { id: 2, title: "Handicraft", description: "Strong hand-finishing, careful hand-finishing, long life.", image: "/images/wallet.jpg" },
+    { id: 2, title: "Handicraft", description: "Strong hand-finishing, careful detailing, long life.", image: "/images/wallet.jpg" },
     { id: 3, title: "Custom Logo", description: "Name / Logo Engraving Available", image: "/images/belt.jpg" },
   ],
   features: ["Full-Grain Leather", "Handicraft", "Sample Before Bulk", "Custom Logo Available"],
@@ -71,7 +71,7 @@ export const featuredProductsSection = {
 };
 
 export const footerInfo = {
-  payments: "VISA | MASTERCARD | WESTERN UNION | BANK TRANSFER / T/T",
+  payments: "PAYFAST - VISA / MASTERCARD | PAYONEER | WISE / SWIFT - B2B BULK 50+ ONLY | BANK ALFALAH - BANK TRANSFER | PAYPAL - ON REQUEST VIA AUTHORIZED PARTNER",
   paymentNote: "Retail: 100% Secure Advance Payment | Wholesale: 50% Advance - 50% Before Dispatch",
   copyright: "© 2025 KROSSFORD ENTERPRISES",
 };

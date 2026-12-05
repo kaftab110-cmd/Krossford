@@ -42,6 +42,16 @@ export const shippingContent = {
       ]
     },
     {
+      heading: "Bulk Export - FOB / CIF (Incoterms 2020)",
+      paragraphs: [
+        "Like other Pakistani exporters, bulk goods are first checked against your approved sample, then packed in export cartons.",
+        "Customs clearance and container stuffing are done at the Dry Port close to our facility, where the container is sealed. The sealed container then moves to Karachi Port without reopening, for loading onto the vessel.",
+        "FOB Karachi: Our responsibility is up to loading onto the vessel at Karachi Port. After loading, Buyer is responsible for Sea Freight, Marine Insurance, Import Clearance, Duties, and Taxes at your port.",
+        "CIF Your Port (on request for established buyers): We also arrange Sea Freight and Marine Insurance to your port. Risk still transfers to the Buyer once goods are loaded on board at origin. Import Clearance, Duties, and Taxes at your port remain the Buyer's responsibility.",
+        "DDP is not offered because we cannot confirm Duty and Tax in your country in advance."
+      ]
+    },
+    {
       heading: "Customs, Import Duties and Taxes",
       paragraphs: [
         "International shipments may be subject to customs duties, import taxes, clearance fees, and other destination-related charges.",
@@ -52,7 +62,7 @@ export const shippingContent = {
     {
       heading: "Tracking and Delivery Updates",
       paragraphs: [
-        "Ships via DHL Express - Tracking Provided.",
+        "Ships via 【entity-DHL Express¦canonical_name=DHL】 - Tracking Provided.",
         "Tracking details will be shared when provided by the selected courier.",
         "KROSSFORD will communicate material shipment updates and provide reasonable tracking assistance to customers and buyers.",
         "For any tracking help, WhatsApp us: +92303 0006759"

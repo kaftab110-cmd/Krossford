@@ -29,10 +29,6 @@ export default function Reviews() {
     update(); window.addEventListener("resize", update); return () => window.removeEventListener("resize", update);
   }, []);
   const maxIndex = Math.max(0, REVIEWS.length - perView);
-  useEffect(() => {
-    const t = setInterval(() => { if (Date.now() < pausedUntil.current) return; setIndex((p) => (p >= maxIndex ? 0 : p + 1)); }, 4000);
-    return () => clearInterval(t);
-  }, [maxIndex]);
   const go = (dir) => { pausedUntil.current = Date.now() + 8000; setIndex((p) => Math.max(0, Math.min(maxIndex, p + dir))); };
   const handleSubmit = (e) => { e.preventDefault(); const lines = ["NEW REVIEW FOR APPROVAL - KROSSFORD", "", "Name: " + form.name, "City: " + form.city, "Product: " + form.product, "Rating: " + form.stars + " / 5", "Order Ref: " + (form.orderRef || "Not provided"), "Review: " + form.text]; const msg = encodeURIComponent(lines.join("\n")); window.open("https://wa.me/923030006759?text=" + msg, "_blank"); setSent(true); setOpen(false); };
   if (sent) return (<div className="max-w-lg mx-auto bg-zinc-900 border border-amber-500/30 rounded-xl p-6 mt-8 text-center"><p className="font-bold text-lg text-white">WhatsApp Ready — Please Press Send ✅</p><p className="text-sm text-zinc-400 mt-2">Your review is ready in WhatsApp. Please press Send there to complete it. It will appear after approval. Only real orders will be approved.</p><button onClick={() => { setSent(false); setForm({ name: "", city: "", product: "Leather Tote Bag", stars: 5, orderRef: "", text: "" }); }} className="mt-4 text-sm underline text-zinc-300 hover:text-amber-400">Write another review</button></div>);
@@ -43,7 +39,7 @@ export default function Reviews() {
         <div className="flex transition-transform duration-500 ease-out" style={{ transform: `translateX(-${index * (100 / perView)}%)` }}>
           {REVIEWS.map((r) => (
             <div key={r.name} className="shrink-0 px-2" style={{ width: `${100 / perView}%` }}>
-              <div className="bg-white text-black rounded-xl p-5 h-full flex flex-col min-h- shadow-lg">
+              <div className="bg-white text-black rounded-xl p-5 h-full flex flex-col shadow-lg">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
                     <span className={`w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${getAvatarColor(r.name)}`}>{getInitials(r.name)}</span>
@@ -52,7 +48,7 @@ export default function Reviews() {
                   <span className="text-red-500 text-xs font-bold shrink-0">★ {r.stars}/5</span>
                 </div>
                 <p className="text-sm text-zinc-800 leading-relaxed mt-4 flex-1">&ldquo;{r.text}&rdquo;</p>
-                <p className="text- text-zinc-500 tracking-widest uppercase mt-4">{r.city} • {r.product} • Early Feedback</p>
+                <p className="text-xs text-zinc-500 tracking-widest uppercase mt-4">{r.city} • {r.product} • Early Feedback</p>
               </div>
             </div>
           ))}
