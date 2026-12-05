@@ -1,58 +1,56 @@
 @import "tailwindcss";
 
+@theme {
+  --color-gold: #D4AF37;
+  --color-gold-light: #E8C15A;
+  --color-ink: #0a0a0a;
+  --color-steel: #3f3f46;
+
+  --font-brand: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
 @layer base {
-  html, body {
-    background: #0a0a0a;
+  html,
+  body {
+    background: var(--color-ink);
     color: #ffffff;
     overflow-x: hidden;
     max-width: 100vw;
     margin: 0;
     padding: 0;
     -webkit-font-smoothing: antialiased;
-  }
-
-  /* FIX 2: min-width 0 - Flex items ab shrink honge, cutting khatam */
-    * {
-    box-sizing: border-box;
-    min-width: 0;
+    font-family: var(--font-sans);
   }
 
   a {
     text-decoration: none;
   }
 
-  ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
   img {
     max-width: 100%;
     height: auto;
   }
-
-  /* FIX 3: Mobile pe zyada tracking auto kam ho jayegi - poori site ke liye */
-  @media (max-width: 640px) {
-    .tracking-\[0\.3em\],
-    .tracking-\[0\.35em\],
-    .tracking-\[0\.4em\],
-    .tracking-widest {
-      letter-spacing: 0.08em !important;
-    }
-    .tracking-\[0\.2em\],
-    .tracking-\[0\.25em\] {
-      letter-spacing: 0.1em !important;
-    }
-  }
 }
 
-/* KROSSFORD BRAND FONT - Layout wale variable se - Kahi bhi KROSSFORD likhna ho to className="font-brand" use karo */
+/* Sirf jahan zaroorat hai wahan min-width fix — global * pe nahi */
+.min-w-0-fix {
+  min-width: 0;
+}
+
+/* Sirf jahan zaroorat hai wahan list reset — global ul pe nahi */
+.list-reset {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* KROSSFORD BRAND FONT - Sirf headings / brand ke liye - Body pe nahi */
 .font-brand {
-  font-family: var(--font-brand), 'Playfair Display', Georgia, serif;
+  font-family: var(--font-brand);
 }
 
-/* FIX 1: Marquee Animation - Header wali ticker ab chalegi */
+/* Marquee Animation - Header wali ticker */
 @keyframes marquee {
   from {
     transform: translateX(0);
@@ -71,26 +69,21 @@
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0a0a;
+  background: var(--color-ink);
 }
 ::-webkit-scrollbar-thumb {
-  background: #3f3f46;
+  background: var(--color-steel);
   border-radius: 4px;
 }
 
-/* FIX 4: MOBILE FLOAT FIX - WhatsApp + AI button hero ke buttons ke upar na chadhen */
-/* Screenshot me "Request Sample" wala button AI patti ke neeche chhup raha tha, isi liye ye fix hai */
+/* MOBILE FLOAT FIX - Bina !important ke - Normal CSS specificity se */
 @media (max-width: 640px) {
-  /* Hero section ke neeche extra jagah - floating buttons ke liye */
   main section:first-child {
-    padding-bottom: 2.5rem !important;
+    padding-bottom: 2.5rem;
   }
-  /* Fixed wale floating buttons (【entity-WhatsApp¦canonical_name=WhatsApp】 / AI) ko thoda upar + chhota karo taake content na chhupaye */
-  .fixed.bottom-4, .fixed.bottom-5, .fixed.bottom-6 {
-    bottom: 5.5rem !important;
-  }
-  /* AI wali patti mobile pe full width na le, taake button poora dikhe */
-  [class*="Ask Krossford"] {
-    max-width: calc(100vw - 2rem) !important;
+  .fixed.bottom-4,
+  .fixed.bottom-5,
+  .fixed.bottom-6 {
+    bottom: 5.5rem;
   }
 }
