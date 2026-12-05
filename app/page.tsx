@@ -1,10 +1,7 @@
 // FOLDER: app
 // FILE: page.tsx
-// ORDER: Navbar -> ROW 1: 5 Buttons CAPSULE -> ROW 2: Bikers & Car Racing Gear CAPSULE -> CLICK PE SIRF 1 BOX KHULEGA -> BEST SELLERS 8 -> LEATHER TYPES 5 -> KROSSFORD + Our Story + Bespoke + Reviews -> Why Krossford -> Combo Deals -> Trust Boxes
-// BUTTON STYLE LOCKED: CAPSULE - rounded-full - CHOTA SIZE - h-10 - px-4 - text-xs - Upar aur Neeche dono rows SAME capsule - Reference Image wala size
-// GOOGLE STANDARD RULE LOCKED:
-//   Home / Listing card pe sirf Image + Name + View Product hota hai - Wahan ADD-ON NAHI hota
-//   ADD-ON / Frequently Bought Together sirf PRODUCT PAGE pe hota hai - Add to Cart ke neeche - Is liye Home se ADD-ON hata diya
+// ORDER: Navbar -> ROW 1: 5 Buttons CAPSULE -> ROW 2: Bikers & Car Racing Gear CAPSULE -> CLICK PE SIRF 1 BOX KHULEGA -> BEST SELLERS 8 -> LEATHER TYPES 5 -> KROSSFORD + Our Story + Bespoke + Reviews -> Retail + Wholesale Box -> Combo Deals -> Why Shop With Us (Trust Boxes)
+// BUTTON STYLE LOCKED: CAPSULE - rounded-full - h-10 - px-4 - text-xs - Upar aur Neeche dono rows SAME capsule
 // CLICK RULE: Shuru me SAB BAND - 1 button click = sirf uska box khulega - Dusra click = pehla band
 // GEAR RULE: Bikers & Car Racing Gear - Suits nahi
 // TOP 8 ONLY ON FRONT
@@ -164,7 +161,6 @@ const REAL_COMBOS = [
   { title: "Belt + Wallet Set", desc: "Belt + Wallet", slug: "combo-belt-wallet" },
 ];
 
-// CAPSULE SIZE - REFERENCE IMAGE WALA - SAB BUTTONS KE LIYE EK HI CLASS
 const CAPSULE_BTN = "h-10 w-auto shrink-0 inline-flex items-center justify-center gap-2 px-4 rounded-full border bg-zinc-950 cursor-pointer whitespace-nowrap transition-colors";
 const CAPSULE_ACTIVE = "border-yellow-600 bg-yellow-600/10";
 const CAPSULE_IDLE = "border-yellow-600/30 hover:border-yellow-600";
@@ -223,7 +219,7 @@ export default function Home() {
   return (
     <main className="bg-zinc-950 text-white min-h-screen w-full max-w-full overflow-x-clip relative box-border">
 
-      {/* ROW 1 - 5 CAPSULE BUTTONS - REFERENCE SIZE - h-10 px-4 text-xs */}
+      {/* ROW 1 - 5 CAPSULE BUTTONS */}
       <section className="mx-auto max-w-7xl w-full px-3 sm:px-4 lg:px-6 pt-3 pb-1 overflow-hidden">
         <div className="flex flex-wrap justify-center gap-2.5">
           {CATEGORY_GROUPS.map((c) => {
@@ -252,7 +248,7 @@ export default function Home() {
         )}
       </section>
 
-      {/* ROW 2 - BIKERS CAPSULE BUTTON - ROW 1 WALA HI SIZE - h-10 px-4 text-xs */}
+      {/* ROW 2 - BIKERS CAPSULE BUTTON */}
       <section className="mx-auto max-w-7xl w-full px-3 sm:px-4 lg:px-6 pt-2 pb-1 overflow-hidden">
         <div className="flex flex-wrap justify-center gap-2.5">
           {LARGE_GROUPS.map((c) => {
@@ -285,7 +281,7 @@ export default function Home() {
       {siteSettings?.sale_live === true && <SaleBanner />}
       {siteSettings?.announcements_live === true && <AnnouncementsBanner />}
 
-      {/* BEST SELLERS - SIRF VIEW BUTTON - NO ADD-ON - GOOGLE STANDARD */}
+      {/* BEST SELLERS - SIRF VIEW BUTTON - NO ADD-ON */}
       <section className="mx-auto max-w-7xl w-full px-3 sm:px-4 lg:px-6 py-6 sm:py-8 overflow-hidden">
         <div className="text-center mb-6 px-1">
           <h2 className="text-lg sm:text-xl uppercase tracking-widest break-words">Start With Our Best Sellers</h2>
@@ -331,7 +327,7 @@ export default function Home() {
                 <Link href={`/product/${p.slug}`}><h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wider mt-1 hover:text-yellow-600 leading-snug break-words">{p.name}</h3></Link>
               </div>
               <div className="mt-4 pt-3 border-t border-zinc-800">
-                <Link href={`/product/${p.slug}`} className="h-10 rounded bg-yellow-600 text-black hover:bg-yellow-200 text-xs font-bold uppercase tracking-wider flex items-center justify-center whitespace-nowrap w-full">View →</Link>
+                <Link href={`/product/${p.slug}`} className="h-10 rounded bg-yellow-600 text-black hover:bg-yellow-200 text-xs font-bold uppercase tracking-wider flex items-center justify-center w-full">View →</Link>
               </div>
             </div>
             );
@@ -342,10 +338,11 @@ export default function Home() {
         </div>
       </section>
 
+      {/* LEATHER TYPES 5 */}
       <section className="mx-auto max-w-7xl w-full px-3 sm:px-4 lg:px-6 py-6 sm:py-8 overflow-hidden">
         <div className="flex items-center gap-4 mb-4">
           <span className="h-px flex-1 bg-yellow-600/40" />
-          <p className="text-white text-xs sm:text-sm font-bold whitespace-nowrap">Select a Leather Type to craft your finished product.</p>
+          <p className="text-white text-xs sm:text-sm font-bold text-center leading-snug">Select a Leather Type to craft your finished product.</p>
           <span className="h-px flex-1 bg-yellow-600/40" />
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
@@ -359,13 +356,14 @@ export default function Home() {
               <div className="p-2 min-w-0 flex flex-col justify-center shrink-0 flex-1">
                 <p className="text-yellow-200 font-bold text-xs sm:text-sm break-words">{h.name}</p>
                 <p className="text-xs text-zinc-300 mt-1 break-words leading-snug">{h.colors}</p>
-                <p className="text-xs text-zinc-400 mt-2 border border-zinc-700 inline-block self-center px-2 py-0.5 rounded whitespace-nowrap">View Product</p>
+                <p className="text-xs text-zinc-400 mt-2 border border-zinc-700 inline-block self-center px-2 py-0.5 rounded">View Product</p>
               </div>
             </div>
           ))}
         </div>
       </section>
 
+      {/* KROSSFORD + Our Story + Bespoke + Reviews */}
       <section className="mx-auto max-w-7xl w-full px-3 sm:px-4 lg:px-6 py-8 sm:py-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 overflow-hidden">
         <div className="min-w-0 text-center lg:text-left">
           <p className="text-xs tracking-widest uppercase text-yellow-200 break-words leading-relaxed">Premium Full-Grain Leather Goods - Retail + Wholesale</p>
@@ -415,17 +413,9 @@ export default function Home() {
         </div>
       </section>
 
+      {/* RETAIL + WHOLESALE BOX - SIRF YE BOX RAHEGA */}
       <section className="mx-auto max-w-7xl w-full px-3 sm:px-4 lg:px-6 pb-8 sm:pb-10 text-center overflow-hidden">
-        <h2 className="text-yellow-200 tracking-widest uppercase font-bold break-words">Why Krossford</h2>
-        <p className="text-sm text-zinc-300 mt-2 break-words px-1">Follow us for new products, leather products and combo deals.</p>
-        <div className="flex flex-wrap justify-center gap-3 mt-3 text-yellow-200">
-          <a href="https://www.facebook.com/krossfordenterprises/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="w-8 h-8 border border-yellow-600 rounded-full flex items-center justify-center shrink-0">f</a>
-          <a href="https://www.instagram.com/krossford.enterprises/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="w-8 h-8 border border-yellow-600 rounded-full flex items-center justify-center shrink-0">◎</a>
-          <a href="https://www.pinterest.com/krossfordenterprises/" target="_blank" rel="noopener noreferrer" aria-label="Pinterest" className="w-8 h-8 border border-yellow-600 rounded-full flex items-center justify-center shrink-0">P</a>
-          <a href="https://www.linkedin.com/in/krossford-enterprises/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="w-8 h-8 border border-yellow-600 rounded-full flex items-center justify-center shrink-0">in</a>
-        </div>
-        <p className="text-sm text-zinc-400 mt-3 break-words">@krossford</p>
-        <div className="mt-6 border border-yellow-600/30 rounded-lg p-4 sm:p-6 bg-zinc-950">
+        <div className="border border-yellow-600/30 rounded-lg p-4 sm:p-6 bg-zinc-950">
           <p className="text-sm uppercase tracking-widest break-words">Retail + Wholesale Both Available</p>
           <p className="text-xs text-zinc-400 mt-2 break-words leading-relaxed">Retail: 1 Piece - Shop Directly. Wholesale: MOQ Applies - Jackets 50+, Biker Suit 25+, Bags / Belts / Wallets 100+ - White Label &amp; Custom Production.</p>
           <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 pt-3">
@@ -435,7 +425,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* COMBO DEALS - AB UPAR - WHY SHOP WITH US SE PEHLE */}
+      {/* COMBO DEALS */}
       <section className="mx-auto max-w-7xl w-full px-3 sm:px-4 lg:px-6 pt-6 pb-6 text-center overflow-hidden">
         <h2 className="text-center text-yellow-200 tracking-widest uppercase font-bold text-base sm:text-lg mb-4 break-words">Combo Deals</h2>
         <p className="text-xs text-zinc-400 mb-4 break-words">Real Combo Sets — Save More With Sets</p>
@@ -445,7 +435,7 @@ export default function Home() {
               <Link href="/combo-deals" className="flex-1">
                 <p className="text-yellow-200 font-bold text-sm break-words">{c.title}</p>
                 <p className="text-xs text-zinc-300 mt-1 break-words">{c.desc}</p>
-                <p className="text-xs font-bold text-yellow-600 uppercase tracking-widest mt-2 whitespace-nowrap">View Combo →</p>
+                <p className="text-xs font-bold text-yellow-600 uppercase tracking-widest mt-2">View Combo →</p>
               </Link>
             </div>
           ))}
@@ -453,7 +443,7 @@ export default function Home() {
         <Link href="/combo-deals" className="inline-block max-w-full bg-yellow-600 text-black text-xs uppercase tracking-widest font-bold px-6 sm:px-8 py-3 rounded hover:bg-yellow-200 mt-5 break-words">View All Combo Deals →</Link>
       </section>
 
-      {/* WHY SHOP WITH US - AB NEECHE - COMBO DEALS KE BAAD */}
+      {/* WHY SHOP WITH US - TRUST BOXES */}
       <section className="mx-auto max-w-7xl w-full px-3 sm:px-4 lg:px-6 pb-10 overflow-hidden">
         <h2 className="text-center text-yellow-200 tracking-widest uppercase font-bold text-base sm:text-lg mb-4 break-words">Why Shop With Us</h2>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
