@@ -1,7 +1,7 @@
 // FOLDER: app
 // FILE: page.tsx
 // ORDER: Navbar -> ROW 1: 5 Buttons CAPSULE -> ROW 2: Bikers & Car Racing Gear CAPSULE -> CLICK PE SIRF 1 BOX KHULEGA -> BEST SELLERS 8 -> LEATHER TYPES 5 -> KROSSFORD + Our Story + Bespoke + Reviews -> Retail + Wholesale Box -> Combo Deals -> Why Shop With Us (Trust Boxes)
-// BUTTON STYLE LOCKED: CAPSULE - rounded-full - h-10 - px-4 - text-xs - Upar aur Neeche dono rows SAME capsule
+// BUTTON STYLE LOCKED: CAPSULE - rounded- - h-10 - px-4 - text-xs - Upar aur Neeche dono rows SAME capsule - Luxury Button: bg #14110D, text #F5F1E8, hover #C9A96A
 // CLICK RULE: Shuru me SAB BAND - 1 button click = sirf uska box khulega - Dusra click = pehla band
 // GEAR RULE: Bikers & Car Racing Gear - Suits nahi
 // TOP 8 ONLY ON FRONT
@@ -161,9 +161,12 @@ const REAL_COMBOS = [
   { title: "Belt + Wallet Set", desc: "Belt + Wallet", slug: "combo-belt-wallet" },
 ];
 
-const CAPSULE_BTN = "h-10 w-auto shrink-0 inline-flex items-center justify-center gap-2 px-4 rounded-full border bg-zinc-950 cursor-pointer whitespace-nowrap transition-colors";
-const CAPSULE_ACTIVE = "border-yellow-600 bg-yellow-600/10";
-const CAPSULE_IDLE = "border-yellow-600/30 hover:border-yellow-600";
+// Luxury Capsule - SAB ek jese - Near Black bg, Ivory text, hover Muted Gold
+const CAPSULE_BTN = "h-10 w-auto shrink-0 inline-flex items-center justify-center gap-2 px-4 rounded- bg-[#14110D] text-[#F5F1E8] hover:bg-[#C9A96A] hover:text-[#14110D] cursor-pointer whitespace-nowrap transition-colors";
+const CAPSULE_ACTIVE = "bg-[#C9A96A] text-[#14110D]";
+const CAPSULE_IDLE = "bg-[#14110D] text-[#F5F1E8]";
+// Luxury VIEW Button - SAB VIEW buttons ek jese
+const VIEW_BTN = "h-10 rounded- bg-[#14110D] text-[#F5F1E8] hover:bg-[#C9A96A] hover:text-[#14110D] text-xs font-normal uppercase tracking-[0.12em] flex items-center justify-center w-full transition-colors";
 
 export default function Home() {
   const [siteSettings, setSiteSettings] = useState<{ combo_live?: boolean; sale_live?: boolean; announcements_live?: boolean } | null>(null);
@@ -217,62 +220,62 @@ export default function Home() {
   const isLargeOpen = openGroup ? LARGE_GROUPS.some((g) => g.key === openGroup.key) : false;
 
   return (
-    <main className="bg-zinc-950 text-white min-h-screen w-full max-w-full overflow-x-clip relative box-border">
+    <main className="bg-[#F5F1E8] text-[#14110D] min-h-screen w-full max-w-full overflow-x-clip relative box-border">
 
-      {/* ROW 1 - 5 CAPSULE BUTTONS */}
-      <section className="mx-auto max-w-7xl w-full px-3 sm:px-4 lg:px-6 pt-3 pb-1 overflow-hidden">
-        <div className="flex flex-wrap justify-center gap-2.5">
+      {/* ROW 1 - 5 CAPSULE BUTTONS - SHOP BY CATEGORY CUT-OFF FIX: max-w 1200 + min-w-0 */}
+      <section className="mx-auto max-w- w-full px-4 lg:px-6 pt-6 pb-1 overflow-hidden min-w-0">
+        <div className="flex flex-wrap justify-center gap-2.5 min-w-0">
           {CATEGORY_GROUPS.map((c) => {
             const isOpen = openSection === c.key;
             return (
               <button key={c.name} onClick={() => toggleSection(c.key)} className={`${CAPSULE_BTN} ${isOpen ? CAPSULE_ACTIVE : CAPSULE_IDLE}`}>
-                <span className="text-yellow-600 text-xs shrink-0">{c.icon}</span>
-                <span className="text-yellow-200 font-bold text-xs">{c.name}</span>
-                <span className="text-yellow-600 text-xs shrink-0">{isOpen ? "▲" : "▼"}</span>
+                <span className="text-xs shrink-0">{c.icon}</span>
+                <span className="font-normal text-xs uppercase tracking-[0.12em]">{c.name}</span>
+                <span className="text-xs shrink-0">{isOpen ? "▲" : "▼"}</span>
               </button>
             );
           })}
         </div>
         {openGroup && !isLargeOpen && (
-          <div className="mt-2.5 border border-yellow-600/40 rounded-md bg-zinc-950 p-3">
-            <p className="text-center text-yellow-200 font-bold text-xs tracking-widest uppercase mb-2.5">{openGroup.title}</p>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div className="mt-2.5 border border-[#E8E0D0] rounded- bg-white p-3">
+            <p className="text-center text-[#14110D] font-normal text-xs tracking-[0.2em] uppercase mb-2.5">{openGroup.title}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               {openGroup.subs.map((w) => (
-                <Link key={w.name} href={w.href} className="min-w-0 border border-yellow-600/30 rounded-md bg-black hover:border-yellow-600 transition-colors flex items-center justify-center px-2 py-3 text-center min-h-12">
-                  <span className="text-yellow-200 font-bold text-xs leading-snug">{w.name}</span>
+                <Link key={w.name} href={w.href} className="min-w-0 border border-[#E8E0D0] rounded- bg-white hover:border-[#C9A96A] transition-colors flex items-center justify-center px-2 py-3 text-center min-h-12">
+                  <span className="text-[#14110D] font-normal text-xs leading-snug">{w.name}</span>
                 </Link>
               ))}
             </div>
-            <Link href={openGroup.viewAllHref} className="block text-center text-yellow-600 text-xs font-bold uppercase tracking-widest mt-3">{openGroup.viewAll}</Link>
+            <Link href={openGroup.viewAllHref} className="block text-center text-[#C9A96A] text-xs font-normal uppercase tracking-[0.2em] mt-3">{openGroup.viewAll}</Link>
           </div>
         )}
       </section>
 
       {/* ROW 2 - BIKERS CAPSULE BUTTON */}
-      <section className="mx-auto max-w-7xl w-full px-3 sm:px-4 lg:px-6 pt-2 pb-1 overflow-hidden">
-        <div className="flex flex-wrap justify-center gap-2.5">
+      <section className="mx-auto max-w- w-full px-4 lg:px-6 pt-2 pb-1 overflow-hidden min-w-0">
+        <div className="flex flex-wrap justify-center gap-2.5 min-w-0">
           {LARGE_GROUPS.map((c) => {
             const isOpen = openSection === c.key;
             return (
               <button key={c.name} onClick={() => toggleSection(c.key)} className={`${CAPSULE_BTN} ${isOpen ? CAPSULE_ACTIVE : CAPSULE_IDLE}`}>
-                <span className="text-yellow-600 text-xs shrink-0">{c.icon}</span>
-                <span className="text-yellow-200 font-bold text-xs">{c.name}</span>
-                <span className="text-yellow-600 text-xs shrink-0">{isOpen ? "▲" : "▼"}</span>
+                <span className="text-xs shrink-0">{c.icon}</span>
+                <span className="font-normal text-xs uppercase tracking-[0.12em]">{c.name}</span>
+                <span className="text-xs shrink-0">{isOpen ? "▲" : "▼"}</span>
               </button>
             );
           })}
         </div>
         {openGroup && isLargeOpen && (
-          <div className="mt-2.5 border border-yellow-600/40 rounded-md bg-zinc-950 p-3">
-            <p className="text-center text-yellow-200 font-bold text-xs tracking-widest uppercase mb-2.5">{openGroup.title}</p>
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <div className="mt-2.5 border border-[#E8E0D0] rounded- bg-white p-3">
+            <p className="text-center text-[#14110D] font-normal text-xs tracking-[0.2em] uppercase mb-2.5">{openGroup.title}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               {openGroup.subs.map((w) => (
-                <Link key={w.name} href={w.href} className="min-w-0 border border-yellow-600/30 rounded-md bg-black hover:border-yellow-600 transition-colors flex items-center justify-center px-2 py-3 text-center min-h-12">
-                  <span className="text-yellow-200 font-bold text-xs leading-snug">{w.name}</span>
+                <Link key={w.name} href={w.href} className="min-w-0 border border-[#E8E0D0] rounded- bg-white hover:border-[#C9A96A] transition-colors flex items-center justify-center px-2 py-3 text-center min-h-12">
+                  <span className="text-[#14110D] font-normal text-xs leading-snug">{w.name}</span>
                 </Link>
               ))}
             </div>
-            <Link href={openGroup.viewAllHref} className="block text-center text-yellow-600 text-xs font-bold uppercase tracking-widest mt-3">{openGroup.viewAll}</Link>
+            <Link href={openGroup.viewAllHref} className="block text-center text-[#C9A96A] text-xs font-normal uppercase tracking-[0.2em] mt-3">{openGroup.viewAll}</Link>
           </div>
         )}
       </section>
@@ -282,22 +285,23 @@ export default function Home() {
       {siteSettings?.announcements_live === true && <AnnouncementsBanner />}
 
       {/* BEST SELLERS - SIRF VIEW BUTTON - NO ADD-ON */}
-      <section className="mx-auto max-w-7xl w-full px-3 sm:px-4 lg:px-6 py-6 sm:py-8 overflow-hidden">
-        <div className="text-center mb-6 px-1">
-          <h2 className="text-lg sm:text-xl uppercase tracking-widest break-words">Start With Our Best Sellers</h2>
-          <p className="text-xs text-zinc-400 tracking-widest uppercase mt-2 break-words">Honest Craft • Handcrafted • Built To Last</p>
+      <section className="mx-auto max-w- w-full px-4 lg:px-6 py-12 sm:py-16 overflow-hidden section-luxury">
+        <hr className="divider-gold mb-8" />
+        <div className="text-center mb-8 px-1">
+          <p className="label-luxury">Honest Craft • Handcrafted • Built To Last</p>
+          <h2 className="mt-3 break-words">Start With Our Best Sellers</h2>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {TOP8.map((p) => {
             const cardImages = getTop8Images(p.slug, p.image);
             const hasSlider = cardImages.length > 1;
             const curIdx = slideIndex[p.slug] ?? 0;
             const currentImage = hasSlider ? cardImages[curIdx % cardImages.length] : p.image;
             return (
-            <div key={p.slug} className="min-w-0 border border-zinc-800 rounded-lg p-3 sm:p-4 bg-zinc-950 hover:border-yellow-600 transition-colors overflow-hidden group flex flex-col">
+            <div key={p.slug} className="min-w-0 card-luxury p-3 sm:p-4 overflow-hidden group flex flex-col">
               <Link href={`/product/${p.slug}`} className="block min-w-0">
                 <div
-                  className="relative w-full aspect-video rounded-md mb-4 overflow-hidden bg-zinc-900"
+                  className="relative w-full aspect-video rounded- mb-4 overflow-hidden bg-[#F5F1E8]"
                   onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }}
                   onTouchEnd={(e) => {
                     if (touchStartX.current === null || !hasSlider) return;
@@ -307,56 +311,57 @@ export default function Home() {
                     touchStartX.current = null;
                   }}
                 >
-                  <img src={currentImage} alt={p.name} className="w-full h-full object-cover rounded-md group-hover:scale-105 transition-transform" />
+                  <img src={currentImage} alt={p.name} className="w-full h-full object-cover rounded- group-hover:scale-105 transition-transform" />
                   {hasSlider && (
                     <>
-                      <button aria-label="Previous Image" onClick={(e) => { e.preventDefault(); e.stopPropagation(); manualGo(p.slug, cardImages.length, -1); }} className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/70 hover:bg-yellow-600 hover:text-black text-white w-8 h-8 rounded-full flex items-center justify-center text-xl font-bold leading-none z-10 shrink-0">‹</button>
-                      <button aria-label="Next Image" onClick={(e) => { e.preventDefault(); e.stopPropagation(); manualGo(p.slug, cardImages.length, 1); }} className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/70 hover:bg-yellow-600 hover:text-black text-white w-8 h-8 rounded-full flex items-center justify-center text-xl font-bold leading-none z-10 shrink-0">›</button>
+                      <button aria-label="Previous Image" onClick={(e) => { e.preventDefault(); e.stopPropagation(); manualGo(p.slug, cardImages.length, -1); }} className="absolute left-2 top-1/2 -translate-y-1/2 bg-[#14110D]/70 hover:bg-[#C9A96A] hover:text-[#14110D] text-[#F5F1E8] w-8 h-8 rounded-full flex items-center justify-center text-xl font-normal leading-none z-10 shrink-0">‹</button>
+                      <button aria-label="Next Image" onClick={(e) => { e.preventDefault(); e.stopPropagation(); manualGo(p.slug, cardImages.length, 1); }} className="absolute right-2 top-1/2 -translate-y-1/2 bg-[#14110D]/70 hover:bg-[#C9A96A] hover:text-[#14110D] text-[#F5F1E8] w-8 h-8 rounded-full flex items-center justify-center text-xl font-normal leading-none z-10 shrink-0">›</button>
                       <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
                         {cardImages.map((_, i) => (
-                          <button key={i} aria-label={`Go to image ${i + 1}`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); goToIndex(p.slug, i); }} className={`h-2 rounded-full cursor-pointer transition-all ${i === (curIdx % cardImages.length) ? "bg-yellow-600 w-4" : "bg-white/60 w-2"}`} />
+                          <button key={i} aria-label={`Go to image ${i + 1}`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); goToIndex(p.slug, i); }} className={`h-2 rounded-full cursor-pointer transition-all ${i === (curIdx % cardImages.length) ? "bg-[#C9A96A] w-4" : "bg-white/60 w-2"}`} />
                         ))}
                       </div>
-                      <span className="absolute top-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">{(curIdx % cardImages.length) + 1} / {cardImages.length}</span>
+                      <span className="absolute top-2 right-2 bg-[#14110D]/70 text-[#F5F1E8] text-xs px-2 py-1 rounded-full whitespace-nowrap">{(curIdx % cardImages.length) + 1} / {cardImages.length}</span>
                     </>
                   )}
                 </div>
               </Link>
               <div className="min-w-0 flex-1">
-                <span className="text-xs tracking-widest uppercase text-yellow-600 font-bold break-words">{p.tag}</span>
-                <Link href={`/product/${p.slug}`}><h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wider mt-1 hover:text-yellow-600 leading-snug break-words">{p.name}</h3></Link>
+                <span className="text-xs tracking-[0.2em] uppercase text-[#C9A96A] font-normal break-words">{p.tag}</span>
+                <Link href={`/product/${p.slug}`}><h3 className="mt-1 hover:text-[#C9A96A] leading-snug break-words">{p.name}</h3></Link>
               </div>
-              <div className="mt-4 pt-3 border-t border-zinc-800">
-                <Link href={`/product/${p.slug}`} className="h-10 rounded bg-yellow-600 text-black hover:bg-yellow-200 text-xs font-bold uppercase tracking-wider flex items-center justify-center w-full">View →</Link>
+              <div className="mt-4 pt-3 border-t border-[#E8E0D0]">
+                <Link href={`/product/${p.slug}`} className={VIEW_BTN}>View →</Link>
               </div>
             </div>
             );
           })}
         </div>
         <div className="text-center mt-8 px-1">
-          <Link href="/shop" className="inline-block max-w-full bg-yellow-600 text-black text-xs uppercase tracking-widest font-bold px-6 sm:px-8 py-3.5 rounded hover:bg-yellow-200 break-words">View All Products →</Link>
+          <Link href="/shop" className="btn-luxury max-w-full break-words">View All Products →</Link>
         </div>
       </section>
 
       {/* LEATHER TYPES 5 */}
-      <section className="mx-auto max-w-7xl w-full px-3 sm:px-4 lg:px-6 py-6 sm:py-8 overflow-hidden">
+      <section className="mx-auto max-w- w-full px-4 lg:px-6 py-12 sm:py-16 overflow-hidden">
+        <hr className="divider-gold mb-8" />
         <div className="flex items-center gap-4 mb-4">
-          <span className="h-px flex-1 bg-yellow-600/40" />
-          <p className="text-white text-xs sm:text-sm font-bold text-center leading-snug">Select a Leather Type to craft your finished product.</p>
-          <span className="h-px flex-1 bg-yellow-600/40" />
+          <span className="h-px flex-1 bg-[#C9A96A]/30" />
+          <p className="text-[#14110D] text-xs sm:text-sm font-normal text-center leading-snug">Select a Leather Type to craft your finished product.</p>
+          <span className="h-px flex-1 bg-[#C9A96A]/30" />
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-8">
           {LEATHER_TYPES.map((h) => (
-            <div key={h.name} className="min-w-0 border border-yellow-600/30 rounded-md overflow-hidden bg-zinc-950 hover:border-yellow-600 transition-colors group text-center flex flex-col">
+            <div key={h.name} className="min-w-0 card-luxury overflow-hidden text-center flex flex-col">
               <Link href="/shop" className="block">
                 <div className="relative w-full aspect-video overflow-hidden shrink-0">
                   <img src={h.img} alt={h.name} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform" />
                 </div>
               </Link>
-              <div className="p-2 min-w-0 flex flex-col justify-center shrink-0 flex-1">
-                <p className="text-yellow-200 font-bold text-xs sm:text-sm break-words">{h.name}</p>
-                <p className="text-xs text-zinc-300 mt-1 break-words leading-snug">{h.colors}</p>
-                <p className="text-xs text-zinc-400 mt-2 border border-zinc-700 inline-block self-center px-2 py-0.5 rounded">View Product</p>
+              <div className="p-3 min-w-0 flex flex-col justify-center shrink-0 flex-1">
+                <p className="text-[#14110D] font-normal text-xs sm:text-sm break-words">{h.name}</p>
+                <p className="text-xs text-[#14110D]/70 mt-1 break-words leading-snug">{h.colors}</p>
+                <p className="text-xs text-[#14110D] mt-2 border border-[#E8E0D0] inline-block self-center px-2 py-0.5 rounded-">View Product</p>
               </div>
             </div>
           ))}
@@ -364,94 +369,94 @@ export default function Home() {
       </section>
 
       {/* KROSSFORD + Our Story + Bespoke + Reviews */}
-      <section className="mx-auto max-w-7xl w-full px-3 sm:px-4 lg:px-6 py-8 sm:py-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 overflow-hidden">
+      <section className="mx-auto max-w- w-full px-4 lg:px-6 py-12 sm:py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 overflow-hidden">
         <div className="min-w-0 text-center lg:text-left">
-          <p className="text-xs tracking-widest uppercase text-yellow-200 break-words leading-relaxed">Premium Full-Grain Leather Goods - Retail + Wholesale</p>
-          <h2 className="text-5xl sm:text-6xl font-black mt-2 break-words text-yellow-600">KROSSFORD</h2>
-          <p className="text-sm text-zinc-300 mt-3 leading-relaxed break-words">Handcrafted leather bags, wallets and belts. Order a paid sample first, then order bulk with confidence. Custom logo and name engraving available.</p>
+          <p className="label-luxury break-words leading-relaxed">Premium Full-Grain Leather Goods - Retail + Wholesale</p>
+          <h2 className="mt-2 break-words">KROSSFORD</h2>
+          <p className="text-sm text-[#14110D]/70 mt-3 leading-relaxed break-words">Handcrafted leather bags, wallets and belts. Order a paid sample first, then order bulk with confidence. Custom logo and name engraving available.</p>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 mt-5 text-center">
-            <div className="min-w-0"><p className="text-yellow-200 font-bold text-sm break-words">Genuine Leather</p><p className="text-xs text-zinc-400 mt-1 break-words leading-relaxed">Full-grain, genuine leather. Leather type confirmed in writing before you order.</p></div>
-            <div className="min-w-0"><p className="text-yellow-200 font-bold text-sm break-words">Handicraft</p><p className="text-xs text-zinc-400 mt-1 break-words leading-relaxed">Handcrafted with strong hand-finishing, built for long life.</p></div>
-            <div className="min-w-0"><p className="text-yellow-200 font-bold text-sm break-words">Sample Before Bulk</p><p className="text-xs text-zinc-400 mt-1 break-words leading-relaxed">Custom Logo Available - KROSSFORD</p></div>
-            <div className="min-w-0"><p className="text-xs text-zinc-300 mt-1 break-words leading-relaxed">✓ Handcrafted by Master Artisans<br />✓ Lifetime Craftsmanship Promise</p></div>
+            <div className="min-w-0"><p className="text-[#14110D] font-normal text-sm break-words">Genuine Leather</p><p className="text-xs text-[#14110D]/70 mt-1 break-words leading-relaxed">Full-grain, genuine leather. Leather type confirmed in writing before you order.</p></div>
+            <div className="min-w-0"><p className="text-[#14110D] font-normal text-sm break-words">Handicraft</p><p className="text-xs text-[#14110D]/70 mt-1 break-words leading-relaxed">Handcrafted with strong hand-finishing, built for long life.</p></div>
+            <div className="min-w-0"><p className="text-[#14110D] font-normal text-sm break-words">Sample Before Bulk</p><p className="text-xs text-[#14110D]/70 mt-1 break-words leading-relaxed">Custom Logo Available - KROSSFORD</p></div>
+            <div className="min-w-0"><p className="text-xs text-[#14110D]/70 mt-1 break-words leading-relaxed">✓ Handcrafted by Master Artisans<br />✓ Lifetime Craftsmanship Promise</p></div>
           </div>
-          <Link href="/contact" className="inline-block max-w-full bg-yellow-200 text-black text-sm font-bold px-5 sm:px-6 py-2.5 rounded mt-6 break-words">Book Private Consultation</Link>
+          <Link href="/contact" className="btn-luxury max-w-full break-words mt-6">Book Private Consultation</Link>
         </div>
         <div className="min-w-0">
-          <h2 className="text-center text-yellow-200 tracking-widest uppercase text-base sm:text-lg break-words">Our Story</h2>
-          <p className="text-center text-xs tracking-widest uppercase text-zinc-400 break-words leading-relaxed">Of Passion And Purpose<br />Sample Before Bulk</p>
+          <h2 className="text-center break-words">Our Story</h2>
+          <p className="text-center label-luxury break-words leading-relaxed mt-2">Of Passion And Purpose<br />Sample Before Bulk</p>
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mt-3">
-            <img src="/images/leather-journal.jpg" alt="Crafting leather" className="w-full aspect-video object-cover rounded min-w-0" />
-            <img src="/images/leather-messenger-bag.jpg" alt="Measuring leather" className="w-full aspect-video object-cover rounded min-w-0" />
-            <img src="/images/belt.jpg" alt="Hand stitching" className="w-full aspect-video object-cover rounded min-w-0" />
-            <img src="/images/w1-1.jpg" alt="Finished wallet" className="w-full aspect-video object-cover rounded min-w-0" />
+            <img src="/images/leather-journal.jpg" alt="Crafting leather" className="w-full aspect-video object-cover rounded- min-w-0" />
+            <img src="/images/leather-messenger-bag.jpg" alt="Measuring leather" className="w-full aspect-video object-cover rounded- min-w-0" />
+            <img src="/images/belt.jpg" alt="Hand stitching" className="w-full aspect-video object-cover rounded- min-w-0" />
+            <img src="/images/w1-1.jpg" alt="Finished wallet" className="w-full aspect-video object-cover rounded- min-w-0" />
           </div>
         </div>
         <div className="min-w-0 md:col-span-2 lg:col-span-1">
-          <h2 className="text-center text-yellow-200 tracking-widest uppercase text-base sm:text-lg break-words">Bespoke Luxury</h2>
+          <h2 className="text-center break-words">Bespoke Luxury</h2>
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mt-3">
-            <img src="/images/leather-duffle-bag.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded min-w-0" />
-            <img src="/images/biker-jacket.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded min-w-0" />
-            <img src="/images/crossbody-messenger-bag2.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded min-w-0" />
-            <img src="/images/leather-tote-bag.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded min-w-0" />
+            <img src="/images/leather-duffle-bag.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded- min-w-0" />
+            <img src="/images/biker-jacket.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded- min-w-0" />
+            <img src="/images/crossbody-messenger-bag2.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded- min-w-0" />
+            <img src="/images/leather-tote-bag.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded- min-w-0" />
           </div>
-          <h3 className="text-center text-yellow-200 tracking-widest uppercase text-sm mt-5 break-words">Customer Reviews</h3>
+          <h3 className="text-center mt-5 break-words">Customer Reviews</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
-            <div className="min-w-0 border border-zinc-800 rounded p-4 bg-zinc-950 text-center">
-              <p className="text-yellow-200">★★★★★</p>
-              <p className="text-xs text-zinc-200 mt-2 leading-relaxed break-words">“The leather quality is outstanding. Genuine, durable, and exactly as described. Perfect for our boutique line.”</p>
-              <p className="text-xs text-zinc-400 mt-2 break-words">— Sarah M., Boutique Owner</p>
+            <div className="min-w-0 card-luxury p-4 text-center">
+              <p className="text-[#C9A96A]">★★★★★</p>
+              <p className="text-xs text-[#14110D]/70 mt-2 leading-relaxed break-words">“The leather quality is outstanding. Genuine, durable, and exactly as described. Perfect for our boutique line.”</p>
+              <p className="text-xs text-[#14110D]/60 mt-2 break-words">— Sarah M., Boutique Owner</p>
             </div>
-            <div className="min-w-0 border border-zinc-800 rounded p-4 bg-zinc-950 text-center">
-              <p className="text-yellow-200">★★★★★</p>
-              <p className="text-xs text-zinc-200 mt-2 leading-relaxed break-words">Excellent bulk order process and reliable shipping. Quality stays consistent every time — highly recommend!</p>
-              <p className="text-xs text-zinc-400 mt-2 break-words">— James L., Retail Owner</p>
+            <div className="min-w-0 card-luxury p-4 text-center">
+              <p className="text-[#C9A96A]">★★★★★</p>
+              <p className="text-xs text-[#14110D]/70 mt-2 leading-relaxed break-words">Excellent bulk order process and reliable shipping. Quality stays consistent every time — highly recommend!</p>
+              <p className="text-xs text-[#14110D]/60 mt-2 break-words">— James L., Retail Owner</p>
             </div>
           </div>
-          <p className="text-center text-xs text-zinc-400 mt-3">Early Feedback</p>
-          <Link href="/shop" className="block text-center bg-yellow-200 text-black text-xs font-bold uppercase tracking-widest py-2.5 rounded mt-2 break-words">Leave A Review / See Reviews</Link>
+          <p className="text-center text-xs text-[#14110D]/60 mt-3">Early Feedback</p>
+          <Link href="/shop" className="btn-luxury w-full mt-2 break-words">Leave A Review / See Reviews</Link>
         </div>
       </section>
 
       {/* RETAIL + WHOLESALE BOX - SIRF YE BOX RAHEGA */}
-      <section className="mx-auto max-w-7xl w-full px-3 sm:px-4 lg:px-6 pb-8 sm:pb-10 text-center overflow-hidden">
-        <div className="border border-yellow-600/30 rounded-lg p-4 sm:p-6 bg-zinc-950">
-          <p className="text-sm uppercase tracking-widest break-words">Retail + Wholesale Both Available</p>
-          <p className="text-xs text-zinc-400 mt-2 break-words leading-relaxed">Retail: 1 Piece - Shop Directly. Wholesale: MOQ Applies - Jackets 50+, Biker Suit 25+, Bags / Belts / Wallets 100+ - White Label &amp; Custom Production.</p>
+      <section className="mx-auto max-w- w-full px-4 lg:px-6 pb-8 sm:pb-10 text-center overflow-hidden">
+        <div className="card-luxury p-4 sm:p-6">
+          <p className="text-sm uppercase tracking-[0.2em] break-words">Retail + Wholesale Both Available</p>
+          <p className="text-xs text-[#14110D]/70 mt-2 break-words leading-relaxed">Retail: 1 Piece - Shop Directly. Wholesale: MOQ Applies - Jackets 50+, Biker Suit 25+, Bags / Belts / Wallets 100+ - White Label &amp; Custom Production.</p>
           <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 pt-3">
-            <a href="/shop" className="inline-block w-full sm:w-auto bg-yellow-600 text-black text-xs uppercase tracking-widest font-bold px-6 py-3 rounded hover:bg-yellow-200 break-words">Shop Retail - 1 Piece</a>
-            <a href="/b2b" className="inline-block w-full sm:w-auto border border-yellow-600 text-yellow-600 text-xs uppercase tracking-widest font-bold px-6 py-3 rounded hover:bg-yellow-200 break-words">Get Wholesale Quote →</a>
+            <a href="/shop" className="btn-luxury w-full sm:w-auto break-words">Shop Retail - 1 Piece</a>
+            <a href="/b2b" className="btn-luxury w-full sm:w-auto break-words">Get Wholesale Quote →</a>
           </div>
         </div>
       </section>
 
       {/* COMBO DEALS */}
-      <section className="mx-auto max-w-7xl w-full px-3 sm:px-4 lg:px-6 pt-6 pb-6 text-center overflow-hidden">
-        <h2 className="text-center text-yellow-200 tracking-widest uppercase font-bold text-base sm:text-lg mb-4 break-words">Combo Deals</h2>
-        <p className="text-xs text-zinc-400 mb-4 break-words">Real Combo Sets — Save More With Sets</p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <section className="mx-auto max-w- w-full px-4 lg:px-6 pt-6 pb-6 text-center overflow-hidden">
+        <h2 className="text-center break-words">Combo Deals</h2>
+        <p className="text-xs text-[#14110D]/70 mb-4 break-words">Real Combo Sets — Save More With Sets</p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
           {REAL_COMBOS.map((c) => (
-            <div key={c.title} className="min-w-0 border border-yellow-600/30 rounded-md p-4 bg-zinc-950 hover:border-yellow-600 transition-colors text-center flex flex-col">
+            <div key={c.title} className="min-w-0 card-luxury p-4 text-center flex flex-col">
               <Link href="/combo-deals" className="flex-1">
-                <p className="text-yellow-200 font-bold text-sm break-words">{c.title}</p>
-                <p className="text-xs text-zinc-300 mt-1 break-words">{c.desc}</p>
-                <p className="text-xs font-bold text-yellow-600 uppercase tracking-widest mt-2">View Combo →</p>
+                <p className="text-[#14110D] font-normal text-sm break-words">{c.title}</p>
+                <p className="text-xs text-[#14110D]/70 mt-1 break-words">{c.desc}</p>
+                <p className="text-xs font-normal text-[#C9A96A] uppercase tracking-[0.2em] mt-2">View Combo →</p>
               </Link>
             </div>
           ))}
         </div>
-        <Link href="/combo-deals" className="inline-block max-w-full bg-yellow-600 text-black text-xs uppercase tracking-widest font-bold px-6 sm:px-8 py-3 rounded hover:bg-yellow-200 mt-5 break-words">View All Combo Deals →</Link>
+        <Link href="/combo-deals" className="btn-luxury max-w-full break-words mt-5">View All Combo Deals →</Link>
       </section>
 
       {/* WHY SHOP WITH US - TRUST BOXES */}
-      <section className="mx-auto max-w-7xl w-full px-3 sm:px-4 lg:px-6 pb-10 overflow-hidden">
-        <h2 className="text-center text-yellow-200 tracking-widest uppercase font-bold text-base sm:text-lg mb-4 break-words">Why Shop With Us</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
+      <section className="mx-auto max-w- w-full px-4 lg:px-6 pb-10 overflow-hidden">
+        <h2 className="text-center break-words">Why Shop With Us</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 mt-6">
           {TRUST_BOXES.map((c) => (
-            <div key={c.title} className="min-w-0 border border-yellow-600/30 rounded-md p-3 sm:p-4 bg-zinc-950 text-center">
-              <p className="text-yellow-200 text-2xl">{c.icon}</p>
-              <p className="text-yellow-200 font-bold text-xs sm:text-sm mt-2 break-words leading-snug">{c.title}</p>
-              <p className="text-xs text-zinc-300 mt-1 leading-relaxed break-words">{c.desc}</p>
+            <div key={c.title} className="min-w-0 card-luxury p-3 sm:p-4 text-center">
+              <p className="text-[#C9A96A] text-2xl">{c.icon}</p>
+              <p className="text-[#14110D] font-normal text-xs sm:text-sm mt-2 break-words leading-snug">{c.title}</p>
+              <p className="text-xs text-[#14110D]/70 mt-1 leading-relaxed break-words">{c.desc}</p>
             </div>
           ))}
         </div>
