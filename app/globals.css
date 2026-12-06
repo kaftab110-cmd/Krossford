@@ -7,14 +7,12 @@
   --color-dark-section: #1C1917;
   --color-card: #FFFFFF;
   --color-card-border: #E8E0D0;
-
   --font-heading: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "【entity-Inter¦canonical_name=Inter】", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
-  html,
-  body {
+  html, body {
     background: var(--color-ivory);
     color: var(--color-near-black);
     overflow-x: hidden;
@@ -27,170 +25,59 @@
     font-size: 16px;
     line-height: 1.7;
   }
-
-  h1,
-  h2,
-  h3,
-  .font-brand {
+  h1, h2, h3, .font-brand {
     font-family: var(--font-heading);
     font-weight: 500;
     letter-spacing: 0.02em;
     color: var(--color-near-black);
   }
-
-  h1 {
-    font-size: 56px;
-    line-height: 1.1;
-  }
-
-  h2 {
-    font-size: 38px;
-    line-height: 1.2;
-  }
-
-  h3 {
-    font-size: 21px;
-    line-height: 1.3;
-  }
-
-  a {
-    text-decoration: none;
-  }
-
-  img {
-    max-width: 100%;
-    height: auto;
-    object-fit: cover;
-  }
+  h1 { font-size: 56px; line-height: 1.1; }
+  h2 { font-size: 38px; line-height: 1.2; }
+  h3 { font-size: 21px; line-height: 1.3; }
+  a { text-decoration: none; }
+  img { max-width: 100%; height: auto; object-fit: cover; }
 }
 
-/* Sirf jahan zaroorat hai wahan min-width fix — global * pe nahi */
-.min-w-0-fix {
-  min-width: 0;
-}
+.min-w-0-fix { min-width: 0; }
+.list-reset { list-style: none; padding: 0; margin: 0; }
+.font-brand { font-family: var(--font-heading); }
 
-/* Sirf jahan zaroorat hai wahan list reset — global ul pe nahi */
-.list-reset {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-/* KROSSFORD BRAND FONT - Sirf headings / brand ke liye - Body pe nahi */
-.font-brand {
-  font-family: var(--font-heading);
-}
-
-/* Small Label — 12px UPPERCASE */
 .label-luxury {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  font-weight: 400;
-  color: var(--color-muted-gold);
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.2em;
+  font-weight: 400; color: var(--color-muted-gold);
 }
-
-/* Luxury Button — SAB VIEW / SHOP / Book buttons ek jese */
 .btn-luxury {
-  background: var(--color-near-black);
-  color: var(--color-ivory);
-  text-transform: uppercase;
-  font-size: 14px;
-  letter-spacing: 0.12em;
-  font-weight: 400;
-  padding: 14px 28px;
-  border-radius: 2px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  background: var(--color-near-black); color: var(--color-ivory);
+  text-transform: uppercase; font-size: 14px; letter-spacing: 0.12em; font-weight: 400;
+  padding: 14px 28px; border-radius: 2px;
+  display: inline-flex; align-items: center; justify-content: center;
   transition: background 0.25s ease, color 0.25s ease;
 }
+.btn-luxury:hover { background: var(--color-muted-gold); color: var(--color-near-black); }
 
-.btn-luxury:hover {
-  background: var(--color-muted-gold);
-  color: var(--color-near-black);
-}
-
-/* Luxury Section — 96px desktop / 64px mobile — Max width 1200px */
 .section-luxury {
-  padding-top: 96px;
-  padding-bottom: 96px;
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 24px;
-  padding-right: 24px;
+  padding-top: 96px; padding-bottom: 96px;
+  max-width: 1200px; margin-left: auto; margin-right: auto;
+  padding-left: 24px; padding-right: 24px;
 }
-
 @media (max-width: 640px) {
-  h1 {
-    font-size: 42px;
-  }
-  h2 {
-    font-size: 32px;
-  }
-  .section-luxury {
-    padding-top: 64px;
-    padding-bottom: 64px;
-    padding-left: 16px;
-    padding-right: 16px;
-  }
+  h1 { font-size: 42px; }
+  h2 { font-size: 32px; }
+  .section-luxury { padding-top: 64px; padding-bottom: 64px; padding-left: 16px; padding-right: 16px; }
 }
-
-/* Thin Gold Divider — Sections ke beech */
-.divider-gold {
-  height: 1px;
-  background: var(--color-muted-gold);
-  opacity: 0.3;
-  border: none;
-}
-
-/* Luxury Card — White, thin border, no heavy shadow */
+.divider-gold { height: 1px; background: var(--color-muted-gold); opacity: 0.3; border: none; }
 .card-luxury {
-  background: var(--color-card);
-  border: 1px solid var(--color-card-border);
-  border-radius: 2px;
-  transition: box-shadow 0.25s ease;
+  background: var(--color-card); border: 1px solid var(--color-card-border);
+  border-radius: 2px; transition: box-shadow 0.25s ease;
 }
+.card-luxury:hover { box-shadow: 0 8px 24px rgba(20,17,13,0.08); }
 
-.card-luxury:hover {
-  box-shadow: 0 8px 24px rgba(20, 17, 13, 0.08);
-}
-
-/* Marquee Animation - Header wali ticker */
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.animate-marquee {
-  animation: marquee 30s linear infinite;
-}
-
-/* Scrollbar clean */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: var(--color-ivory);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--color-muted-gold);
-  border-radius: 4px;
-}
-
-/* MOBILE FLOAT FIX - Bina !important ke - Normal CSS specificity se */
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.animate-marquee { animation: marquee 30s linear infinite; }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--color-ivory); }
+::-webkit-scrollbar-thumb { background: var(--color-muted-gold); border-radius: 4px; }
 @media (max-width: 640px) {
-  main section:first-child {
-    padding-bottom: 2.5rem;
-  }
-  .fixed.bottom-4,
-  .fixed.bottom-5,
-  .fixed.bottom-6 {
-    bottom: 5.5rem;
-  }
+  main section:first-child { padding-bottom: 2.5rem; }
+  .fixed.bottom-4, .fixed.bottom-5, .fixed.bottom-6 { bottom: 5.5rem; }
 }
