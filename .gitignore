@@ -42,3 +42,10 @@ next-env.d.ts
 
 .vercel
 .env*
+
+.claude/skills/
+
+.claude/skills/
+
+test-results/
+playwright-report/
