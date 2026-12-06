@@ -4,16 +4,6 @@ import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { readCartItems } from "@/lib/cart";
 
-// NAVBAR - FINAL - MENU WESE HI + BRAND LEFT CORNER
-// RULE FIXED: Navbar STICKY / FIXED NAHI - header relative hai - Scroll pe upar chala jayega
-// ROW 1: KROSSFORD Left Corner + Menu Right (Wese Hi)
-// ROW 2: CENTER MATTER CENTER ME + SOCIAL ICONS RIGHT SIDE - WISHLIST / CART KE NEECHE
-// ROW 3: Shop By Category Line
-// ROW 4: COMBO / SALE / ANNOUNCEMENTS - CENTER - CAPSULE SIZE LOCKED: h-10 px-4 text-xs - Homepage wale capsule jaisa hi
-// FOR HER RULE LOCKED - Wallets jaisa: FOR HER click = sirf female items khulenge
-//   Women's Wallets / Women's Handbags / Women's Jackets / Women's Belts / Women's Accessories
-//   Andar item click = uska Shop page khulega - View All For Her = /for-her page
-
 const FOR_HER_ITEMS = [
   { name: "Women's Wallets", href: "/shop?category=Wallets&search=women" },
   { name: "Women's Handbags", href: "/shop?category=Handbags&search=women" },
@@ -22,9 +12,7 @@ const FOR_HER_ITEMS = [
   { name: "Women's Accessories", href: "/shop?search=women%20accessories" },
 ];
 
-// CAPSULE SIZE - REFERENCE IMAGE WALA - Homepage page.tsx wala hi size
-// Luxury Button - SAB ek jese - Near Black bg, Ivory text, hover Muted Gold
-const NAV_CAPSULE = "h-10 inline-flex items-center justify-center px-4 rounded- text-xs font-normal uppercase tracking-[0.12em] whitespace-nowrap bg-[#14110D] text-[#F5F1E8] hover:bg-[#C9A96A] hover:text-[#14110D] transition-colors";
+const NAV_CAPSULE = "h-10 inline-flex items-center justify-center px-4 rounded-[2px] text-xs font-normal uppercase tracking-[0.12em] whitespace-nowrap bg-[#14110D] text-[#F5F1E8] hover:bg-[#C9A96A] hover:text-[#14110D] transition-colors";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -32,7 +20,6 @@ export default function Navbar() {
   const [wishlistCount, setWishlistCount] = useState(0);
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
-  // FOR HER - Shuru me band, click pe khulega
   const [forHerOpen, setForHerOpen] = useState(false);
 
   useEffect(() => {
@@ -77,9 +64,7 @@ export default function Navbar() {
 
   return (
     <header className="relative w-full min-w-0 overflow-x-clip bg-[#F5F1E8] border-b border-[#C9A96A]/30">
-      {/* DESKTOP */}
-      <div className="hidden lg:block w-full max-w- mx-auto px-6 pt-2.5 pb-3 min-w-0 overflow-x-clip">
-        {/* ROW 1 - BRAND LEFT CORNER + MENU RIGHT WESE HI */}
+      <div className="hidden lg:block w-full max-w-[1200px] mx-auto px-6 pt-2.5 pb-3 min-w-0 overflow-x-clip">
         <div className="flex items-center justify-between gap-6 min-w-0">
           <Link href="/" className="flex-none min-w-0">
             <span style={{ fontFamily: "var(--font-heading), 'Cormorant Garamond', Georgia, serif", fontSize: "44px", fontWeight: 500, letterSpacing: "0.02em", lineHeight: 1, margin: 0, whiteSpace: "nowrap", display: "block", color: "#14110D" }}>KROSSFORD</span>
@@ -89,17 +74,16 @@ export default function Navbar() {
           <nav className="flex items-center justify-end gap-4 text-sm font-normal tracking-wider min-w-0 flex-wrap">
             <Link href="/" className={pathname === "/" ? "text-[#14110D]" : "text-[#14110D]/70 hover:text-[#14110D]"}>HOME</Link>
             <Link href="/shop" className={cls("/shop")}>SHOP</Link>
-            {/* FOR HER - BUTTON, LINK NAHI - CLICK = FEMALE ITEMS KHULENGE */}
             <div className="relative">
               <button onClick={() => setForHerOpen((v) => !v)} className={`${pathname === "/for-her" ? "text-[#14110D]" : "text-[#14110D]/70 hover:text-[#14110D]"} flex items-center gap-1 cursor-pointer transition-colors`}>
                 FOR HER <span className="text-xs">{forHerOpen ? "▲" : "▼"}</span>
               </button>
               {forHerOpen && (
-                <div className="absolute left-1/2 -translate-x-1/2 top-full mt-3 w-64 border border-[#E8E0D0] rounded- bg-white p-3 shadow-lg z-[60]">
+                <div className="absolute left-1/2 -translate-x-1/2 top-full mt-3 w-64 border border-[#E8E0D0] rounded-[2px] bg-white p-3 shadow-lg z-[60]">
                   <p className="text-center text-[#C9A96A] font-normal text-xs tracking-[0.2em] uppercase mb-2.5">For Her — Choose Your Style</p>
                   <div className="flex flex-col gap-2">
                     {FOR_HER_ITEMS.map((item) => (
-                      <Link key={item.name} href={item.href} onClick={() => setForHerOpen(false)} className="h-10 border border-[#E8E0D0] rounded- bg-white hover:border-[#C9A96A] transition-colors flex items-center justify-center px-2 text-center">
+                      <Link key={item.name} href={item.href} onClick={() => setForHerOpen(false)} className="h-10 border border-[#E8E0D0] rounded-[2px] bg-white hover:border-[#C9A96A] transition-colors flex items-center justify-center px-2 text-center">
                         <span className="text-[#14110D] font-normal text-xs leading-snug whitespace-normal">{item.name}</span>
                       </Link>
                     ))}
@@ -116,17 +100,12 @@ export default function Navbar() {
             <Link href="/cart" className="text-[#14110D]/70 hover:text-[#14110D]">CART (<span suppressHydrationWarning>{mounted ? cartCount : 0}</span>)</Link>
           </nav>
         </div>
-
-        {/* ROW 2 - MATTER CENTER + SOCIAL RIGHT - WISHLIST / CART KE NEECHE */}
         <div className="flex items-center mt-2.5 min-w-0">
-          {/* LEFT - KHALI - TAKE CENTER SACH ME CENTER RAHE */}
           <div className="flex-1 min-w-0" />
-          {/* CENTER - MATTER - BILKUL CENTER */}
           <div className="text-center shrink-0 px-4 min-w-0">
             <p className="text-[#14110D] uppercase leading-tight" style={{ fontFamily: "var(--font-heading), 'Cormorant Garamond', Georgia, serif", fontSize: "30px", fontWeight: 500, letterSpacing: "0.02em" }}>Leather Products &amp; Fashion Apparel</p>
             <p className="text-[#14110D]/70 text-xs mt-1 tracking-wide">Premium Leather Goods • Finished Products • Bulk &amp; Wholesale • Crafted Quality</p>
           </div>
-          {/* RIGHT - SOCIAL ICONS - WISHLIST / CART KE NEECHE */}
           <div className="flex-1 flex justify-end min-w-0">
             <div className="flex gap-2 text-[#14110D] text-xs">
               <a href="https://www.facebook.com/krossfordenterprises/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="w-8 h-8 border border-[#C9A96A]/30 bg-white rounded-full flex items-center justify-center shrink-0">f</a>
@@ -136,23 +115,17 @@ export default function Navbar() {
             </div>
           </div>
         </div>
-
-        {/* ROW 3 - SHOP BY CATEGORY - CUT-OFF FIX: min-w-0 + overflow-x-clip + flex-shrink */}
         <div className="flex items-center gap-4 mt-3 min-w-0 overflow-x-clip">
           <span className="h-px flex-1 min-w-0 bg-[#C9A96A]/30" />
           <span className="text-[#14110D] uppercase font-medium whitespace-nowrap shrink-0" style={{ fontFamily: "var(--font-heading), 'Cormorant Garamond', Georgia, serif", fontSize: "15px", letterSpacing: "0.28em" }}>Shop By Category</span>
           <span className="h-px flex-1 min-w-0 bg-[#C9A96A]/30" />
         </div>
-
-        {/* ROW 4 - BUTTONS CENTER - REFERENCE SIZE - h-10 px-4 text-xs - SAB EK JESE */}
         <div className="flex flex-wrap justify-center gap-2.5 pt-2.5 min-w-0">
           <Link href="/combo-deals" className={NAV_CAPSULE}>COMBO DEALS</Link>
           <Link href="/sale" className={NAV_CAPSULE}>SALE</Link>
           <Link href="/announcements" className={NAV_CAPSULE}>ANNOUNCEMENTS</Link>
         </div>
       </div>
-
-      {/* MOBILE - BRAND LEFT CORNER - SOCIAL RIGHT ME HI RAHEGA */}
       <div className="lg:hidden w-full min-w-0 overflow-x-clip px-3 pt-3 pb-3">
         <div className="flex items-center justify-between gap-2 min-w-0">
           <Link href="/" className="flex-none min-w-0">
@@ -161,7 +134,7 @@ export default function Navbar() {
             <span style={{ display: "block", fontSize: "9px", letterSpacing: "0.3em", color: "#C9A96A", marginTop: "4px", whiteSpace: "nowrap", fontWeight: 400 }}>PREMIUM LEATHER GOODS</span>
           </Link>
           <button onClick={() => setOpen(true)} className="text-[#14110D] text-xs font-normal tracking-widest flex items-center gap-2 shrink-0" aria-label="Open Menu">
-            <span className="w-9 h-9 flex items-center justify-center border border-[#C9A96A]/30 rounded- text-lg leading-none">☰</span> MENU
+            <span className="w-9 h-9 flex items-center justify-center border border-[#C9A96A]/30 rounded-[2px] text-lg leading-none">☰</span> MENU
           </button>
         </div>
         <div className="flex justify-start gap-2 mt-3">
@@ -185,11 +158,10 @@ export default function Navbar() {
           <Link href="/announcements" className={`${NAV_CAPSULE} px-2`}>ANNOUNCEMENTS</Link>
         </div>
         <div className="grid grid-cols-2 gap-2 mt-2 min-w-0">
-          <Link href="/wishlist" className="h-10 px-1 text-xs font-normal text-[#14110D] border border-[#C9A96A]/30 bg-white rounded- flex items-center justify-center whitespace-nowrap">WISHLIST (<span suppressHydrationWarning>{mounted ? wishlistCount : 0}</span>)</Link>
-          <Link href="/cart" className="h-10 px-1 text-xs font-normal text-[#14110D] border border-[#C9A96A]/30 bg-white rounded- flex items-center justify-center whitespace-nowrap">CART (<span suppressHydrationWarning>{mounted ? cartCount : 0}</span>)</Link>
+          <Link href="/wishlist" className="h-10 px-1 text-xs font-normal text-[#14110D] border border-[#C9A96A]/30 bg-white rounded-[2px] flex items-center justify-center whitespace-nowrap">WISHLIST (<span suppressHydrationWarning>{mounted ? wishlistCount : 0}</span>)</Link>
+          <Link href="/cart" className="h-10 px-1 text-xs font-normal text-[#14110D] border border-[#C9A96A]/30 bg-white rounded-[2px] flex items-center justify-center whitespace-nowrap">CART (<span suppressHydrationWarning>{mounted ? cartCount : 0}</span>)</Link>
         </div>
       </div>
-
       {open && (
         <div className="fixed inset-0 z-[60] flex justify-end lg:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
@@ -202,14 +174,13 @@ export default function Navbar() {
               <nav className="flex flex-col space-y-1 text-xs font-normal tracking-wider">
                 <Link href="/" onClick={() => setOpen(false)} className="py-2 border-b border-[#E8E0D0] text-[#14110D]">HOME</Link>
                 <Link href="/shop" onClick={() => setOpen(false)} className="py-2 border-b border-[#E8E0D0] text-[#14110D]">SHOP</Link>
-                {/* FOR HER - MOBILE - CLICK = FEMALE ITEMS KHULENGE */}
                 <button onClick={() => setForHerOpen((v) => !v)} className="py-2 border-b border-[#E8E0D0] text-[#14110D] flex items-center justify-between w-full text-left cursor-pointer">
                   FOR HER <span>{forHerOpen ? "▲" : "▼"}</span>
                 </button>
                 {forHerOpen && (
-                  <div className="border border-[#E8E0D0] rounded- bg-white p-3 flex flex-col gap-2 mb-2">
+                  <div className="border border-[#E8E0D0] rounded-[2px] bg-white p-3 flex flex-col gap-2 mb-2">
                     {FOR_HER_ITEMS.map((item) => (
-                      <Link key={item.name} href={item.href} onClick={() => { setForHerOpen(false); setOpen(false); }} className="h-10 border border-[#E8E0D0] rounded- flex items-center justify-center px-2 text-center">
+                      <Link key={item.name} href={item.href} onClick={() => { setForHerOpen(false); setOpen(false); }} className="h-10 border border-[#E8E0D0] rounded-[2px] flex items-center justify-center px-2 text-center">
                         <span className="text-[#14110D] font-normal text-xs">{item.name}</span>
                       </Link>
                     ))}
