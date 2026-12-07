@@ -4,13 +4,23 @@ import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { readCartItems } from "@/lib/cart";
 
+// FIXED - FOR HER: Sirf wo categories jo shop.ts me forHer:true rakhte hain.
+// Pehle wale links galat the: /shop?category=Wallets&search=women
+// "women" word kisi product ke naam/description me nahi hai, is liye wo links KHAALI khulte the.
+// Ab: category=For Her + search wo word jo product ke naam me HAI (wallet / bag / card / passport / gift)
+// Jackets / Belts / Accessories FOR HER me hata diye - un me koi forHer:true product hai hi nahi,
+// wo links khaali khulte the, is liye dikhana dhoka hota.
 const FOR_HER_ITEMS = [
-  { name: "Women's Wallets", href: "/shop?category=Wallets&search=women" },
-  { name: "Women's Handbags", href: "/shop?category=Handbags&search=women" },
-  { name: "Women's Jackets", href: "/shop?category=Jackets&search=women" },
-  { name: "Women's Belts", href: "/shop?category=Belts&search=women" },
-  { name: "Women's Accessories", href: "/shop?search=women%20accessories" },
+  { name: "Women's Wallets", href: "/shop?category=For Her&search=wallet" },
+  { name: "Women's Bags", href: "/shop?category=For Her&search=bag" },
+  { name: "Women's Card Holders", href: "/shop?category=For Her&search=card" },
+  { name: "Women's Travel", href: "/shop?category=For Her&search=passport" },
+  { name: "Women's Gifts", href: "/shop?category=For Her&search=gift" },
 ];
+
+// FACEBOOK - LOCKED: https://www.facebook.com/krossfordenterprises/
+// profile.php?id=... wala link kahin nahi lagana. Neeche desktop + mobile dono me yehi link hai.
+const FACEBOOK_URL = "https://www.facebook.com/krossfordenterprises/";
 
 const NAV_CAPSULE = "h-10 inline-flex items-center justify-center px-4 rounded-[2px] text-xs font-normal uppercase tracking-[0.12em] whitespace-nowrap bg-[#14110D] text-[#F5F1E8] hover:bg-[#C9A96A] hover:text-[#14110D] transition-colors";
 
@@ -88,7 +98,7 @@ export default function Navbar() {
                       </Link>
                     ))}
                   </div>
-                  <Link href="/for-her" onClick={() => setForHerOpen(false)} className="block text-center text-[#C9A96A] text-xs font-normal uppercase tracking-[0.2em] mt-3">View All For Her →</Link>
+                  <Link href="/shop?category=For Her" onClick={() => setForHerOpen(false)} className="block text-center text-[#C9A96A] text-xs font-normal uppercase tracking-[0.2em] mt-3">View All For Her →</Link>
                 </div>
               )}
             </div>
@@ -108,7 +118,7 @@ export default function Navbar() {
           </div>
           <div className="flex-1 flex justify-end min-w-0">
             <div className="flex gap-2 text-[#14110D] text-xs">
-              <a href="https://www.facebook.com/krossfordenterprises/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="w-8 h-8 border border-[#C9A96A]/30 bg-white rounded-full flex items-center justify-center shrink-0">f</a>
+              <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="w-8 h-8 border border-[#C9A96A]/30 bg-white rounded-full flex items-center justify-center shrink-0">f</a>
               <a href="https://www.instagram.com/krossford.enterprises/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="w-8 h-8 border border-[#C9A96A]/30 bg-white rounded-full flex items-center justify-center shrink-0">◎</a>
               <a href="https://www.pinterest.com/krossfordenterprises/" target="_blank" rel="noopener noreferrer" aria-label="Pinterest" className="w-8 h-8 border border-[#C9A96A]/30 bg-white rounded-full flex items-center justify-center shrink-0">P</a>
               <a href="https://www.linkedin.com/in/krossford-enterprises/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="w-8 h-8 border border-[#C9A96A]/30 bg-white rounded-full flex items-center justify-center shrink-0">in</a>
@@ -138,7 +148,7 @@ export default function Navbar() {
           </button>
         </div>
         <div className="flex justify-start gap-2 mt-3">
-          <a href="https://www.facebook.com/krossfordenterprises/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="w-8 h-8 border border-[#C9A96A]/30 bg-white rounded-full flex items-center justify-center text-[#14110D] text-xs">f</a>
+          <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="w-8 h-8 border border-[#C9A96A]/30 bg-white rounded-full flex items-center justify-center text-[#14110D] text-xs">f</a>
           <a href="https://www.instagram.com/krossford.enterprises/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="w-8 h-8 border border-[#C9A96A]/30 bg-white rounded-full flex items-center justify-center text-[#14110D] text-xs">◎</a>
           <a href="https://www.pinterest.com/krossfordenterprises/" target="_blank" rel="noopener noreferrer" aria-label="Pinterest" className="w-8 h-8 border border-[#C9A96A]/30 bg-white rounded-full flex items-center justify-center text-[#14110D] text-xs">P</a>
           <a href="https://www.linkedin.com/in/krossford-enterprises/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="w-8 h-8 border border-[#C9A96A]/30 bg-white rounded-full flex items-center justify-center text-[#14110D] text-xs">in</a>
@@ -184,7 +194,7 @@ export default function Navbar() {
                         <span className="text-[#14110D] font-normal text-xs">{item.name}</span>
                       </Link>
                     ))}
-                    <Link href="/for-her" onClick={() => { setForHerOpen(false); setOpen(false); }} className="block text-center text-[#C9A96A] text-xs font-normal uppercase tracking-[0.2em] mt-1">View All For Her →</Link>
+                    <Link href="/shop?category=For Her" onClick={() => { setForHerOpen(false); setOpen(false); }} className="block text-center text-[#C9A96A] text-xs font-normal uppercase tracking-[0.2em] mt-1">View All For Her →</Link>
                   </div>
                 )}
                 <Link href="/combo-deals" onClick={() => setOpen(false)} className="py-2 border-b border-[#E8E0D0] text-[#14110D]">COMBO DEALS</Link>
