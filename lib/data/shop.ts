@@ -17,11 +17,34 @@
 // RULE: MAX 10 - Har Product Me Zyada Se Zyada 10 Photos
 // FOR HER: Navbar me FOR HER button hai - jo product forHer: true hai wo FOR HER me dikhega - sirf ladies items pe true rakho
 // ADMIN RULE - LOCKED: Aage se Designs / Photos Admin Panel / Dashboard se manage hongi, VS Code me bar bar file update nahi karni paregi. shop.ts sirf backup hai, frontend pehle /api/products se designs lega.
+// FIX V2: Homepage "Handbags" / "Jackets" bolta hai, shop.ts "Bags" / "Apparel" bolta tha - is liye wo links khali khulte the. Ab alias map se dono same category pe jayenge. Product ka category NAHI badla.
 export type ProductColor = { name: string; code: string; image: string };
 export type ProductDesign = { name: string; images: string[] };
 export type Product = { id: number; name: string; image: string; gallery: string[]; designs?: ProductDesign[]; description: string; category: string; walletType?: string; badge: string; slug: string; aliases: string[]; price: number; colors: ProductColor[]; forHer?: boolean; };
 export const CATEGORIES = ["All", "For Her", "Wallets", "Card Holders", "Belts", "Bags", "Apparel", "Accessories", "Travel & Office", "Custom & Gifts", "Sets"] as const;
 export const WALLET_TYPES = ["Slim Card Holders", "Bifold Wallet", "Long Wallet"] as const;
+// Homepage / Navbar ke naam -> shop.ts ki asli category. Product ka category yahan se NAHI badalta, sirf filter map hota hai.
+export const CATEGORY_ALIASES: Record<string, string> = {
+  "Handbags": "Bags",
+  "Handbag": "Bags",
+  "Bags": "Bags",
+  "Jackets": "Apparel",
+  "Jacket": "Apparel",
+  "Apparel": "Apparel",
+  "Leather Jackets": "Apparel",
+  "Wallets": "Wallets",
+  "Belts": "Belts",
+  "Accessories": "Accessories",
+  "Leather Accessories": "Accessories",
+  "Card Holders": "Card Holders",
+  "Travel & Office": "Travel & Office",
+  "Custom & Gifts": "Custom & Gifts",
+  "Sets": "Sets",
+};
+export const resolveCategory = (category: string): string => {
+  const c = String(category || "").trim();
+  return CATEGORY_ALIASES[c] || c;
+};
 const COLORS = (img: string | { black?: string; brown?: string; tan?: string }): ProductColor[] => {
   const fallback = typeof img === "string" ? img : img.black || img.brown || img.tan || "";
   const black = typeof img === "string" ? img : img.black || fallback;
@@ -30,11 +53,9 @@ const COLORS = (img: string | { black?: string; brown?: string; tan?: string }):
   return [{ name: "Jet Black", code: "#111111", image: black }, { name: "Dark Brown", code: "#3E2723", image: brown }, { name: "Cognac Tan", code: "#B87333", image: tan }];
 };
 const GALLERY = (...images: string[]): string[] => [...new Set(images.filter(Boolean))];
-// DESIGN helper - D("Design 1", "w1-1.jpg", "w1-2.jpg", "w1-3.jpg")
 const D = (name: string, ...images: string[]): ProductDesign => ({ name, images: GALLERY(...images) });
 const GALLERY_AUTO = (base: string, total: number, sep = ""): string[] => { const list: string[] = []; for (let i = 0; i < total; i++) { if (i === 0) list.push(`/images/${base}.jpg`); else list.push(`/images/${base}${sep}${i}.jpg`); } return [...new Set(list)]; };
 const GALLERY_NUM = (base: string, from: number, to: number, sep = ""): string[] => { const list: string[] = []; for (let i = from; i <= to; i++) { list.push(`/images/${base}${sep}${i}.jpg`); } return [...new Set(list)]; };
-// getProductDesigns - Agar designs likhe hain to wahi, warna poori gallery = Design 1 (Closed / Open / Closeup)
 export const getProductDesigns = (product: Product): ProductDesign[] => {
   if (product.designs && product.designs.length > 0) return product.designs.map((d, i) => ({ name: d.name || `Design ${i + 1}`, images: GALLERY(...d.images) })).filter((d) => d.images.length > 0);
   const g = GALLERY(...(product.gallery || []), product.image);
@@ -78,7 +99,7 @@ export const products: Product[] = [
 export const normalizeSlug = (s: string | number | null | undefined): string => String(s ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const findProductBySlug = (slug: string | number | null | undefined): Product | undefined => { const target = normalizeSlug(slug); return products.find((p) => { const all: (string | number)[] = [p.slug, p.id, p.name, ...(p.aliases || [])]; return all.some((c) => normalizeSlug(c) === target); }); };
 export const formatPrice = (price: number): string => `$${price.toFixed(2)}`;
-export const getProductsByCategory = (category: string): Product[] => { if (!category || category === "All") return products; if (category === "For Her" || category === "for-her" || category === "for her") return products.filter((p) => p.forHer); return products.filter((p) => p.category === category); };
+export const getProductsByCategory = (category: string): Product[] => { if (!category || category === "All") return products; if (category === "For Her" || category === "for-her" || category === "for her") return products.filter((p) => p.forHer); return products.filter((p) => p.category === resolveCategory(category)); };
 export const getProductsByWalletType = (walletType: string): Product[] => products.filter((p) => p.walletType === walletType);
 export const getForHerProducts = (): Product[] => products.filter((p) => p.forHer);
 export const searchProducts = (query: string): Product[] => { const q = normalizeSlug(query); if (!q) return products; return products.filter((p) => [p.name, p.description, p.category, p.slug, ...(p.aliases || [])].some((field) => normalizeSlug(field).includes(q))); };
