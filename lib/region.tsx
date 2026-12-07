@@ -1,11 +1,13 @@
 "use client";
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 
-// REGION / LANGUAGE / PRICE - BASE - LOCKED RULES
+// REGION / LANGUAGE - DONO JURE HUE - LOCKED RULES
 // 1. Base price hamesha USD me hai (shop.ts me $25, $49...). Ye file price ko CONVERT karke dikhati hai, shop.ts ki price kabhi nahi badalti.
 // 2. Rates yahan FIXED hain - live API baad me lagegi. Abhi ke liye approx rates hain, checkout se pehle verify kar lena.
-// 3. Language Region ke hisaab se badalti hai - EU me German/French/Spanish/Italian, Gulf me Arabic, baaki me English.
-// 4. SYNC: pehle proxy.ts wali cookie padhi jati hai, phir localStorage, phir browser auto-detect. Teenon ek hi rahenge.
+// 3. DONO JURE HUE: Region badlo to Language khud badlegi. Language badlo to Region khud badlega.
+//    US->English, UK->English, EU->Deutsch, AE->Arabic, CA->English, AU->English
+//    Deutsch/Francais/Espanol/Italiano->EU, Arabic->AE, English->wahi Region rahega
+// 4. SYNC: pehle proxy.ts wali cookie, phir localStorage, phir browser auto-detect.
 // 5. Pakistan region + Urdu (Roman) NAHI hai - sirf US, UK, EU, AE, CA, AU hain.
 
 export type RegionCode = "US" | "UK" | "EU" | "AE" | "CA" | "AU";
@@ -15,8 +17,8 @@ type Region = { code: RegionCode; label: string; flag: string; currency: string;
 export const REGIONS: Region[] = [
   { code: "US", label: "United States", flag: "US", currency: "USD", symbol: "$", rate: 1, locale: "en-US", defaultLang: "en", langs: ["en"] },
   { code: "UK", label: "United Kingdom", flag: "UK", currency: "GBP", symbol: "£", rate: 0.79, locale: "en-GB", defaultLang: "en", langs: ["en"] },
-  { code: "EU", label: "Europe", flag: "EU", currency: "EUR", symbol: "€", rate: 0.92, locale: "de-DE", defaultLang: "en", langs: ["en", "de", "fr", "es", "it"] },
-  { code: "AE", label: "UAE", flag: "AE", currency: "AED", symbol: "AED ", rate: 3.67, locale: "en-AE", defaultLang: "en", langs: ["en", "ar"] },
+  { code: "EU", label: "Europe", flag: "EU", currency: "EUR", symbol: "€", rate: 0.92, locale: "de-DE", defaultLang: "de", langs: ["en", "de", "fr", "es", "it"] },
+  { code: "AE", label: "UAE", flag: "AE", currency: "AED", symbol: "AED ", rate: 3.67, locale: "en-AE", defaultLang: "ar", langs: ["en", "ar"] },
   { code: "CA", label: "Canada", flag: "CA", currency: "CAD", symbol: "C$ ", rate: 1.36, locale: "en-CA", defaultLang: "en", langs: ["en", "fr"] },
   { code: "AU", label: "Australia", flag: "AU", currency: "AUD", symbol: "A$ ", rate: 1.52, locale: "en-AU", defaultLang: "en", langs: ["en"] },
 ];
@@ -28,6 +30,16 @@ export const LANG_LABELS: Record<LangCode, string> = {
   es: "Espanol",
   it: "Italiano",
   ar: "Arabic",
+};
+
+// Language se Region ka map - Language badalne pe Region khud yahan se aayega
+export const LANG_TO_REGION: Record<LangCode, RegionCode> = {
+  en: "US",
+  de: "EU",
+  fr: "EU",
+  es: "EU",
+  it: "EU",
+  ar: "AE",
 };
 
 export const LABELS: Record<LangCode, Record<string, string>> = {
@@ -100,13 +112,26 @@ export function RegionProvider({ children }: { children: ReactNode }) {
       try { localStorage.setItem("krossford_region", autoR.code); localStorage.setItem("krossford_lang", autoL); setCookie("krossford_region", autoR.code); setCookie("krossford_lang", autoL); } catch {}
     } catch {}
   }, []);
+  // REGION badla -> LANGUAGE khud us Region ki main language pe aa jayegi
   const setRegion = (r: Region) => {
     setRegionState(r);
-    const nextLang: LangCode = r.langs.includes(lang) ? lang : r.defaultLang;
+    const nextLang: LangCode = r.defaultLang;
     setLangState(nextLang);
     try { localStorage.setItem("krossford_region", r.code); localStorage.setItem("krossford_lang", nextLang); setCookie("krossford_region", r.code); setCookie("krossford_lang", nextLang); } catch {}
   };
-  const setLang = (l: LangCode) => { setLangState(l); try { localStorage.setItem("krossford_lang", l); setCookie("krossford_lang", l); } catch {} };
+  // LANGUAGE badli -> REGION khud us Language wale Region pe aa jayega (English ko chhod ke - English har jagah hai)
+  const setLang = (l: LangCode) => {
+    if (l === "en") {
+      setLangState(l);
+      try { localStorage.setItem("krossford_lang", l); setCookie("krossford_lang", l); } catch {}
+      return;
+    }
+    const targetCode = LANG_TO_REGION[l];
+    const target = REGIONS.find((r) => r.code === targetCode) || region;
+    setRegionState(target);
+    setLangState(l);
+    try { localStorage.setItem("krossford_region", target.code); localStorage.setItem("krossford_lang", l); setCookie("krossford_region", target.code); setCookie("krossford_lang", l); } catch {}
+  };
   const formatPrice = (usd: number) => {
     const v = usd * region.rate;
     return `${region.symbol}${v.toFixed(2)}`;
@@ -116,7 +141,7 @@ export function RegionProvider({ children }: { children: ReactNode }) {
 }
 export function useRegion() { const c = useContext(RegionCtx); if (!c) return { region: REGIONS[0], setRegion: () => {}, lang: "en" as LangCode, setLang: () => {}, formatPrice: (usd: number) => `$${usd.toFixed(2)}`, t: (k: string) => k }; return c; }
 
-// Navbar ke upar wali patli bar - Region + Language (Language options Region ke hisaab se badalti hain).
+// Navbar ke upar wali patli bar - Region + Language dono jure hue hain.
 export function RegionBar() {
   const { region, setRegion, lang, setLang } = useRegion();
   return (
