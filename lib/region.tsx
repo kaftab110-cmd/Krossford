@@ -5,7 +5,7 @@ import { createContext, useContext, useEffect, useState, ReactNode } from "react
 // 1. Base price hamesha USD me hai (shop.ts me $25, $49...). Ye file price ko CONVERT karke dikhati hai, shop.ts ki price kabhi nahi badalti.
 // 2. Rates yahan FIXED hain - live API baad me lagegi. Abhi ke liye approx rates hain, checkout se pehle verify kar lena.
 // 3. Language Region ke hisaab se badalti hai - EU me German/French/Spanish/Italian, Gulf me Arabic, baaki me English.
-// 4. AUTO-DETECT: pehli visit pe browser ke timezone + language se Region khud set hota hai. Baad me visitor ki choice save rehti hai.
+// 4. SYNC: pehle proxy.ts wali cookie padhi jati hai, phir localStorage, phir browser auto-detect. Teenon ek hi rahenge.
 // 5. Pakistan region + Urdu (Roman) NAHI hai - sirf US, UK, EU, AE, CA, AU hain.
 
 export type RegionCode = "US" | "UK" | "EU" | "AE" | "CA" | "AU";
@@ -39,7 +39,17 @@ export const LABELS: Record<LangCode, Record<string, string>> = {
   ar: { shop: "Shop", viewProduct: "View Product", wishlist: "Wishlist", cart: "Cart", search: "Search products", forHer: "For Her" },
 };
 
-// Visitor ka timezone dekh ke Region guess karta hai - yehi auto-detect robot hai.
+function getCookie(name: string): string {
+  try {
+    const m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+    return m ? decodeURIComponent(m[1]) : "";
+  } catch { return ""; }
+}
+
+function setCookie(name: string, value: string) {
+  try { document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`; } catch {}
+}
+
 function detectRegionFromBrowser(): Region {
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
@@ -70,33 +80,33 @@ export function RegionProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<LangCode>("en");
   useEffect(() => {
     try {
+      const cookieR = getCookie("krossford_region");
+      const cookieL = getCookie("krossford_lang");
       const savedR = localStorage.getItem("krossford_region");
       const savedL = localStorage.getItem("krossford_lang");
-      // Agar visitor ne pehle se Region save kiya hua hai to wahi rahega - auto-detect dobara nahi chalega
-      if (savedR) {
-        const f = REGIONS.find((r) => r.code === savedR);
-        if (f) {
-          setRegionState(f);
-          if (savedL && (["en", "de", "fr", "es", "it", "ar"] as string[]).includes(savedL) && f.langs.includes(savedL as LangCode)) setLangState(savedL as LangCode);
-          else setLangState(f.defaultLang);
-          return;
-        }
+      const code = cookieR || savedR || "";
+      const found = REGIONS.find((r) => r.code === code);
+      if (found) {
+        setRegionState(found);
+        const l = cookieL || savedL || "";
+        if (l && (["en", "de", "fr", "es", "it", "ar"] as string[]).includes(l) && found.langs.includes(l as LangCode)) setLangState(l as LangCode);
+        else setLangState(found.defaultLang);
+        return;
       }
-      // Pehli visit - auto-detect chalega
       const autoR = detectRegionFromBrowser();
-      const autoL = savedL && autoR.langs.includes(savedL as LangCode) ? (savedL as LangCode) : detectLangFromBrowser(autoR);
+      const autoL = detectLangFromBrowser(autoR);
       setRegionState(autoR);
       setLangState(autoL);
-      try { localStorage.setItem("krossford_region", autoR.code); localStorage.setItem("krossford_lang", autoL); } catch {}
+      try { localStorage.setItem("krossford_region", autoR.code); localStorage.setItem("krossford_lang", autoL); setCookie("krossford_region", autoR.code); setCookie("krossford_lang", autoL); } catch {}
     } catch {}
   }, []);
   const setRegion = (r: Region) => {
     setRegionState(r);
-    // Region badla to language bhi usi Region ki default pe aa jayegi
-    setLangState((prev) => (r.langs.includes(prev) ? prev : r.defaultLang));
-    try { localStorage.setItem("krossford_region", r.code); } catch {}
+    const nextLang: LangCode = r.langs.includes(lang) ? lang : r.defaultLang;
+    setLangState(nextLang);
+    try { localStorage.setItem("krossford_region", r.code); localStorage.setItem("krossford_lang", nextLang); setCookie("krossford_region", r.code); setCookie("krossford_lang", nextLang); } catch {}
   };
-  const setLang = (l: LangCode) => { setLangState(l); try { localStorage.setItem("krossford_lang", l); } catch {} };
+  const setLang = (l: LangCode) => { setLangState(l); try { localStorage.setItem("krossford_lang", l); setCookie("krossford_lang", l); } catch {} };
   const formatPrice = (usd: number) => {
     const v = usd * region.rate;
     return `${region.symbol}${v.toFixed(2)}`;
@@ -111,16 +121,16 @@ export function RegionBar() {
   const { region, setRegion, lang, setLang } = useRegion();
   return (
     <div className="w-full bg-[#14110D] text-[#F5F1E8]">
-      <div className="mx-auto max-w- px-3 sm:px-6 py-2 flex flex-wrap items-center justify-center sm:justify-between gap-2 text- tracking-widest uppercase">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 py-2 flex flex-wrap items-center justify-center sm:justify-between gap-2 text-xs tracking-widest uppercase">
         <span className="hidden sm:block opacity-80">Worldwide Delivery • Custom Made On Demand</span>
         <div className="flex items-center gap-2">
           <label className="opacity-80">Region:</label>
-          <select suppressHydrationWarning value={region.code} onChange={(e) => { const f = REGIONS.find((r) => r.code === e.target.value); if (f) setRegion(f); }} className="bg-[#14110D] text-[#F5F1E8] border border-[#C9A96A]/40 rounded- px-2 py-1 text- uppercase cursor-pointer outline-none">
+          <select suppressHydrationWarning value={region.code} onChange={(e) => { const f = REGIONS.find((r) => r.code === e.target.value); if (f) setRegion(f); }} className="bg-[#14110D] text-[#F5F1E8] border border-[#C9A96A]/40 rounded-sm px-2 py-1 text-xs uppercase cursor-pointer outline-none">
             {REGIONS.map((r) => (<option key={r.code} value={r.code}>{r.flag} - {r.currency}</option>))}
           </select>
           <span className="opacity-40">|</span>
           <label className="opacity-80">Language:</label>
-          <select suppressHydrationWarning value={lang} onChange={(e) => setLang(e.target.value as LangCode)} className="bg-[#14110D] text-[#F5F1E8] border border-[#C9A96A]/40 rounded- px-2 py-1 text- uppercase cursor-pointer outline-none">
+          <select suppressHydrationWarning value={lang} onChange={(e) => setLang(e.target.value as LangCode)} className="bg-[#14110D] text-[#F5F1E8] border border-[#C9A96A]/40 rounded-sm px-2 py-1 text-xs uppercase cursor-pointer outline-none">
             {region.langs.map((l) => (<option key={l} value={l}>{LANG_LABELS[l]}</option>))}
           </select>
         </div>
