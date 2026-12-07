@@ -56,16 +56,16 @@ export function RegionBar() {
   const { region, setRegion, lang, setLang } = useRegion();
   return (
     <div className="w-full bg-[#14110D] text-[#F5F1E8]">
-      <div className="mx-auto max-w- px-3 sm:px-6 py-2 flex flex-wrap items-center justify-center sm:justify-between gap-2 text- tracking-widest uppercase">
+      <div className="mx-auto max-w-[1200px] px-3 sm:px-6 py-2 flex flex-wrap items-center justify-center sm:justify-between gap-2 text-[11px] tracking-widest uppercase">
         <span className="hidden sm:block opacity-80">Worldwide Delivery • Custom Made On Demand</span>
         <div className="flex items-center gap-2">
           <label className="opacity-80">Region:</label>
-          <select value={region.code} onChange={(e) => { const f = REGIONS.find((r) => r.code === e.target.value); if (f) setRegion(f); }} className="bg-[#14110D] text-[#F5F1E8] border border-[#C9A96A]/40 rounded- px-2 py-1 text- uppercase cursor-pointer outline-none">
+          <select suppressHydrationWarning value={region.code} onChange={(e) => { const f = REGIONS.find((r) => r.code === e.target.value); if (f) setRegion(f); }} className="bg-[#14110D] text-[#F5F1E8] border border-[#C9A96A]/40 rounded-[2px] px-2 py-1 text-[11px] uppercase cursor-pointer outline-none">
             {REGIONS.map((r) => (<option key={r.code} value={r.code}>{r.flag} - {r.currency}</option>))}
           </select>
           <span className="opacity-40">|</span>
           <label className="opacity-80">Language:</label>
-          <select value={lang} onChange={(e) => setLang(e.target.value as LangCode)} className="bg-[#14110D] text-[#F5F1E8] border border-[#C9A96A]/40 rounded- px-2 py-1 text- uppercase cursor-pointer outline-none">
+          <select suppressHydrationWarning value={lang} onChange={(e) => setLang(e.target.value as LangCode)} className="bg-[#14110D] text-[#F5F1E8] border border-[#C9A96A]/40 rounded-[2px] px-2 py-1 text-[11px] uppercase cursor-pointer outline-none">
             <option value="en">English</option>
             <option value="ur">Urdu (Roman)</option>
           </select>
