@@ -1,9 +1,13 @@
 // FOLDER: app
 // FILE: page.tsx
+// FINAL LOCKED - Iske baad koi change nahi hoga. Website: https://www.krossford.com
 // ORDER: Navbar -> ROW 1: 7 Buttons CAPSULE -> ROW 2: Bikers & Car Racing Gear CAPSULE -> CLICK PE SIRF 1 BOX KHULEGA -> BEST SELLERS 8 -> LEATHER TYPES 5 -> KROSSFORD + Our Story + Bespoke -> Retail + Wholesale Box -> Combo Deals -> Why Shop With Us (Trust Boxes)
+// HOMEPAGE PILLS - FINAL LOCKED - Total 8, Isi Order Me: 1. LEATHER ACCESSORIES, 2. BELTS, 3. WALLETS, 4. HANDBAGS, 5. LEATHER JACKETS, 6. GIFT SETS, 7. LUGGAGE & TRAVEL, 8. BIKERS & CAR RACING GEAR
+// STRUCTURE - 2 LEVEL ONLY: Category > Sub-Category > Product. 3 Level NAHI. DUPLICATE: 1 Main + Max 1 Also Show In. FOOTWEAR KABHI NAHI. FOR HER sirf Tag hai, Category NAHI.
+// SUB-CATEGORIES FINAL LOCKED - Neeche CATEGORY_GROUPS / LARGE_GROUPS me shop.ts wale CATEGORY_TREE jaisi hi hain. Handbags me Duffle NAHI hai, wo Luggage me hai.
 // BUTTON STYLE LOCKED: CAPSULE - rounded-full - h-10 - px-4 - text-xs - Upar aur Neeche dono rows SAME capsule - Luxury Button: bg #14110D, text #F5F1E8, hover #C9A96A
 // CLICK RULE: Shuru me SAB BAND - 1 button click = sirf uska box khulega - Dusra click = pehla band
-// GEAR RULE: Bikers & Car Racing Gear - Suits nahi
+// GEAR RULE: Bikers & Car Racing Gear - Suits nahi - Footwear kabhi nahi
 // TOP 8 ONLY ON FRONT
 // NO WhatsApp - NO AI Chatbot - NO Copyright - Yahan NO Top Banner - Wo Navbar me hai
 // LEATHER PRODUCTS / LEATHER TYPE - NO Hides - NO Horse
@@ -62,12 +66,12 @@ const CATEGORY_GROUPS = [
     viewAll: "View All Accessories →",
     viewAllHref: "/shop?search=accessories",
     subs: [
-      { name: "Table Mat", href: "/shop?search=table%20mat", slug: "table-mat" },
-      { name: "Mouse Pad", href: "/shop?search=mouse%20pad", slug: "mouse-pad" },
-      { name: "Coaster Set", href: "/shop?search=coaster", slug: "coaster-set" },
-      { name: "Keychain", href: "/shop?search=keychain", slug: "keychain" },
+      { name: "Leather Journal / Diary", href: "/shop?search=journal", slug: "leather-journal-diary" },
+      { name: "Keychain / Key Holder", href: "/shop?search=keychain", slug: "keychain-key-holder" },
       { name: "Passport Holder", href: "/shop?search=passport", slug: "passport-holder" },
-      { name: "Desk Organizer", href: "/shop?search=desk%20organizer", slug: "desk-organizer" },
+      { name: "Card Holder", href: "/shop?search=card%20holder", slug: "card-holder" },
+      { name: "Sunglass Case", href: "/shop?search=sunglass", slug: "sunglass-case" },
+      { name: "Watch Strap", href: "/shop?search=watch%20strap", slug: "watch-strap" },
     ],
   },
   {
@@ -80,8 +84,9 @@ const CATEGORY_GROUPS = [
     subs: [
       { name: "Casual Belt", href: "/shop?category=Belts&search=casual", slug: "casual-belt" },
       { name: "Formal Belt", href: "/shop?category=Belts&search=formal", slug: "formal-belt" },
-      { name: "Western Belt", href: "/shop?category=Belts&search=western", slug: "western-belt" },
       { name: "Braided Belt", href: "/shop?category=Belts&search=braided", slug: "braided-belt" },
+      { name: "Western / Cowboy Belt", href: "/shop?category=Belts&search=western", slug: "western-cowboy-belt" },
+      { name: "Automatic Buckle Belt", href: "/shop?category=Belts&search=automatic", slug: "automatic-buckle-belt" },
     ],
   },
   {
@@ -92,10 +97,14 @@ const CATEGORY_GROUPS = [
     viewAll: "View All Wallets →",
     viewAllHref: "/shop?category=Wallets",
     subs: [
-      { name: "Slim Card Holder", href: "/shop?category=Wallets&search=card%20holder", slug: "slim-card-holder" },
+      { name: "Slim Card Holder", href: "/shop?category=Wallets&search=slim", slug: "slim-card-holder" },
       { name: "Bifold Wallet", href: "/shop?category=Wallets&search=bifold", slug: "bifold-wallet" },
-      { name: "Mini Long Wallet", href: "/shop?category=Wallets&search=mini", slug: "mini-long-wallet" },
-      { name: "Long Wallets", href: "/shop?category=Wallets&search=long", slug: "long-wallet" },
+      { name: "Trifold Wallet", href: "/shop?category=Wallets&search=trifold", slug: "trifold-wallet" },
+      { name: "Mini Wallet", href: "/shop?category=Wallets&search=mini", slug: "mini-wallet" },
+      { name: "Long Wallet", href: "/shop?category=Wallets&search=long", slug: "long-wallet" },
+      { name: "Zip Wallet", href: "/shop?category=Wallets&search=zip", slug: "zip-wallet" },
+      { name: "Money Clip Wallet", href: "/shop?category=Wallets&search=money%20clip", slug: "money-clip-wallet" },
+      { name: "Card Holder + Coin Pouch", href: "/shop?category=Wallets&search=coin", slug: "card-holder-coin-pouch" },
     ],
   },
   {
@@ -109,7 +118,9 @@ const CATEGORY_GROUPS = [
       { name: "Tote Bag", href: "/shop?category=Handbags&search=tote", slug: "tote-bag" },
       { name: "Crossbody Bag", href: "/shop?category=Handbags&search=crossbody", slug: "crossbody-bag" },
       { name: "Shoulder Bag", href: "/shop?category=Handbags&search=shoulder", slug: "shoulder-bag" },
+      { name: "Clutch", href: "/shop?category=Handbags&search=clutch", slug: "clutch" },
       { name: "Messenger Bag", href: "/shop?category=Handbags&search=messenger", slug: "messenger-bag" },
+      { name: "Backpack", href: "/shop?category=Handbags&search=backpack", slug: "backpack" },
     ],
   },
   {
@@ -118,12 +129,13 @@ const CATEGORY_GROUPS = [
     icon: "◈",
     title: "Leather Jackets — Choose Your Jacket",
     viewAll: "View All Jackets →",
-    viewAllHref: "/shop?category=Jackets",
+    viewAllHref: "/shop?category=Leather%20Jackets",
     subs: [
-      { name: "Biker Jacket", href: "/shop?category=Jackets&search=biker", slug: "biker-jacket" },
-      { name: "Bomber Jacket", href: "/shop?category=Jackets&search=bomber", slug: "bomber-jacket" },
-      { name: "Casual Jacket", href: "/shop?category=Jackets&search=casual", slug: "casual-jacket" },
-      { name: "Vintage Jacket", href: "/shop?category=Jackets&search=vintage", slug: "vintage-jacket" },
+      { name: "Biker Jacket", href: "/shop?category=Leather%20Jackets&search=biker", slug: "biker-jacket" },
+      { name: "Bomber Jacket", href: "/shop?category=Leather%20Jackets&search=bomber", slug: "bomber-jacket" },
+      { name: "Racer Jacket", href: "/shop?category=Leather%20Jackets&search=racer", slug: "racer-jacket" },
+      { name: "Aviator Jacket", href: "/shop?category=Leather%20Jackets&search=aviator", slug: "aviator-jacket" },
+      { name: "Blazer Jacket", href: "/shop?category=Leather%20Jackets&search=blazer", slug: "blazer-jacket" },
     ],
   },
   {
@@ -151,8 +163,9 @@ const CATEGORY_GROUPS = [
     subs: [
       { name: "Travel Duffle Bag", href: "/shop?category=LUGGAGE%20%26%20TRAVEL&search=travel%20duffle", slug: "travel-duffle-bag" },
       { name: "Weekender Bag", href: "/shop?category=LUGGAGE%20%26%20TRAVEL&search=weekender", slug: "weekender-bag" },
-      { name: "Travel Backpack", href: "/shop?category=LUGGAGE%20%26%20TRAVEL&search=travel%20backpack", slug: "travel-backpack" },
       { name: "Garment Bag", href: "/shop?category=LUGGAGE%20%26%20TRAVEL&search=garment", slug: "garment-bag" },
+      { name: "Toiletry / Wash Bag", href: "/shop?category=LUGGAGE%20%26%20TRAVEL&search=toiletry", slug: "toiletry-wash-bag" },
+      { name: "Luggage Tag Set", href: "/shop?category=LUGGAGE%20%26%20TRAVEL&search=luggage%20tag", slug: "luggage-tag-set" },
     ],
   },
 ];
@@ -166,12 +179,11 @@ const LARGE_GROUPS = [
     viewAll: "View All Racing Gear →",
     viewAllHref: "/shop?search=racing%20gear",
     subs: [
+      { name: "Biker Gloves", href: "/shop?search=biker%20gloves", slug: "biker-gloves" },
       { name: "Racing Gloves", href: "/shop?search=racing%20gloves", slug: "racing-gloves" },
-      { name: "Racing Boots", href: "/shop?search=racing%20boots", slug: "racing-boots" },
-      { name: "Racing Jacket", href: "/shop?search=racing%20jacket", slug: "racing-jacket" },
-      { name: "Racing Pants", href: "/shop?search=racing%20pants", slug: "racing-pants" },
-      { name: "Biker Suit", href: "/shop?search=biker%20suit", slug: "biker-suit" },
-      { name: "Car Racing Suit", href: "/shop?search=car%20racing%20suit", slug: "car-racing-suit" },
+      { name: "Biker Vest", href: "/shop?search=biker%20vest", slug: "biker-vest" },
+      { name: "Racing Suit / Jacket", href: "/shop?search=racing%20suit", slug: "racing-suit-jacket" },
+      { name: "Knee / Elbow Guards", href: "/shop?search=knee%20guards", slug: "knee-elbow-guards" },
     ],
   },
 ];
@@ -254,7 +266,7 @@ export default function Home() {
   return (
     <main className="bg-[#F5F1E8] text-[#14110D] min-h-screen w-full max-w-full overflow-x-clip relative box-border">
 
-      {/* ROW 1 - 7 CAPSULE BUTTONS */}
+      {/* ROW 1 - 7 CAPSULE BUTTONS - FINAL ORDER: Accessories, Belts, Wallets, Handbags, Jackets, Gift Sets, Luggage */}
       <section className="mx-auto max-w- w-full px-4 lg:px-6 pt-6 pb-1 overflow-hidden min-w-0">
         <div className="flex flex-wrap justify-center gap-2.5 min-w-0">
           {CATEGORY_GROUPS.map((c) => {
@@ -283,7 +295,7 @@ export default function Home() {
         )}
       </section>
 
-      {/* ROW 2 - BIKERS CAPSULE BUTTON - Mobile pe wrap, Desktop pe 1 line */}
+      {/* ROW 2 - BIKERS CAPSULE BUTTON - 8th Pill - Mobile pe wrap, Desktop pe 1 line */}
       <section className="mx-auto max-w- w-full px-4 lg:px-6 pt-2 pb-1 overflow-hidden min-w-0">
         <div className="flex flex-wrap justify-center gap-2.5 min-w-0">
           {LARGE_GROUPS.map((c) => {
