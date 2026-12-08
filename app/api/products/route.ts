@@ -8,23 +8,28 @@ function client() {
 }
 
 // GET /api/products?all=true -> Admin ko LIVE + HIDDEN dono, warna sirf LIVE
+// GET /api/products?slug=biker-suit -> Sirf wahi 1 product (Product Page ke liye - poori list nahi)
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const all = searchParams.get("all") === "true";
+  const slug = searchParams.get("slug");
   const supabase = client();
   let q = supabase.from("products").select("*").order("id", { ascending: false });
   if (!all) q = q.eq("is_active", true);
+  if (slug) q = q.eq("slug", slug);
   const { data, error } = await q;
   if (error) return NextResponse.json({ products: [], error: error.message });
   return NextResponse.json({ products: data || [] });
 }
 
-// POST - naya product - For Her + For Him dono save honge
+// POST - naya product - For Her + For Him + Sub-Category + Also Show In sab save honge
+// FIX: Pehle subCategory / alsoShowIn yahan likhe hi nahi the, is liye Admin se bhejne ke baad bhi Supabase me save nahi hote the
 export async function POST(req: Request) {
   const b = await req.json();
   const supabase = client();
   const { data, error } = await supabase.from("products").insert([{
     name: b.name, slug: b.slug, price: b.price, category: b.category,
+    subCategory: b.subCategory || null, alsoShowIn: b.alsoShowIn || null,
     image: b.image || "", stock: b.stock ?? 10, description: b.description || "",
     forHer: !!b.forHer, forHim: !!b.forHim, is_active: true,
   }]).select().single();
@@ -32,7 +37,8 @@ export async function POST(req: Request) {
   return NextResponse.json({ ok: true, product: data });
 }
 
-// PATCH - poora Edit: price / stock / Live-Hide / naam / category / photo / description / For Her / For Him
+// PATCH - poora Edit: price / stock / Live-Hide / naam / category / subCategory / alsoShowIn / photo / description / For Her / For Him
+// FIX: Pehle subCategory / alsoShowIn yahan bhi nahi the, is liye Edit karne pe bhi Sub-Category gayab ho jaati thi
 export async function PATCH(req: Request) {
   const b = await req.json();
   const supabase = client();
@@ -41,6 +47,8 @@ export async function PATCH(req: Request) {
   if (b.price !== undefined) patch.price = b.price;
   if (b.stock !== undefined) patch.stock = b.stock;
   if (b.category !== undefined) patch.category = b.category;
+  if (b.subCategory !== undefined) patch.subCategory = b.subCategory || null;
+  if (b.alsoShowIn !== undefined) patch.alsoShowIn = b.alsoShowIn || null;
   if (b.image !== undefined) patch.image = b.image;
   if (b.description !== undefined) patch.description = b.description;
   if (b.forHer !== undefined) patch.forHer = !!b.forHer;
