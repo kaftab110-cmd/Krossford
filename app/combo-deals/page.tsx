@@ -8,6 +8,7 @@ import { products } from "@/lib/data/shop";
 // Admin Combo page se tum Deal banao gi - jis product ki inventory zyada hogi usko Deal me lagao gi.
 // Combo Price LOCKED (fallback): $169 / $189 / $129 - Old Price = 2 Singles ka total: $178 / $228 / $158 - Save khud banega
 // CALCULATOR - NEW: Koi bhi 2 products select karo -> Dono ki actual price (shop.ts se) plus hogi -> Usme se tumhara Discount % minus hoga -> Combo Price + You Save khud banega. Price haath se nahi likhni.
+// HEADING FIX: COMBO DEALS heading pe bg-transparent + text-white lock kiya - peeche gold box kabhi nahi aayega.
 const combosFallback = [
   { tag: "BEST SELLER", title: "Messenger + Wallet Combo", desc: "Crossbody Messenger Bag - Jet Black + RFID Wallet", detail: "The perfect everyday combo - Bag + Wallet together, better value than buying separately.", oldPrice: 178, price: 169, image: "/images/messenger-bag.jpg", alt: "Messenger and Wallet Combo" },
   { tag: "TRAVEL", title: "Travel Combo", desc: "Duffle Bag + Passport Holder", detail: "A complete travel set - Duffle + Passport Holder, better value together.", oldPrice: 228, price: 189, image: "/images/leather-duffle-bag.jpg", alt: "Travel Combo" },
@@ -67,7 +68,7 @@ export default function ComboDealsPage() {
       <main className="bg-zinc-950 text-white min-h-screen pb-16 flex items-center justify-center px-3 sm:px-4 w-full min-w-0 overflow-x-hidden">
         <div className="max-w-xl mx-auto text-center space-y-5 w-full min-w-0">
           <p className="text-[#D4AF37] text-xs tracking-[0.35em] uppercase">Krossford</p>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl tracking-wide break-words leading-snug" style={{ fontFamily: "var(--font-brand)" }}>COMBO DEALS — COMING SOON</h1>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl tracking-wide break-words leading-snug bg-transparent text-white" style={{ fontFamily: "var(--font-brand)", background: "transparent" }}>COMBO DEALS — COMING SOON</h1>
           <p className="text-zinc-400 text-sm tracking-wider leading-relaxed">Our combo deals will open soon. Handcrafted • Custom Made On Demand — Made As Per Buyer &amp; Customer Requirement.</p>
           <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2"><Link href="/shop" className="bg-[#E8C15A] text-black text-xs font-bold tracking-widest px-6 py-3 rounded hover:bg-[#D4AF37] text-center border-2 border-[#E8C15A]">SHOP RETAIL →</Link><Link href="/b2b" className="border-2 border-zinc-400 text-white text-xs font-bold tracking-widest px-6 py-3 rounded hover:border-[#D4AF37] text-center">B2B WHOLESALE →</Link></div>
         </div>
@@ -77,8 +78,8 @@ export default function ComboDealsPage() {
   return (
     <main className="bg-zinc-950 text-white min-h-screen pb-16 w-full min-w-0 overflow-x-hidden">
       <div className="bg-[#D4AF37] text-black text-center text-xs font-bold tracking-widest py-2 px-4 break-words">COMBO DEALS - SAVE MORE TOGETHER - LIMITED TIME OFFER</div>
-      <div className="max-w-7xl mx-auto px-4 mt-10 text-center">
-        <h1 className="text-4xl md:text-5xl font-bold tracking-wide break-words">COMBO DEALS</h1>
+      <div className="max-w-7xl mx-auto px-4 mt-10 text-center bg-transparent">
+        <h1 className="text-4xl md:text-5xl font-bold tracking-wide break-words bg-transparent text-white" style={{ background: "transparent" }}>COMBO DEALS</h1>
         <p className="text-zinc-400 text-sm mt-3 tracking-wider">BUY 2 PRODUCTS TOGETHER - BETTER VALUE THAN BUYING SEPARATELY - HANDCRAFTED - GENUINE LEATHER</p>
         <p className="text-zinc-500 text-sm mt-2 tracking-wider">Handcrafted • Custom Made On Demand • Estimated Total: 12-17 Working Days • Ships worldwide with full tracking</p>
         <p className="text-zinc-500 text-xs leading-relaxed max-w-2xl mx-auto mt-3 normal-case tracking-normal">Handcrafted from full-grain leather — vegetable-tanned, carefully cut and hand-finished by KROSSFORD. Fixed combo sets, fixed discount, no confusion. Sample before bulk.</p>
