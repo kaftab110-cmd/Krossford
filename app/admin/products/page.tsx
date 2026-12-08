@@ -1,13 +1,17 @@
 "use client";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { MAIN_CATEGORIES, getSubCategoriesForCategory } from "@/lib/data/shop";
+import { MAIN_CATEGORIES, getSubCategoriesForCategory, resolveMainCategory, resolveAlsoShowInMain } from "@/lib/data/shop";
 type Product = { id: number; name: string; price: number; category: string; subCategory?: string; alsoShowIn?: string; image: string; stock: number; description: string; is_active: boolean; slug?: string; forHer?: boolean; forHim?: boolean };
 // CATEGORIES - LOCKED: Sirf Shop wali 8 Categories. Purani wali (Card Holders / Bags / Apparel / Travel & Office / Custom & Gifts / Sets) yahan NAHI - warna Shop se match nahi hoga.
 // Sub-Category - CATEGORY_TREE se aayegi. Category pehle, phir Sub-Category. Bina Sub-Category ke Save NAHI hoga.
 // Also Show In - Max 1. Main Category + Max 1 Also. Duplicate product NAHI banana.
+// FIX - ADMIN AUDIT: Dikhega / Filter / List wali Category ab resolveMainCategory se aayegi - Sub pehle, Category baad me. Edit Full dabate hi purani Category (Bags/Apparel/Sets) nayi Main me convert ho jayegi, taake Save dabate hi purani wapas save na ho.
 const CATEGORIES = [...MAIN_CATEGORIES] as string[];
 const slugify = (s: string) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const getMain = (p: Product | any): string => resolveMainCategory({ category: p?.category || "", subCategory: p?.subCategory || p?.subcategory || "" } as any) || p?.category || "";
+const getAlso = (p: Product | any): string => resolveAlsoShowInMain({ category: p?.category || "", subCategory: p?.subCategory || p?.subcategory || "", alsoShowIn: p?.alsoShowIn || p?.also_show_in || "" } as any) || p?.alsoShowIn || p?.also_show_in || "";
+const getSub = (p: Product | any): string => p?.subCategory || p?.subcategory || "";
 export default function AdminProducts() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -72,7 +76,7 @@ export default function AdminProducts() {
     if (!res.ok) { setProducts((prev) => prev.map((x) => x.id === p.id ? { ...x, is_active: p.is_active } : x)); setMsg("Live / Hide save nahi hua — dobara try karo."); }
     else setMsg(next ? `✅ ${p.name} - LIVE ho gaya, Shop pe dikhega.` : `✅ ${p.name} - HIDE ho gaya, Shop pe nahi dikhega.`);
   };
-  const startEdit = (p: Product) => { setEditId(p.id); setEditName(p.name); setEditPrice(String(p.price)); setEditStock(String(p.stock)); setEditCategory(p.category || ""); setEditSubCategory((p as any).subCategory || (p as any).subcategory || ""); setEditAlsoShowIn((p as any).alsoShowIn || (p as any).also_show_in || ""); setEditImage(p.image || ""); setEditDescription(p.description || ""); setEditForHer(!!p.forHer); setEditForHim(!!p.forHim); };
+  const startEdit = (p: Product) => { setEditId(p.id); setEditName(p.name); setEditPrice(String(p.price)); setEditStock(String(p.stock)); setEditCategory(getMain(p)); setEditSubCategory(getSub(p)); setEditAlsoShowIn(getAlso(p)); setEditImage(p.image || ""); setEditDescription(p.description || ""); setEditForHer(!!p.forHer); setEditForHim(!!p.forHim); };
   const saveEdit = async () => {
     if (editId === null) return;
     if (!editCategory) { setMsg("Category zaroori hai!"); return; }
@@ -84,15 +88,15 @@ export default function AdminProducts() {
   };
   const whereWillShow = (p: Product) => {
     const parts = ["Shop"];
-    if (p.category) parts.push(p.category);
-    if ((p as any).subCategory || (p as any).subcategory) parts.push((p as any).subCategory || (p as any).subcategory);
-    if ((p as any).alsoShowIn || (p as any).also_show_in) parts.push(`Also: ${((p as any).alsoShowIn || (p as any).also_show_in)}`);
+    if (getMain(p)) parts.push(getMain(p));
+    if (getSub(p)) parts.push(getSub(p));
+    if (getAlso(p)) parts.push(`Also: ${getAlso(p)}`);
     if (p.forHer) parts.push("For Her");
     if (p.forHim) parts.push("For Him");
     return parts.join(" + ");
   };
   // FIX - SEARCH: Ab Naam + Category + Sub-Category teeno me dhoondta hai. "Racing Suit" likhne pe bhi milega.
-  const filtered = products.filter((p) => { if (catFilter !== "All" && p.category !== catFilter && (p as any).alsoShowIn !== catFilter && (p as any).also_show_in !== catFilter) return false; if (search.trim()) { const s = search.toLowerCase(); const sub = String((p as any).subCategory || (p as any).subcategory || "").toLowerCase(); if (!p.name.toLowerCase().includes(s) && !p.category.toLowerCase().includes(s) && !sub.includes(s)) return false; } return true; });
+  const filtered = products.filter((p) => { if (catFilter !== "All" && getMain(p) !== catFilter && getAlso(p) !== catFilter) return false; if (search.trim()) { const s = search.toLowerCase(); const sub = String(getSub(p) || "").toLowerCase(); if (!p.name.toLowerCase().includes(s) && !getMain(p).toLowerCase().includes(s) && !sub.includes(s)) return false; } return true; });
   return (
     <div className="min-h-screen bg-zinc-950 text-white p-4 sm:p-6 pt-24">
       <div className="max-w-6xl mx-auto space-y-6">
@@ -116,8 +120,8 @@ export default function AdminProducts() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{filtered.map((p) => (
             <div key={p.id} className="bg-zinc-900 border border-zinc-800 p-4 rounded space-y-2 text-xs">
               {p.image ? <img src={p.image} alt={p.name} className="w-full h-32 object-cover rounded" /> : null}
-              <p className="font-bold text-white break-words">{p.name} <span className={`ml-1 px-2 py-0.5 rounded text- ${p.is_active ? "bg-green-600 text-white" : "bg-zinc-700 text-zinc-300"}`}>{p.is_active ? "LIVE" : "HIDDEN"}</span>{p.forHer ? <span className="ml-1 px-2 py-0.5 rounded text- bg-pink-600 text-white">FOR HER</span> : null}{p.forHim ? <span className="ml-1 px-2 py-0.5 rounded text- bg-blue-600 text-white">FOR HIM</span> : null}{((p as any).alsoShowIn || (p as any).also_show_in) ? <span className="ml-1 px-2 py-0.5 rounded text- bg-amber-500 text-black">ALSO: {((p as any).alsoShowIn || (p as any).also_show_in)}</span> : null}</p>
-              <p className="text-zinc-400">{p.category}{((p as any).subCategory || (p as any).subcategory) ? ` • ${((p as any).subCategory || (p as any).subcategory)}` : " • ⚠ NO SUB-CATEGORY"} • ${p.price} • Stock: {p.stock} {p.slug ? `• /product/${p.slug}` : "• NO SLUG"}</p>
+              <p className="font-bold text-white break-words">{p.name} <span className={`ml-1 px-2 py-0.5 rounded text- ${p.is_active ? "bg-green-600 text-white" : "bg-zinc-700 text-zinc-300"}`}>{p.is_active ? "LIVE" : "HIDDEN"}</span>{p.forHer ? <span className="ml-1 px-2 py-0.5 rounded text- bg-pink-600 text-white">FOR HER</span> : null}{p.forHim ? <span className="ml-1 px-2 py-0.5 rounded text- bg-blue-600 text-white">FOR HIM</span> : null}{getAlso(p) ? <span className="ml-1 px-2 py-0.5 rounded text- bg-amber-500 text-black">ALSO: {getAlso(p)}</span> : null}</p>
+              <p className="text-zinc-400">{getMain(p)}{getSub(p) ? ` • ${getSub(p)}` : " • ⚠ NO SUB-CATEGORY"} • ${p.price} • Stock: {p.stock} {p.slug ? `• /product/${p.slug}` : "• NO SLUG"}</p>
               <p className="text-emerald-400 font-bold">Dikhega: {whereWillShow(p)}</p>
               {p.description ? <p className="text-zinc-500 break-words">{p.description}</p> : null}
               {p.stock <= 5 ? <p className="text-amber-400 font-bold">⚠ Low Stock - Jaldi restock karo</p> : null}
