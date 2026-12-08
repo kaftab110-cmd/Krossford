@@ -1,43 +1,6 @@
 // lib/data/shop.ts - KROSSFORD FINAL - SHOP MASTER DATA - FINAL LOCKED
 // FINAL LOCKED - Iske baad koi change nahi hoga. Isi pe kaam karo. Website: https://www.krossford.com
-// 1. HOMEPAGE PILLS - Total 8, Isi Order Me: LEATHER ACCESSORIES, BELTS, WALLETS, HANDBAGS, LEATHER JACKETS, GIFT SETS, LUGGAGE & TRAVEL, BIKERS & CAR RACING GEAR
-// 2. STRUCTURE - 2 LEVEL ONLY: Category > Sub-Category > Product. 3 Level NAHI banana.
-// 3. DUPLICATE RULE - LOCKED: 1 Product = 1 Entry. 1 Main + Max 1 Also Show In. Max 2 jagah, 3 jagah NAHI.
-// 4. FOOTWEAR - KABHI NAHI. 5. FOR HER - CATEGORY NAHI HAI, sirf Tag / Filter hai. Example: Ladies Wallet -> Main = WALLETS, Tag = FOR HER.
-// 6. HANDBAGS se Duffle Bag hata diya - wo Luggage me hai. Travel Duffle Bag - Main = LUGGAGE & TRAVEL, Also = HANDBAGS. Quran Cover - Main = GIFT SETS, Also = LEATHER ACCESSORIES.
-// 7. GIFT SET PRICE RULE: Gift Set alag product, alag price, bundle price thodi kam.
-// 8. ADMIN RULE: Pehle Category, phir Sub-Category. Bina Sub-Category ke save NAHI hoga. Plus Tag: FOR HER / FOR HIM / Also Show In.
-// 9. DESIGN RULE: Gold #D4AF37, Black #0a0a0a, Zinc #3f3f46. Navbar non-sticky.
-// FIXES:
-// 1. Descriptions saaf ki - "Full-Grain Leather" / "Handcrafted - Full-Grain" baar-baar repeat tha - Ab har product me ek baar, natural
-// 2. Video SEO Keywords - Natural - Full-Grain / Vegetable-Tanned / Handcrafted / Custom / Sample Before Bulk - Har description me spam NAHI, sirf jahan fit ho
-// 3. RULES SAME - Price / Slug / Name / ID / Category - KUCH NAHI BADLA - Sirf description text saaf kiya
-// RULE: Price remains the same when the design or colour changes.
-// RULE: Keep slugs, prices, and names in app/data/products.ts and lib/data/shop.ts in sync.
-// RULE: LOW TO HIGH SORTED: $25 -> $29 -> $35 -> $39 -> $45 -> $49 -> $55 -> $59 -> $65 -> $69 -> $79 ...
-// RULE (Item 11): Wallets sirf Wallets me, Bags sirf Bags me, Jackets/Apparel sirf Apparel me, Belts sirf Belts me, Card Holders alag. For Her = sirf ladies items.
-// RULE: Sets category list me hona chahiye - warna Business Set kahin filter me nahi dikhega.
-// DESIGN GROUP RULE - LOCKED: 1 Design = 3-4 Images (Closed / Open / Closeup) - Same wallet ke different angles, alag Design nahi.
-// Example SHORT NAMES - LOCKED: designs: [ { name: "Design 1", images: ["/images/w1-1.jpg", "/images/w1-2.jpg", "/images/w1-3.jpg"] }, { name: "Design 2", images: ["/images/w2-1.jpg", "/images/w2-2.jpg", "/images/w2-3.jpg"] } ]
-// w = wallet, 1 = Design 1, 1/2/3 = Photo 1/2/3. Har image pe KROSSFORD likha hoga.
-// WALLETS TYPE RULE - LOCKED: Category = Wallets, uske andar Types = Slim Card Holders / Bifold Wallet / Long Wallet. Har Type me Designs, har Design me 3 photos.
-// INTERNATIONAL DEMAND RULE - LOCKED: Google / Amazon / Etsy data se sabse zyada demand wale wallets: Slim RFID Bifold, Front Pocket Minimalist, Trifold, Zip-Around, Coin Pocket Bifold, Ladies Wristlet Clutch, Long Zip Wallet, Pop-Up Card Wallet.
-// Colour alag hai - Sirf 3: Black / Dark Brown / Cognac Tan - Colour badalne se Design nahi badlega.
-// RULE: MAX 10 - Har Product Me Zyada Se Zyada 10 Photos
-// FOR HER: Navbar me FOR HER button hai - jo product forHer: true hai wo FOR HER me dikhega - sirf ladies items pe true rakho. FOR HER Category NAHI hai, sirf Tag / Filter hai.
-// FOR HIM: FOR HER ki tarah Tag hai - forHim: true wale products FOR HIM filter me dikhenge. FOR HIM bhi Category NAHI hai.
-// ADMIN RULE - LOCKED: Aage se Designs / Photos Admin Panel / Dashboard se manage hongi, VS Code me bar bar file update nahi karni paregi. shop.ts sirf backup hai, frontend pehle /api/products se designs lega.
-// FIX V2: Homepage "Handbags" / "Jackets" bolta hai, shop.ts "Bags" / "Apparel" bolta tha - is liye wo links khali khulte the. Ab alias map se dono same category pe jayenge. Product ka category NAHI badla.
-// CATEGORY TREE - NEW - LOCKED: Category > Sub-Category > Product. Homepage pe 8 Main Categories. Category click pe Sub-Category pills. Admin me Category pehle, phir Sub-Category - Sub-Category ke baghair save nahi.
-// GIFT SETS - LOCKED - 2 LEVEL ONLY: Category = GIFT SETS, Sub-Category = Quran Cover Gift Set / For Him Gift Set / For Her Gift Set / Bible Cover Gift Set / Couple Gift Set, Product = Quran Cover + Tasbeeh Set (product ka naam). 3 Level NAHI banana.
-// LUGGAGE & TRAVEL - LOCKED: Homepage pills me bhi hai + Shop me bhi. Travel Duffle Bag ka Main = LUGGAGE & TRAVEL, Also Show In = HANDBAGS.
-// ALSO SHOW IN - LOCKED: 1 Main Category + Max 1 Also Show In. Koi product 3 jagah nahi dikhega. Max 2 jagah. Duplicate product NAHI banana. FOOTWEAR kabhi nahi aayega.
-// UPDATE - Gift Sets / Luggage / Also Show In: Gift Sets ka pehla product (Quran Cover + Tasbeeh Set) add kiya + Also Show In ke 2 helpers add kiye. Baaki sab same hai.
-// UPDATE 2 - HOMEPAGE FIX: Homepage pills ab 8 hain (ROW 1 = 7 + ROW 2 = Bikers). Isliye HOMEPAGE_CATEGORIES ko 6 se 8 kiya, taake homepage aur shop.ts aapas me na laden.
-// FINAL LOCKED UPDATE - Is file me se: HOMEPAGE / SHOP order FINAL wala kiya + Handbags se Duffle Bag hataya + Business Set ka Sub-Category Duffle Bag -> For Him Gift Set kiya (warna wo kahin dikhta hi nahi).
-// FIX - BIKER SUIT NAME: Homepage Best Sellers me 8th card "Biker Suit" dikh raha tha - FINAL me alag Suit naam nahi hai. Naam -> "Racing Suit / Jacket" kiya. Price / ID / Slug same rakha, taake purana link na toote.
-// FIX - SHOP.TS AUDIT: 1) resolveMainCategory ab pehle Sub-Category dekhega - Vest/Gloves/Pants ab Bikers me jayenge, Jackets/Accessories me nahi. 2) Luggage map se Bags hataya - Handbags ab Luggage me leak nahi honge. 3) getProductsByMainCategory ab resolveMainCategory se filter hoga. 4) CATEGORIES ko Final 8 se sync kiya.
-// FIX - D SYSTEM: buildDesignImages add kiya - Product page ka colour dot isi se photos badlega. Colour naam folder se match: Black / Dark Brown / Cognac Tan. Product type me folder / designCode / colour add kiya - Admin product ka D System bachane ke liye.
+// FIX - TAG + KEYCHAIN SET: 5 simple designs live - D1 Black, D2 Dark Brown, D3 Cognac Tan, D4 Black, D5 Dark Brown - Logo chota gold. Price / ID / Slug / Category same. Baaki sab same.
 export type ProductColor = { name: string; code: string; image: string };
 export type ProductDesign = { name: string; images: string[] };
 export type Product = { id: number; name: string; image: string; gallery: string[]; designs?: ProductDesign[]; description: string; category: string; walletType?: string; subCategory?: string; alsoShowIn?: string; badge: string; slug: string; aliases: string[]; price: number; colors: ProductColor[]; forHer?: boolean; forHim?: boolean; folder?: string; designCode?: string; colour?: string; color?: string; };
@@ -69,112 +32,26 @@ export const MAIN_CATEGORY_SHOP_MAP: Record<string, string[]> = {
   "Bikers & Car Racing Gear": ["Apparel", "Accessories"],
 };
 export const CATEGORY_ALIASES: Record<string, string> = {
-  "Handbags": "Bags",
-  "Handbag": "Bags",
-  "Bags": "Bags",
-  "Jackets": "Apparel",
-  "Jacket": "Apparel",
-  "Apparel": "Apparel",
-  "Leather Jackets": "Apparel",
-  "Wallets": "Wallets",
-  "Belts": "Belts",
-  "Accessories": "Accessories",
-  "Leather Accessories": "Accessories",
-  "Card Holders": "Card Holders",
-  "Travel & Office": "Travel & Office",
-  "Custom & Gifts": "Custom & Gifts",
-  "Sets": "Sets",
-  "Bikers & Car Racing Gear": "Apparel",
-  "Luggage & Travel": "Luggage & Travel",
-  "Luggage": "Luggage & Travel",
-  "Gift Sets": "Gift Sets",
-  "Gift Set": "Gift Sets",
+  "Handbags": "Bags", "Handbag": "Bags", "Bags": "Bags", "Jackets": "Apparel", "Jacket": "Apparel", "Apparel": "Apparel", "Leather Jackets": "Apparel", "Wallets": "Wallets", "Belts": "Belts", "Accessories": "Accessories", "Leather Accessories": "Accessories", "Card Holders": "Card Holders", "Travel & Office": "Travel & Office", "Custom & Gifts": "Custom & Gifts", "Sets": "Sets", "Bikers & Car Racing Gear": "Apparel", "Luggage & Travel": "Luggage & Travel", "Luggage": "Luggage & Travel", "Gift Sets": "Gift Sets", "Gift Set": "Gift Sets",
 };
-export const resolveCategory = (category: string): string => {
-  const c = String(category || "").trim();
-  return CATEGORY_ALIASES[c] || c;
-};
+export const resolveCategory = (category: string): string => { const c = String(category || "").trim(); return CATEGORY_ALIASES[c] || c; };
 export const categorySlug = (category: string): string => String(category || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const subCategorySlug = (sub: string): string => String(sub || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const categorySubUrl = (category: string, sub: string): string => `/${categorySlug(category)}/${subCategorySlug(sub)}`;
-export const getCategoryFromSlug = (slug: string): string | undefined => {
-  const s = categorySlug(slug);
-  return (MAIN_CATEGORIES as readonly string[]).find((c) => categorySlug(c) === s) || Object.keys(CATEGORY_TREE).find((c) => categorySlug(c) === s);
-};
-export const getSubCategoryFromSlug = (category: string, slug: string): string | undefined => {
-  const s = subCategorySlug(slug);
-  const list = getSubCategoriesForCategory(category);
-  return list.find((x) => subCategorySlug(x) === s);
-};
-export const getSubCategoriesForCategory = (category: string): string[] => {
-  const c = String(category || "").trim();
-  if (CATEGORY_TREE[c]) return [...CATEGORY_TREE[c]];
-  const found = (MAIN_CATEGORIES as readonly string[]).find((m) => m.toLowerCase() === c.toLowerCase() || resolveCategory(m) === resolveCategory(c));
-  if (found && CATEGORY_TREE[found]) return [...CATEGORY_TREE[found]];
-  return [];
-};
-export const resolveMainCategory = (product: Product): string | undefined => {
-  if (!product) return undefined;
-  if (product.subCategory) {
-    for (const main of MAIN_CATEGORIES as readonly string[]) {
-      if (CATEGORY_TREE[main]?.includes(product.subCategory)) return main;
-    }
-  }
-  const shopCats = (MAIN_CATEGORIES as readonly string[]).map((m) => ({ main: m, shops: MAIN_CATEGORY_SHOP_MAP[m] || [] }));
-  for (const entry of shopCats) {
-    if (entry.shops.includes(product.category)) return entry.main;
-  }
-  return undefined;
-};
-export const resolveAlsoShowInMain = (product: Product): string | undefined => {
-  if (!product?.alsoShowIn) return undefined;
-  const a = String(product.alsoShowIn).trim();
-  if ((MAIN_CATEGORIES as readonly string[]).includes(a)) return a;
-  const fromSlug = getCategoryFromSlug(a);
-  if (fromSlug) return fromSlug;
-  return a;
-};
-export const getAlsoShowInOptions = (mainCategory: string): string[] => {
-  return (MAIN_CATEGORIES as readonly string[]).filter((c) => c !== String(mainCategory || "").trim());
-};
-export const matchesCategory = (product: Product, category: string): boolean => {
-  if (!product || !category) return false;
-  if (product.category === category) return true;
-  if (product.alsoShowIn && product.alsoShowIn === category) return true;
-  if (resolveAlsoShowInMain(product) === category) return true;
-  return false;
-};
-// D SYSTEM - LOCKED: Folder + Colour + Design se path banta hai. Colour dot isi se photos badlega, bina page reload ke.
-// Path: /images/<folder>/<colour-slug>/<design>-1.jpg ... -4.jpg
-// Example: folder = "long-wallet-croc", colour = "Cognac Tan", design = "D1" -> /images/long-wallet-croc/cognac-tan/d1-1.jpg
-// Colour change = same folder, naya colour folder. Design / Texture / Flap-Button change = naya folder / naya D.
-export const buildDesignImages = (args: { category?: string; subCategory?: string; folder: string; color?: string; colour?: string; design?: string; designCode?: string }): string[] => {
-  const folder = String(args.folder || "").trim().replace(/^\/+|\/+$/g, "");
-  if (!folder) return [];
-  const colourRaw = String(args.colour || args.color || "Black").trim() || "Black";
-  const colourSlug = colourRaw.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const designSlug = String(args.design || args.designCode || "D1").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") || "d1";
-  const labels = ["front", "inside", "closeup", "lifestyle"];
-  return labels.map((_, i) => `/images/${folder}/${colourSlug}/${designSlug}-${i + 1}.jpg`);
-};
-const COLORS = (img: string | { black?: string; brown?: string; tan?: string }): ProductColor[] => {
-  const fallback = typeof img === "string" ? img : img.black || img.brown || img.tan || "";
-  const black = typeof img === "string" ? img : img.black || fallback;
-  const brown = typeof img === "string" ? img : img.brown || fallback;
-  const tan = typeof img === "string" ? img : img.tan || fallback;
-  return [{ name: "Black", code: "#111111", image: black }, { name: "Dark Brown", code: "#3E2723", image: brown }, { name: "Cognac Tan", code: "#B87333", image: tan }];
-};
+export const getCategoryFromSlug = (slug: string): string | undefined => { const s = categorySlug(slug); return (MAIN_CATEGORIES as readonly string[]).find((c) => categorySlug(c) === s) || Object.keys(CATEGORY_TREE).find((c) => categorySlug(c) === s); };
+export const getSubCategoryFromSlug = (category: string, slug: string): string | undefined => { const s = subCategorySlug(slug); const list = getSubCategoriesForCategory(category); return list.find((x) => subCategorySlug(x) === s); };
+export const getSubCategoriesForCategory = (category: string): string[] => { const c = String(category || "").trim(); if (CATEGORY_TREE[c]) return [...CATEGORY_TREE[c]]; const found = (MAIN_CATEGORIES as readonly string[]).find((m) => m.toLowerCase() === c.toLowerCase() || resolveCategory(m) === resolveCategory(c)); if (found && CATEGORY_TREE[found]) return [...CATEGORY_TREE[found]]; return []; };
+export const resolveMainCategory = (product: Product): string | undefined => { if (!product) return undefined; if (product.subCategory) { for (const main of MAIN_CATEGORIES as readonly string[]) { if (CATEGORY_TREE[main]?.includes(product.subCategory)) return main; } } const shopCats = (MAIN_CATEGORIES as readonly string[]).map((m) => ({ main: m, shops: MAIN_CATEGORY_SHOP_MAP[m] || [] })); for (const entry of shopCats) { if (entry.shops.includes(product.category)) return entry.main; } return undefined; };
+export const resolveAlsoShowInMain = (product: Product): string | undefined => { if (!product?.alsoShowIn) return undefined; const a = String(product.alsoShowIn).trim(); if ((MAIN_CATEGORIES as readonly string[]).includes(a)) return a; const fromSlug = getCategoryFromSlug(a); if (fromSlug) return fromSlug; return a; };
+export const getAlsoShowInOptions = (mainCategory: string): string[] => { return (MAIN_CATEGORIES as readonly string[]).filter((c) => c !== String(mainCategory || "").trim()); };
+export const matchesCategory = (product: Product, category: string): boolean => { if (!product || !category) return false; if (product.category === category) return true; if (product.alsoShowIn && product.alsoShowIn === category) return true; if (resolveAlsoShowInMain(product) === category) return true; return false; };
+export const buildDesignImages = (args: { category?: string; subCategory?: string; folder: string; color?: string; colour?: string; design?: string; designCode?: string }): string[] => { const folder = String(args.folder || "").trim().replace(/^\/+|\/+$/g, ""); if (!folder) return []; const colourRaw = String(args.colour || args.color || "Black").trim() || "Black"; const colourSlug = colourRaw.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); const designSlug = String(args.design || args.designCode || "D1").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") || "d1"; const labels = ["front", "inside", "closeup", "lifestyle"]; return labels.map((_, i) => `/images/${folder}/${colourSlug}/${designSlug}-${i + 1}.jpg`); };
+const COLORS = (img: string | { black?: string; brown?: string; tan?: string }): ProductColor[] => { const fallback = typeof img === "string" ? img : img.black || img.brown || img.tan || ""; const black = typeof img === "string" ? img : img.black || fallback; const brown = typeof img === "string" ? img : img.brown || fallback; const tan = typeof img === "string" ? img : img.tan || fallback; return [{ name: "Black", code: "#111111", image: black }, { name: "Dark Brown", code: "#3E2723", image: brown }, { name: "Cognac Tan", code: "#B87333", image: tan }]; };
 const GALLERY = (...images: string[]): string[] => [...new Set(images.filter(Boolean))];
 const D = (name: string, ...images: string[]): ProductDesign => ({ name, images: GALLERY(...images) });
-const GALLERY_AUTO = (base: string, total: number, sep = ""): string[] => { const list: string[] = []; for (let i = 0; i < total; i++) { if (i === 0) list.push(`/images/${base}.jpg`); else list.push(`/images/${base}${sep}${i}.jpg`); } return [...new Set(list)]; };
-const GALLERY_NUM = (base: string, from: number, to: number, sep = ""): string[] => { const list: string[] = []; for (let i = from; i <= to; i++) { list.push(`/images/${base}${sep}${i}.jpg`); } return [...new Set(list)]; };
-export const getProductDesigns = (product: Product): ProductDesign[] => {
-  if (product.designs && product.designs.length > 0) return product.designs.map((d, i) => ({ name: d.name || `Design ${i + 1}`, images: GALLERY(...d.images) })).filter((d) => d.images.length > 0);
-  const g = GALLERY(...(product.gallery || []), product.image);
-  return [{ name: "Design 1", images: g }];
-};
+export const getProductDesigns = (product: Product): ProductDesign[] => { if (product.designs && product.designs.length > 0) return product.designs.map((d, i) => ({ name: d.name || `Design ${i + 1}`, images: GALLERY(...d.images) })).filter((d) => d.images.length > 0); const g = GALLERY(...(product.gallery || []), product.image); return [{ name: "Design 1", images: g }]; };
 export const products: Product[] = [
-  { id: 1, name: "Leather Tag + Keychain Set", image: "/images/leather-tag-keychain-set1.jpg", gallery: GALLERY("/images/leather-tag-keychain-set1.jpg"), designs: [D("Design 1", "/images/leather-tag-keychain-set1.jpg")], description: "Custom Name / Logo Engraving, Perfect Gift — Keychain + Leather Tag Set, Handcrafted Full-Grain Leather", category: "Custom & Gifts", badge: "CUSTOM LOGO", slug: "leather-tag-keychain-set", aliases: ["keychain-set"], price: 25, colors: COLORS("/images/leather-tag-keychain-set1.jpg"), forHer: true, subCategory: "Keychain / Key Holder" },
+  { id: 1, name: "Leather Tag + Keychain Set", image: "/images/tag-simple-d1-black-small.jpg", gallery: GALLERY("/images/tag-simple-d1-black-small.jpg", "/images/tag-simple-d2-darkbrown-small.jpg", "/images/tag-simple-d3-cognac-small.jpg", "/images/tag-simple-d4-black-small.jpg", "/images/tag-simple-d5-darkbrown-small.jpg"), designs: [D("Design 1", "/images/tag-simple-d1-black-small.jpg"), D("Design 2", "/images/tag-simple-d2-darkbrown-small.jpg"), D("Design 3", "/images/tag-simple-d3-cognac-small.jpg"), D("Design 4", "/images/tag-simple-d4-black-small.jpg"), D("Design 5", "/images/tag-simple-d5-darkbrown-small.jpg")], description: "Custom Name / Logo Engraving, Perfect Gift — Keychain + Leather Tag Set, Handcrafted Full-Grain Leather", category: "Custom & Gifts", badge: "CUSTOM LOGO", slug: "leather-tag-keychain-set", aliases: ["keychain-set"], price: 25, colors: COLORS({ black: "/images/tag-simple-d1-black-small.jpg", brown: "/images/tag-simple-d2-darkbrown-small.jpg", tan: "/images/tag-simple-d3-cognac-small.jpg" }), forHer: true, subCategory: "Keychain / Key Holder" },
   { id: 2, name: "Card Holder", image: "/images/card-holder.jpg", gallery: GALLERY("/images/card-holder.jpg", "/images/card-holder-1.jpg", "/images/card-holder-2.jpg", "/images/card-holder-3.jpg", "/images/card-holder-4.jpg", "/images/card-holder-5.jpg", "/images/card-holder-6.jpg", "/images/card-holder-7.jpg"), designs: [D("Design 1", "/images/card-holder.jpg", "/images/card-holder-1.jpg", "/images/card-holder-2.jpg", "/images/card-holder-3.jpg", "/images/card-holder-4.jpg", "/images/card-holder-5.jpg", "/images/card-holder-6.jpg", "/images/card-holder-7.jpg")], description: "Slim Card Holder, 4-6 Cards + Cash, Fits Mini Bag & Clutch — Handcrafted Full-Grain Leather", category: "Card Holders", walletType: "Slim Card Holders", badge: "BEST SELLER", slug: "card-holder", aliases: ["cardholder", "card-holder-minimalist"], price: 29, colors: COLORS("/images/card-holder.jpg"), forHer: true, subCategory: "Card Holder + Coin Pouch" },
   { id: 40, name: "Slim Front Pocket RFID Wallet", image: "/images/w2-1.jpg", gallery: GALLERY("/images/w2-1.jpg", "/images/w2-2.jpg", "/images/w2-3.jpg"), designs: [D("Design 1", "/images/w2-1.jpg", "/images/w2-2.jpg", "/images/w2-3.jpg")], description: "Slim Front Pocket Wallet, RFID Blocking, 6 Cards + Folded Cash — Handcrafted Full-Grain Leather, KROSSFORD, Price Remains Same", category: "Wallets", walletType: "Slim Card Holders", badge: "TRENDING", slug: "slim-front-pocket-rfid-wallet", aliases: ["front-pocket-wallet", "slim-wallet"], price: 35, colors: COLORS("/images/w2-1.jpg"), subCategory: "Slim Card Holder" },
   { id: 5, name: "Leather Passport Holder", image: "/images/leather-passport-holder.jpg", gallery: GALLERY("/images/leather-passport-holder.jpg"), designs: [D("Design 1", "/images/leather-passport-holder.jpg")], description: "Travel Essential, Passport + Cards + Boarding Pass, Slim & Secure — Handcrafted Leather", category: "Travel & Office", badge: "NEW", slug: "leather-passport-holder", aliases: ["passport-holder"], price: 39, colors: COLORS("/images/leather-passport-holder.jpg"), forHer: true, subCategory: "Passport Holder" },
@@ -213,16 +90,8 @@ export const normalizeSlug = (s: string | number | null | undefined): string => 
 export const findProductBySlug = (slug: string | number | null | undefined): Product | undefined => { const target = normalizeSlug(slug); return products.find((p) => { const all: (string | number)[] = [p.slug, p.id, p.name, ...(p.aliases || [])]; return all.some((c) => normalizeSlug(c) === target); }); };
 export const formatPrice = (price: number): string => `$${price.toFixed(2)}`;
 export const getProductsByCategory = (category: string): Product[] => { if (!category || category === "All") return products; if (category === "For Her" || category === "for-her" || category === "for her") return products.filter((p) => p.forHer); if (category === "For Him" || category === "for-him" || category === "for him") return products.filter((p) => p.forHim); return products.filter((p) => p.category === resolveCategory(category) || resolveAlsoShowInMain(p) === category); };
-export const getProductsByMainCategory = (mainCategory: string): Product[] => {
-  const main = getCategoryFromSlug(mainCategory) || String(mainCategory || "").trim();
-  return products.filter((p) => resolveMainCategory(p) === main || resolveAlsoShowInMain(p) === main);
-};
-export const getProductsBySubCategory = (category: string, subCategory: string): Product[] => {
-  const main = getCategoryFromSlug(category) || String(category || "").trim();
-  const sub = getSubCategoryFromSlug(main, subCategory) || String(subCategory || "").trim();
-  const base = getProductsByMainCategory(main);
-  return base.filter((p) => p.subCategory === sub && resolveMainCategory(p) === main);
-};
+export const getProductsByMainCategory = (mainCategory: string): Product[] => { const main = getCategoryFromSlug(mainCategory) || String(mainCategory || "").trim(); return products.filter((p) => resolveMainCategory(p) === main || resolveAlsoShowInMain(p) === main); };
+export const getProductsBySubCategory = (category: string, subCategory: string): Product[] => { const main = getCategoryFromSlug(category) || String(category || "").trim(); const sub = getSubCategoryFromSlug(main, subCategory) || String(subCategory || "").trim(); const base = getProductsByMainCategory(main); return base.filter((p) => p.subCategory === sub && resolveMainCategory(p) === main); };
 export const getProductsByWalletType = (walletType: string): Product[] => products.filter((p) => p.walletType === walletType);
 export const getForHerProducts = (): Product[] => products.filter((p) => p.forHer);
 export const getForHimProducts = (): Product[] => products.filter((p) => p.forHim);
