@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { products, getProductDesigns, type ProductColor } from "@/lib/data/shop";
+import { products, getProductDesigns, resolveMainCategory, type ProductColor } from "@/lib/data/shop";
 import { readCartItems, saveCart } from "@/lib/cart";
 import { useRegion } from "@/lib/region";
 const normalize = (s: string | number | null | undefined): string => String(s ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -38,14 +38,16 @@ export default function ProductPage() {
         let img = row.image || row.image_url || row.photo || "/images/wallet.jpg";
         if (!img.startsWith("/") && !img.startsWith("http")) img = "/images/" + img;
         if (!img || img === "/images/") img = "/images/wallet.jpg";
-        const fixedCategory = row.category || (String(row.name || "").toLowerCase().includes("wallet") ? "Wallets" : "Wallets");
-        setDbProduct({ id: row.id ?? slug, name: row.name || "Product", image: img, gallery: row.gallery?.length ? row.gallery : [img], designs: row.designs?.length ? row.designs : [{ name: "Design 1", images: row.gallery?.length ? row.gallery : [img] }], description: row.description || "", category: fixedCategory, badge: row.badge || "NEW", slug: row.slug || slug, aliases: [], price: Number(row.price || 0), colors: FIXED_COLORS, forHer: !!row.forHer });
+        const fixedCategory = row.category || "";
+        setDbProduct({ id: row.id ?? slug, name: row.name || "Product", image: img, gallery: row.gallery?.length ? row.gallery : [img], designs: row.designs?.length ? row.designs : [{ name: "Design 1", images: row.gallery?.length ? row.gallery : [img] }], description: row.description || "", category: fixedCategory, badge: row.badge || "NEW", slug: row.slug || slug, aliases: [], price: Number(row.price || 0), colors: FIXED_COLORS, forHer: !!row.forHer, subCategory: row.subCategory || row.subcategory || "", alsoShowIn: row.alsoShowIn || row.also_show_in || "" });
       })
       .catch((e: any) => { if (!cancelled) setDbError(String(e?.message || e)); })
       .finally(() => { clearTimeout(timer); if (!cancelled) setDbLoading(false); });
     return () => { cancelled = true; clearTimeout(timer); controller.abort(); };
   }, [slug, retryCount]);
   const product: any = isDbSlug ? dbProduct : (localProduct || dbProduct);
+  // FIX - CATEGORY DISPLAY: product.category (Apparel / Accessories) nahi, Main Category dikhegi - Racing Suit / Jacket -> Bikers & Car Racing Gear, Biker Jacket -> Leather Jackets
+  const displayCategory = product ? (resolveMainCategory(product) || product.category || "") : "";
   const productColors: ProductColor[] = FIXED_COLORS;
   const [selectedColor, setSelectedColor] = useState<ProductColor>(FIXED_COLORS[0]);
   const [selectedDesign, setSelectedDesign] = useState(0);
@@ -116,8 +118,8 @@ export default function ProductPage() {
     const cartItem = { id: `${product.slug || product.id}-design${safeDesignIdx + 1}-${selectedColor.name}-${additionalOption}-${customText}`, addedAt: Date.now(), slug: product.slug || product.id, name: product.name, category: product.category, price: finalPrice, image: mainImage, leather: product.description, quantity: quantity, colorName: selectedColor.name, colorCode: selectedColor.code, design: currentDesignName, customerType: "B2C", additionalOption: additionalOption, customText: customText, uploadedFileName: uploadedFile ? uploadedFile.name : "", customMade: customMadeEnabled ? { enabled: true, type: customMadeType, detail: customMadeDetail, fileName: customMadeFile ? customMadeFile.name : "" } : { enabled: false }, extraChargesNote: customMadeEnabled || additionalOption !== "none" ? "Extra charges apply for customization - final price will be confirmed after order confirmation." : "", shipmentNote: "Shipment + Delivery Charges To Be Confirmed After Destination Check" };
     const existing = readCartItems<typeof cartItem>(); const foundIndex = existing.findIndex((it) => it.id === cartItem.id); if (foundIndex > -1) { existing[foundIndex].quantity = Number(existing[foundIndex].quantity || 1) + Number(quantity); } else { existing.push(cartItem); } saveCart(existing); window.dispatchEvent(new Event("storage")); window.location.href = "/cart";
   };
-  const sameCategory = [...products].filter((p) => p.id !== product.id && p.category === product.category).sort((a, b) => Number(a.price) - Number(b.price));
-  const otherCategory = [...products].filter((p) => p.id !== product.id && p.category !== product.category).sort((a, b) => Number(a.price) - Number(b.price));
+  const sameCategory = [...products].filter((p) => p.id !== product.id && (resolveMainCategory(p) || p.category) === displayCategory).sort((a, b) => Number(a.price) - Number(b.price));
+  const otherCategory = [...products].filter((p) => p.id !== product.id && (resolveMainCategory(p) || p.category) !== displayCategory).sort((a, b) => Number(a.price) - Number(b.price));
   const related = [...sameCategory, ...otherCategory].slice(0, 3);
   return (
     <div className="min-h-screen bg-black text-white w-full min-w-0 p-3 sm:p-6 lg:p-8 xl:p-12 overflow-x-hidden">
@@ -151,7 +153,7 @@ export default function ProductPage() {
             <div className="mt-4 flex flex-wrap gap-2 text-xs"><span className="bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-full text-zinc-200">100% Genuine Leather</span><span className="bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-full text-zinc-200">Handcrafted</span><span className="bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-full text-zinc-200">Sample Before Bulk</span></div>
           </div>
           <div className="min-w-0">
-            <p className="text-xs tracking-widest text-[#D4AF37] uppercase font-bold">Category: {product.category}</p>
+            <p className="text-xs tracking-widest text-[#D4AF37] uppercase font-bold">Category: {displayCategory}</p>
             <h1 className="text-xl sm:text-3xl font-bold uppercase mt-2 break-words leading-snug text-white">{product.name}</h1>
             <p className="text-lg sm:text-xl font-bold mt-2 text-[#D4AF37] break-words">{formatPrice(finalPrice)}{showTotal ? (<span className="text-xs font-normal text-zinc-300 break-words"> - Total: {formatPrice(finalPrice * quantity)} for {quantity} {quantity > 1 ? "pcs" : "pc"}</span>) : null}</p>
             <p className="text-xs text-[#D4AF37] mt-1 tracking-wide">Genuine Leather - Leather Type Confirmed In Writing (Cow / Buffalo / Sheep / Goat / Camel)</p>
@@ -168,7 +170,7 @@ export default function ProductPage() {
           </div>
         </div>
         <div className="mt-10 bg-zinc-950 border border-zinc-800 rounded-lg p-4 sm:p-5"><p className="text-sm leading-7 text-zinc-300">Handcrafted from full-grain leather - vegetable-tanned, carefully cut and hand-finished by KROSSFORD. Choose your colour and design, order a paid sample first, then order bulk with confidence.</p><p className="mt-2 text-xs text-zinc-400">Leather Care - KROSSFORD: clean, condition and store dry to keep your {product.name} beautiful for years.</p></div>
-        <div className="mt-14 border-t border-zinc-800 pt-8"><h2 className="text-lg font-bold uppercase tracking-widest text-white">You May Also Like</h2><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mt-5 w-full min-w-0">{related.map((p) => (<Link key={p.id} href={`/product/${p.slug}`} className="border border-zinc-800 bg-zinc-950 rounded-lg overflow-hidden group hover:border-[#D4AF37] transition-colors"><div className="relative aspect-[4/3] bg-zinc-900 overflow-hidden"><img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" /></div><div className="p-4"><p className="text-xs text-[#D4AF37] uppercase tracking-widest font-bold">{p.category}</p><h3 className="text-sm font-semibold uppercase mt-1 text-white break-words leading-snug">{p.name}</h3><p className="text-xs text-zinc-300 mt-1">View Product -&gt;</p></div></Link>))}</div></div>
+        <div className="mt-14 border-t border-zinc-800 pt-8"><h2 className="text-lg font-bold uppercase tracking-widest text-white">You May Also Like</h2><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mt-5 w-full min-w-0">{related.map((p) => (<Link key={p.id} href={`/product/${p.slug}`} className="border border-zinc-800 bg-zinc-950 rounded-lg overflow-hidden group hover:border-[#D4AF37] transition-colors"><div className="relative aspect-[4/3] bg-zinc-900 overflow-hidden"><img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" /></div><div className="p-4"><p className="text-xs text-[#D4AF37] uppercase tracking-widest font-bold">{resolveMainCategory(p) || p.category}</p><h3 className="text-sm font-semibold uppercase mt-1 text-white break-words leading-snug">{p.name}</h3><p className="text-xs text-zinc-300 mt-1">View Product -&gt;</p></div></Link>))}</div></div>
       </div>
     </div>
   );
