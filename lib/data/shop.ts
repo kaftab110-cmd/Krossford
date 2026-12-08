@@ -1,4 +1,13 @@
-// lib/data/shop.ts - KROSSFORD FINAL - SHOP MASTER DATA - FIXED
+// lib/data/shop.ts - KROSSFORD FINAL - SHOP MASTER DATA - FINAL LOCKED
+// FINAL LOCKED - Iske baad koi change nahi hoga. Isi pe kaam karo. Website: https://www.krossford.com
+// 1. HOMEPAGE PILLS - Total 8, Isi Order Me: LEATHER ACCESSORIES, BELTS, WALLETS, HANDBAGS, LEATHER JACKETS, GIFT SETS, LUGGAGE & TRAVEL, BIKERS & CAR RACING GEAR
+// 2. STRUCTURE - 2 LEVEL ONLY: Category > Sub-Category > Product. 3 Level NAHI banana.
+// 3. DUPLICATE RULE - LOCKED: 1 Product = 1 Entry. 1 Main + Max 1 Also Show In. Max 2 jagah, 3 jagah NAHI.
+// 4. FOOTWEAR - KABHI NAHI. 5. FOR HER - CATEGORY NAHI HAI, sirf Tag / Filter hai. Example: Ladies Wallet -> Main = WALLETS, Tag = FOR HER.
+// 6. HANDBAGS se Duffle Bag hata diya - wo Luggage me hai. Travel Duffle Bag - Main = LUGGAGE & TRAVEL, Also = HANDBAGS. Quran Cover - Main = GIFT SETS, Also = LEATHER ACCESSORIES.
+// 7. GIFT SET PRICE RULE: Gift Set alag product, alag price, bundle price thodi kam.
+// 8. ADMIN RULE: Pehle Category, phir Sub-Category. Bina Sub-Category ke save NAHI hoga. Plus Tag: FOR HER / FOR HIM / Also Show In.
+// 9. DESIGN RULE: Gold #D4AF37, Black #0a0a0a, Zinc #3f3f46. Navbar non-sticky.
 // FIXES:
 // 1. Descriptions saaf ki - "Full-Grain Leather" / "Handcrafted - Full-Grain" baar-baar repeat tha - Ab har product me ek baar, natural
 // 2. Video SEO Keywords - Natural - Full-Grain / Vegetable-Tanned / Handcrafted / Custom / Sample Before Bulk - Har description me spam NAHI, sirf jahan fit ho
@@ -12,7 +21,7 @@
 // Example SHORT NAMES - LOCKED: designs: [ { name: "Design 1", images: ["/images/w1-1.jpg", "/images/w1-2.jpg", "/images/w1-3.jpg"] }, { name: "Design 2", images: ["/images/w2-1.jpg", "/images/w2-2.jpg", "/images/w2-3.jpg"] } ]
 // w = wallet, 1 = Design 1, 1/2/3 = Photo 1/2/3. Har image pe KROSSFORD likha hoga.
 // WALLETS TYPE RULE - LOCKED: Category = Wallets, uske andar Types = Slim Card Holders / Bifold Wallet / Long Wallet. Har Type me Designs, har Design me 3 photos.
-// INTERNATIONAL DEMAND RULE - LOCKED: Google / 【entity-Amazon¦canonical_name=Amazon】 / 【entity-Etsy¦canonical_name=Etsy】 data se sabse zyada demand wale wallets: Slim RFID Bifold, Front Pocket Minimalist, Trifold, Zip-Around, Coin Pocket Bifold, Ladies Wristlet Clutch, Long Zip Wallet, Pop-Up Card Wallet.
+// INTERNATIONAL DEMAND RULE - LOCKED: Google / Amazon / Etsy data se sabse zyada demand wale wallets: Slim RFID Bifold, Front Pocket Minimalist, Trifold, Zip-Around, Coin Pocket Bifold, Ladies Wristlet Clutch, Long Zip Wallet, Pop-Up Card Wallet.
 // Colour alag hai - Sirf 3: Jet Black / Dark Brown / Cognac Tan - Colour badalne se Design nahi badlega.
 // RULE: MAX 10 - Har Product Me Zyada Se Zyada 10 Photos
 // FOR HER: Navbar me FOR HER button hai - jo product forHer: true hai wo FOR HER me dikhega - sirf ladies items pe true rakho. FOR HER Category NAHI hai, sirf Tag / Filter hai.
@@ -25,39 +34,40 @@
 // ALSO SHOW IN - LOCKED: 1 Main Category + Max 1 Also Show In. Koi product 3 jagah nahi dikhega. Max 2 jagah. Duplicate product NAHI banana. FOOTWEAR kabhi nahi aayega.
 // UPDATE - Gift Sets / Luggage / Also Show In: Gift Sets ka pehla product (Quran Cover + Tasbeeh Set) add kiya + Also Show In ke 2 helpers add kiye. Baaki sab same hai.
 // UPDATE 2 - HOMEPAGE FIX: Homepage pills ab 8 hain (ROW 1 = 7 + ROW 2 = Bikers). Isliye HOMEPAGE_CATEGORIES ko 6 se 8 kiya, taake homepage aur shop.ts aapas me na laden.
+// FINAL LOCKED UPDATE - Is file me se: HOMEPAGE / SHOP order FINAL wala kiya + Handbags se Duffle Bag hataya + Business Set ka Sub-Category Duffle Bag -> For Him Gift Set kiya (warna wo kahin dikhta hi nahi).
 export type ProductColor = { name: string; code: string; image: string };
 export type ProductDesign = { name: string; images: string[] };
 export type Product = { id: number; name: string; image: string; gallery: string[]; designs?: ProductDesign[]; description: string; category: string; walletType?: string; subCategory?: string; alsoShowIn?: string; badge: string; slug: string; aliases: string[]; price: number; colors: ProductColor[]; forHer?: boolean; forHim?: boolean; };
 export const CATEGORIES = ["All", "For Her", "For Him", "Wallets", "Card Holders", "Belts", "Bags", "Apparel", "Accessories", "Travel & Office", "Custom & Gifts", "Sets", "Luggage & Travel", "Gift Sets"] as const;
 export const WALLET_TYPES = ["Slim Card Holders", "Bifold Wallet", "Long Wallet"] as const;
-// HOMEPAGE - Ab ye 8 Main Categories dikhengi, order same. ROW 1 = 7 (Wallets se Luggage tak) + ROW 2 = Bikers & Car Racing Gear.
-export const HOMEPAGE_CATEGORIES = ["Wallets", "Belts", "Handbags", "Leather Jackets", "Bikers & Car Racing Gear", "Leather Accessories", "Gift Sets", "Luggage & Travel"] as const;
+// HOMEPAGE - FINAL LOCKED - Total 8, Isi Order Me: LEATHER ACCESSORIES, BELTS, WALLETS, HANDBAGS, LEATHER JACKETS, GIFT SETS, LUGGAGE & TRAVEL, BIKERS & CAR RACING GEAR. Homepage pills isi file se sync honge.
+export const HOMEPAGE_CATEGORIES = ["Leather Accessories", "Belts", "Wallets", "Handbags", "Leather Jackets", "Gift Sets", "Luggage & Travel", "Bikers & Car Racing Gear"] as const;
 export type MainCategory = (typeof HOMEPAGE_CATEGORIES)[number];
-// SHOP - 8 Categories - Homepage wali 8 hi hain. Ye Shop dropdown / Shop page ke liye hai.
-export const SHOP_CATEGORIES = ["Wallets", "Belts", "Handbags", "Leather Jackets", "Bikers & Car Racing Gear", "Leather Accessories", "Luggage & Travel", "Gift Sets"] as const;
+// SHOP - FINAL LOCKED - 8 Categories, Homepage wala hi order. Ye Shop dropdown / Shop page ke liye hai.
+export const SHOP_CATEGORIES = ["Leather Accessories", "Belts", "Wallets", "Handbags", "Leather Jackets", "Gift Sets", "Luggage & Travel", "Bikers & Car Racing Gear"] as const;
 export const MAIN_CATEGORIES = SHOP_CATEGORIES;
 export type ShopCategory = (typeof SHOP_CATEGORIES)[number];
-// Category > Sub-Category tree - Admin dropdown + Shop filter pills isi se chalenge.
+// Category > Sub-Category tree - Admin dropdown + Shop filter pills isi se chalenge. FINAL LOCKED - Handbags me Duffle Bag NAHI hai.
 export const CATEGORY_TREE: Record<string, string[]> = {
-  "Wallets": ["Slim Card Holder", "Bifold Wallet", "Trifold Wallet", "Mini Wallet", "Long Wallet", "Zip Wallet", "Money Clip Wallet", "Card Holder + Coin Pouch"],
-  "Belts": ["Casual Belt", "Formal Belt", "Braided Belt", "Western / Cowboy Belt", "Automatic Buckle Belt"],
-  "Handbags": ["Tote Bag", "Crossbody Bag", "Shoulder Bag", "Clutch", "Duffle Bag", "Messenger Bag", "Backpack"],
-  "Leather Jackets": ["Biker Jacket", "Bomber Jacket", "Racer Jacket", "Aviator Jacket", "Blazer Jacket"],
-  "Bikers & Car Racing Gear": ["Biker Gloves", "Racing Gloves", "Biker Vest", "Racing Suit / Jacket", "Knee / Elbow Guards"],
   "Leather Accessories": ["Leather Journal / Diary", "Keychain / Key Holder", "Passport Holder", "Card Holder", "Sunglass Case", "Watch Strap"],
-  "Luggage & Travel": ["Travel Duffle Bag", "Weekender Bag", "Garment Bag", "Toiletry / Wash Bag", "Luggage Tag Set"],
+  "Belts": ["Casual Belt", "Formal Belt", "Braided Belt", "Western / Cowboy Belt", "Automatic Buckle Belt"],
+  "Wallets": ["Slim Card Holder", "Bifold Wallet", "Trifold Wallet", "Mini Wallet", "Long Wallet", "Zip Wallet", "Money Clip Wallet", "Card Holder + Coin Pouch"],
+  "Handbags": ["Tote Bag", "Crossbody Bag", "Shoulder Bag", "Clutch", "Messenger Bag", "Backpack"],
+  "Leather Jackets": ["Biker Jacket", "Bomber Jacket", "Racer Jacket", "Aviator Jacket", "Blazer Jacket"],
   "Gift Sets": ["For Him Gift Set", "For Her Gift Set", "Quran Cover Gift Set", "Bible Cover Gift Set", "Couple Gift Set", "Birthday Gift Set", "Wedding Gift Set", "Corporate Gift Set", "Ramadan / Eid Gift Set", "Christmas Gift Set"],
+  "Luggage & Travel": ["Travel Duffle Bag", "Weekender Bag", "Garment Bag", "Toiletry / Wash Bag", "Luggage Tag Set"],
+  "Bikers & Car Racing Gear": ["Biker Gloves", "Racing Gloves", "Biker Vest", "Racing Suit / Jacket", "Knee / Elbow Guards"],
 };
 // Homepage / Shop wali category -> shop.ts ki asli category. Product ka category yahan se NAHI badalta.
 export const MAIN_CATEGORY_SHOP_MAP: Record<string, string[]> = {
-  "Wallets": ["Wallets", "Card Holders"],
+  "Leather Accessories": ["Accessories", "Travel & Office", "Custom & Gifts"],
   "Belts": ["Belts"],
+  "Wallets": ["Wallets", "Card Holders"],
   "Handbags": ["Bags"],
   "Leather Jackets": ["Apparel"],
-  "Bikers & Car Racing Gear": ["Apparel", "Accessories"],
-  "Leather Accessories": ["Accessories", "Travel & Office", "Custom & Gifts"],
-  "Luggage & Travel": ["Luggage & Travel", "Bags"],
   "Gift Sets": ["Gift Sets", "Sets"],
+  "Luggage & Travel": ["Luggage & Travel", "Bags"],
+  "Bikers & Car Racing Gear": ["Apparel", "Accessories"],
 };
 // Homepage / Navbar ke naam -> shop.ts ki asli category. Product ka category yahan se NAHI badalta, sirf filter map hota hai.
 export const CATEGORY_ALIASES: Record<string, string> = {
@@ -139,11 +149,11 @@ export const resolveAlsoShowInMain = (product: Product): string | undefined => {
   if (fromSlug) return fromSlug;
   return a;
 };
-// NAYA - Also Show In ke options - Main Category ko chhod kar baaki 7. Admin dropdown isi se chalega. Max 1 hi choose hoga.
+// Also Show In ke options - Main Category ko chhod kar baaki 7. Admin dropdown isi se chalega. Max 1 hi choose hoga.
 export const getAlsoShowInOptions = (mainCategory: string): string[] => {
   return (MAIN_CATEGORIES as readonly string[]).filter((c) => c !== String(mainCategory || "").trim());
 };
-// NAYA - Product is Category me dikhega? - Main YA Also Show In me ho to YES. Max 2 jagah. 3 jagah kabhi nahi.
+// Product is Category me dikhega? - Main YA Also Show In me ho to YES. Max 2 jagah. 3 jagah kabhi nahi.
 export const matchesCategory = (product: Product, category: string): boolean => {
   if (!product || !category) return false;
   if (product.category === category) return true;
@@ -200,20 +210,20 @@ export const products: Product[] = [
   { id: 22, name: "Travel Duffle Bag", image: "/images/leather-duffle-bag.jpg", gallery: GALLERY("/images/leather-duffle-bag.jpg"), designs: [D("Design 1", "/images/leather-duffle-bag.jpg")], description: "Cognac Brown, Large Capacity, Adjustable Strap — Handcrafted Full-Grain Leather Travel Duffel", category: "Luggage & Travel", badge: "", slug: "travel-duffle-bag", aliases: ["duffle-bag"], price: 189, colors: COLORS("/images/leather-duffle-bag.jpg"), subCategory: "Travel Duffle Bag", alsoShowIn: "Handbags" },
   { id: 23, name: "Bomber Jacket", image: "/images/bomber-jacket.jpg", gallery: GALLERY("/images/bomber-jacket.jpg"), designs: [D("Design 1", "/images/bomber-jacket.jpg")], description: "Bomber Style, Premium Everyday — Handcrafted Full-Grain Leather", category: "Apparel", badge: "BEST SELLER", slug: "bomber-jacket", aliases: ["bomber"], price: 199, colors: COLORS("/images/bomber-jacket.jpg"), subCategory: "Bomber Jacket" },
   { id: 24, name: "Biker Jacket", image: "/images/biker-jacket.jpg", gallery: GALLERY("/images/biker-jacket.jpg"), designs: [D("Design 1", "/images/biker-jacket.jpg")], description: "Classic Biker, Handcrafted Full-Grain Leather", category: "Apparel", badge: "BEST SELLER", slug: "biker-jacket", aliases: ["biker"], price: 219, colors: COLORS("/images/biker-jacket.jpg"), subCategory: "Biker Jacket" },
-  { id: 32, name: "3-Piece Business Set", image: "/images/business-set.jpg", gallery: GALLERY("/images/business-set.jpg", "/images/business-set1.jpg", "/images/business-set2.jpg", "/images/business-set3.jpg", "/images/business-set4.jpg", "/images/business-set5.jpg", "/images/business-set6.jpg", "/images/business-set7.jpg"), designs: [D("Design 1", "/images/business-set.jpg", "/images/business-set1.jpg", "/images/business-set2.jpg", "/images/business-set3.jpg", "/images/business-set4.jpg", "/images/business-set5.jpg", "/images/business-set6.jpg", "/images/business-set7.jpg")], description: "Duffle Bag + Briefcase + Pouch — Vintage Brown, Gift Set / Combo, Handcrafted Leather", category: "Sets", badge: "GIFT SET", slug: "3-piece-business-set", aliases: ["business-set"], price: 249, colors: COLORS("/images/business-set.jpg"), subCategory: "Duffle Bag" },
+  { id: 32, name: "3-Piece Business Set", image: "/images/business-set.jpg", gallery: GALLERY("/images/business-set.jpg", "/images/business-set1.jpg", "/images/business-set2.jpg", "/images/business-set3.jpg", "/images/business-set4.jpg", "/images/business-set5.jpg", "/images/business-set6.jpg", "/images/business-set7.jpg"), designs: [D("Design 1", "/images/business-set.jpg", "/images/business-set1.jpg", "/images/business-set2.jpg", "/images/business-set3.jpg", "/images/business-set4.jpg", "/images/business-set5.jpg", "/images/business-set6.jpg", "/images/business-set7.jpg")], description: "Duffle Bag + Briefcase + Pouch — Vintage Brown, Gift Set / Combo, Handcrafted Leather", category: "Sets", badge: "GIFT SET", slug: "3-piece-business-set", aliases: ["business-set"], price: 249, colors: COLORS("/images/business-set.jpg"), subCategory: "For Him Gift Set" },
   { id: 25, name: "Biker Suit", image: "/images/biker-suit.jpg", gallery: GALLERY("/images/biker-suit.jpg"), designs: [D("Design 1", "/images/biker-suit.jpg")], description: "Full Protection, Professional — Handcrafted Full-Grain Leather", category: "Apparel", badge: "BEST SELLER", slug: "biker-suit", aliases: [], price: 349, colors: COLORS("/images/biker-suit.jpg"), subCategory: "Racing Suit / Jacket" },
 ];
 export const normalizeSlug = (s: string | number | null | undefined): string => String(s ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const findProductBySlug = (slug: string | number | null | undefined): Product | undefined => { const target = normalizeSlug(slug); return products.find((p) => { const all: (string | number)[] = [p.slug, p.id, p.name, ...(p.aliases || [])]; return all.some((c) => normalizeSlug(c) === target); }); };
 export const formatPrice = (price: number): string => `$${price.toFixed(2)}`;
 export const getProductsByCategory = (category: string): Product[] => { if (!category || category === "All") return products; if (category === "For Her" || category === "for-her" || category === "for her") return products.filter((p) => p.forHer); if (category === "For Him" || category === "for-him" || category === "for him") return products.filter((p) => p.forHim); return products.filter((p) => p.category === resolveCategory(category) || resolveAlsoShowInMain(p) === category); };
-// NAYA - Main Category ke products - Homepage / Shop isi se filter honge. Example: getProductsByMainCategory("Handbags") -> Bags wale sab products + Also Show In wale (Travel Duffle Bag)
+// Main Category ke products - Homepage / Shop isi se filter honge. Example: getProductsByMainCategory("Handbags") -> Bags wale sab products + Also Show In wale (Travel Duffle Bag)
 export const getProductsByMainCategory = (mainCategory: string): Product[] => {
   const shops = MAIN_CATEGORY_SHOP_MAP[String(mainCategory || "").trim()];
   if (!shops) return getProductsByCategory(mainCategory);
   return products.filter((p) => shops.includes(p.category) || resolveAlsoShowInMain(p) === mainCategory);
 };
-// NAYA - Category + Sub-Category filter - Shop pills isi se chalenge. Example: getProductsBySubCategory("Wallets", "Slim Card Holder") / getProductsBySubCategory("Gift Sets", "Quran Cover Gift Set")
+// Category + Sub-Category filter - Shop pills isi se chalenge. Example: getProductsBySubCategory("Wallets", "Slim Card Holder") / getProductsBySubCategory("Gift Sets", "Quran Cover Gift Set")
 export const getProductsBySubCategory = (category: string, subCategory: string): Product[] => {
   const main = getCategoryFromSlug(category) || String(category || "").trim();
   const sub = getSubCategoryFromSlug(main, subCategory) || String(subCategory || "").trim();
