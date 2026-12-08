@@ -2,7 +2,7 @@
 import { useState, useEffect, useMemo, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import { products, MAIN_CATEGORIES, getProductsByCategory, getProductsByMainCategory, getProductsBySubCategory, getProductDesigns, getSubCategoriesForCategory, getCategoryFromSlug, getSubCategoryFromSlug, categorySlug, subCategorySlug, resolveCategory, resolveAlsoShowInMain } from "@/lib/data/shop";
+import { products, MAIN_CATEGORIES, getProductsByCategory, getProductsByMainCategory, getProductsBySubCategory, getProductDesigns, getSubCategoriesForCategory, getCategoryFromSlug, getSubCategoryFromSlug, categorySlug, subCategorySlug, resolveCategory, resolveAlsoShowInMain, resolveMainCategory } from "@/lib/data/shop";
 export const dynamic = "force-dynamic";
 const WISHLIST_KEY = "krossford_wishlist";
 
@@ -40,6 +40,10 @@ const normalizeDisplayCategory = (cat: string): string => {
   return c;
 };
 const displayLabel = (cat: string): string => cat;
+// FIX - CARD CATEGORY: Card pe raw p.category (Apparel) nahi, Main Category dikhegi - Racing Suit -> Bikers & Car Racing Gear
+const cardCategory = (p: any): string => resolveMainCategory(p) || normalizeDisplayCategory(p.category) || p.category || "";
+// FIX - BIKERS FALLBACK: Purana Admin product jiska Category Accessories / Apparel hai lekin naam me glove / vest / suit / guard hai, wo Bikers ka hi hai
+const isBikersByName = (p: any): boolean => { const n = String(p.name || "").toLowerCase(); return n.includes("glove") || n.includes("vest") || n.includes("suit") || n.includes("guard"); };
 
 const getCardImages = (p: any): string[] => {
   const designs: { name: string; images: string[] }[] = p?.designs?.length
@@ -114,7 +118,7 @@ function ShopPageInner() {
       if (main === activeCategory) return true;
       if (resolveAlsoShowInMain(p) === activeCategory) return true;
       if (activeCategory === "Leather Accessories" && ["Custom & Gifts", "Travel & Office", "Accessories"].includes(p.category)) return true;
-      if (activeCategory === "Bikers & Car Racing Gear" && (String(p.name || "").toLowerCase().includes("glove") || String(p.name || "").toLowerCase().includes("vest") || String(p.name || "").toLowerCase().includes("suit") || String(p.name || "").toLowerCase().includes("guard"))) return true;
+      if (activeCategory === "Bikers & Car Racing Gear" && isBikersByName(p)) return true;
       if (activeCategory === "Leather Jackets" && String(p.category || "").toLowerCase().includes("apparel") && (String(p.name || "").toLowerCase().includes("jacket") || String(p.name || "").toLowerCase().includes("blazer"))) return true;
       return false;
     })];
@@ -129,9 +133,13 @@ function ShopPageInner() {
       const shopSlugs = new Set(shopFiltered.map((p) => p.slug));
       const adminFiltered = adminProducts.filter((p: any) => {
         if (!list.some((x: any) => x.slug === p.slug)) return false;
-        if (normalizeDisplayCategory(p.category) !== activeCategory) return false;
+        // FIX: Bikers wala Admin product - Category Accessories / Apparel bhi ho to Sub pill me aaye, sirf naam se pehchano
+        const inMain = normalizeDisplayCategory(p.category) === activeCategory || (activeCategory === "Bikers & Car Racing Gear" && isBikersByName(p));
+        if (!inMain) return false;
         if (p.subCategory && (p.subCategory === activeSubName || subCategorySlug(p.subCategory) === subCategorySlug(activeSubName))) return true;
         if (p.walletType && String(p.walletType).toLowerCase() === String(activeSubName).toLowerCase()) return true;
+        // FIX: Purana Admin product jiska subCategory khaali hai - naam se match karo (Biker Gloves -> "Gloves" wala hissa)
+        if (!p.subCategory && String(p.name || "").toLowerCase().includes(String(activeSubName).toLowerCase().split(" ").pop() || "")) return true;
         return false;
       });
       const adminSlugs = new Set(adminFiltered.map((p: any) => p.slug));
@@ -168,18 +176,18 @@ function ShopPageInner() {
   const pickSub = (sub: string) => { setActiveSub(sub); pushUrl(activeCategory, sub); };
   return (
     <main className="bg-[#F5F1E8] text-[#14110D] min-h-screen w-full min-w-0 overflow-x-hidden">
-      <section className="mx-auto max-w- w-full min-w-0 px-3 sm:px-6 pt-6 sm:pt-8 pb-6 text-center"><h1 className="uppercase tracking-widest break-words text-[#14110D]" style={{ fontFamily: "var(--font-heading), 'Cormorant Garamond', Georgia, serif", fontSize: "28px", fontWeight: 500 }}>{activeCategory === "For Her" ? "For Her Collection" : activeCategory === "For Him" ? "For Him Collection" : activeCategory === "All" ? "Shop Collection" : activeCategory}</h1><p className="text-xs text-[#14110D]/70 tracking-widest uppercase mt-2 break-words px-1">{activeCategory === "For Her" ? `Curated For Her - ${filtered.length} Products - Handcrafted - Genuine Leather` : activeCategory === "For Him" ? `Curated For Him - ${filtered.length} Products - Handcrafted - Genuine Leather` : `${filtered.length} Products - Handcrafted - Genuine Leather`}</p><p className="text-xs text-[#14110D]/60 tracking-wider mt-2">Handcrafted - Custom Made On Demand - Estimated Total: Retail 12-17 Working Days - Bulk 30-45 Days After Sample Approval</p></section>
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-2 px-3 sm:px-6 pb-4 w-full min-w-0 max-w-3xl sm:max-w-none mx-auto">{DISPLAY_CATEGORIES.map((cat) => { const count = cat === "All" ? products.length + adminProducts.length : cat === "For Her" ? products.filter((p) => p.forHer).length + adminProducts.filter((p: any) => p.forHer).length : cat === "For Him" ? products.filter((p) => p.forHim).length + adminProducts.filter((p: any) => p.forHim).length : getProductsByMainCategory(cat).length + adminProducts.filter((p: any) => normalizeDisplayCategory(p.category) === cat || resolveAlsoShowInMain(p) === cat).length; return (<button key={cat} onClick={() => pickCategory(cat)} className={`w-full sm:w-auto px-2 sm:px-4 py-2.5 rounded- text-xs font-normal uppercase tracking-widest border cursor-pointer text-center whitespace-nowrap ${activeCategory === cat ? "bg-[#14110D] text-[#F5F1E8] border-[#14110D]" : "bg-white text-[#14110D]/70 border-[#E8E0D0] hover:border-[#C9A96A]"}`}>{displayLabel(cat)} ({count})</button>); })}</div>
+      <section className="mx-auto max-w-7xl w-full min-w-0 px-3 sm:px-6 pt-6 sm:pt-8 pb-6 text-center"><h1 className="uppercase tracking-widest break-words text-[#14110D]" style={{ fontFamily: "var(--font-heading), 'Cormorant Garamond', Georgia, serif", fontSize: "28px", fontWeight: 500 }}>{activeCategory === "For Her" ? "For Her Collection" : activeCategory === "For Him" ? "For Him Collection" : activeCategory === "All" ? "Shop Collection" : activeCategory}</h1><p className="text-xs text-[#14110D]/70 tracking-widest uppercase mt-2 break-words px-1">{activeCategory === "For Her" ? `Curated For Her - ${filtered.length} Products - Handcrafted - Genuine Leather` : activeCategory === "For Him" ? `Curated For Him - ${filtered.length} Products - Handcrafted - Genuine Leather` : `${filtered.length} Products - Handcrafted - Genuine Leather`}</p><p className="text-xs text-[#14110D]/60 tracking-wider mt-2">Handcrafted - Custom Made On Demand - Estimated Total: Retail 12-17 Working Days - Bulk 30-45 Days After Sample Approval</p></section>
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-2 px-3 sm:px-6 pb-4 w-full min-w-0 max-w-3xl sm:max-w-none mx-auto">{DISPLAY_CATEGORIES.map((cat) => { const count = cat === "All" ? products.length + adminProducts.length : cat === "For Her" ? products.filter((p) => p.forHer).length + adminProducts.filter((p: any) => p.forHer).length : cat === "For Him" ? products.filter((p) => p.forHim).length + adminProducts.filter((p: any) => p.forHim).length : getProductsByMainCategory(cat).length + adminProducts.filter((p: any) => normalizeDisplayCategory(p.category) === cat || resolveAlsoShowInMain(p) === cat).length; return (<button key={cat} onClick={() => pickCategory(cat)} className={`w-full sm:w-auto px-2 sm:px-4 py-2.5 rounded-md text-xs font-normal uppercase tracking-widest border cursor-pointer text-center whitespace-nowrap ${activeCategory === cat ? "bg-[#14110D] text-[#F5F1E8] border-[#14110D]" : "bg-white text-[#14110D]/70 border-[#E8E0D0] hover:border-[#C9A96A]"}`}>{displayLabel(cat)} ({count})</button>); })}</div>
       {subList.length > 0 && (
-        <div className="flex flex-wrap justify-center gap-2 px-3 sm:px-6 pb-6 w-full min-w-0 max-w- mx-auto">
-          <button onClick={() => pickSub("All")} className={`px-4 py-2 rounded- text-xs uppercase tracking-widest border cursor-pointer ${activeSubName === "All" ? "bg-[#14110D] text-[#F5F1E8] border-[#14110D]" : "bg-white text-[#14110D]/70 border-[#E8E0D0] hover:border-[#C9A96A]"}`}>All {activeCategory}</button>
-          {subList.map((sub) => (<button key={sub} onClick={() => pickSub(sub)} className={`px-4 py-2 rounded- text-xs uppercase tracking-widest border cursor-pointer ${activeSubName === sub ? "bg-[#14110D] text-[#F5F1E8] border-[#14110D]" : "bg-white text-[#14110D]/70 border-[#E8E0D0] hover:border-[#C9A96A]"}`}>{sub}</button>))}
+        <div className="flex flex-wrap justify-center gap-2 px-3 sm:px-6 pb-6 w-full min-w-0 max-w-7xl mx-auto">
+          <button onClick={() => pickSub("All")} className={`px-4 py-2 rounded-md text-xs uppercase tracking-widest border cursor-pointer ${activeSubName === "All" ? "bg-[#14110D] text-[#F5F1E8] border-[#14110D]" : "bg-white text-[#14110D]/70 border-[#E8E0D0] hover:border-[#C9A96A]"}`}>All {activeCategory}</button>
+          {subList.map((sub) => (<button key={sub} onClick={() => pickSub(sub)} className={`px-4 py-2 rounded-md text-xs uppercase tracking-widest border cursor-pointer ${activeSubName === sub ? "bg-[#14110D] text-[#F5F1E8] border-[#14110D]" : "bg-white text-[#14110D]/70 border-[#E8E0D0] hover:border-[#C9A96A]"}`}>{sub}</button>))}
         </div>
       )}
-      <div className="mx-auto max-w- w-full min-w-0 px-3 sm:px-6 pb-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between"><input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search products - wallet, tote, crossbody..." className="flex-1 min-w-0 w-full bg-white border border-[#E8E0D0] focus:border-[#C9A96A] outline-none rounded- px-4 py-3 text-sm placeholder:text-[#14110D]/40 text-[#14110D]" /><label className="flex items-center gap-2 text-xs text-[#14110D]/70 uppercase tracking-widest shrink-0">Sort:<select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="flex-1 sm:flex-none min-w-0 bg-white border border-[#E8E0D0] focus:border-[#C9A96A] outline-none rounded- px-3 py-3 text-sm text-[#14110D] cursor-pointer"><option value="featured">Featured</option><option value="name">Name: A to Z</option></select></label></div>
+      <div className="mx-auto max-w-7xl w-full min-w-0 px-3 sm:px-6 pb-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between"><input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search products - wallet, tote, crossbody..." className="flex-1 min-w-0 w-full bg-white border border-[#E8E0D0] focus:border-[#C9A96A] outline-none rounded-md px-4 py-3 text-sm placeholder:text-[#14110D]/40 text-[#14110D]" /><label className="flex items-center gap-2 text-xs text-[#14110D]/70 uppercase tracking-widest shrink-0">Sort:<select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="flex-1 sm:flex-none min-w-0 bg-white border border-[#E8E0D0] focus:border-[#C9A96A] outline-none rounded-md px-3 py-3 text-sm text-[#14110D] cursor-pointer"><option value="featured">Featured</option><option value="name">Name: A to Z</option></select></label></div>
       {searchQuery && (<p className="text-center text-xs text-[#C9A96A] tracking-widest uppercase pb-4">Showing results for {searchQuery} in {activeCategory}</p>)}
       {filtered.length === 0 ? (<p className="text-center text-sm text-[#14110D]/70 pb-16">No products found for {searchQuery} in {activeCategory}. Try another search or category.</p>) : (
-      <section className="mx-auto max-w- w-full min-w-0 px-3 sm:px-6 pb-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+      <section className="mx-auto max-w-7xl w-full min-w-0 px-3 sm:px-6 pb-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
         {filtered.map((p: any) => {
           const cardImages = getCardImages(p);
           const hasSlider = cardImages.length > 1;
@@ -188,7 +196,7 @@ function ShopPageInner() {
           const wished = wishlistIds.includes(String(p.id));
           const designCount = getDesignCount(p);
           return (
-          <div key={p.id} className="bg-white border border-[#E8E0D0] rounded- overflow-hidden group hover:border-[#C9A96A] flex flex-col">
+          <div key={p.id} className="bg-white border border-[#E8E0D0] rounded-md overflow-hidden group hover:border-[#C9A96A] flex flex-col">
             <Link href={`/product/${p.slug}`}>
               <div className="relative aspect-[4/3] bg-[#F5F1E8] overflow-hidden cursor-pointer" onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }} onTouchEnd={(e) => { if (touchStartX.current === null || !hasSlider) return; const dx = e.changedTouches[0].clientX - touchStartX.current; if (dx < -50) goTo(p.id, cardImages.length, 1); if (dx > 50) goTo(p.id, cardImages.length, -1); touchStartX.current = null; }}>
                 <img src={currentImage} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
@@ -201,20 +209,20 @@ function ShopPageInner() {
               </div>
             </Link>
             <div className="p-4 sm:p-5 space-y-3 min-w-0 flex-1 flex flex-col">
-              <div className="flex items-start justify-between gap-2"><span className="text-xs text-[#C9A96A] uppercase tracking-widest">{p.category}{p.forHer ? " - For Her" : ""}{p.forHim ? " - For Him" : ""}</span>
+              <div className="flex items-start justify-between gap-2"><span className="text-xs text-[#C9A96A] uppercase tracking-widest">{cardCategory(p)}{p.forHer ? " - For Her" : ""}{p.forHim ? " - For Him" : ""}</span>
                 <button type="button" aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} onClick={() => toggleWishlist(p)} className={`shrink-0 w-8 h-8 rounded-full border flex items-center justify-center text-base leading-none ${wished ? "bg-[#14110D] text-[#F5F1E8] border-[#14110D]" : "border-[#E8E0D0] text-[#14110D]/60 hover:border-[#C9A96A] hover:text-[#C9A96A]"}`}>{wished ? "♥" : "♡"}</button>
               </div>
               <Link href={`/product/${p.slug}`}><h3 className="text-sm font-normal uppercase text-[#14110D] hover:text-[#C9A96A] cursor-pointer break-words leading-snug whitespace-normal min-h-[2.5rem] line-clamp-none">{p.name}</h3></Link>
               <p className="text-xs text-[#14110D]/70 line-clamp-2 min-h-">{p.description}</p>
               <p className="text-xs text-[#14110D]/70">{designCount} {designCount === 1 ? "Design" : "Designs"} Available - Delivery: Retail 12-17 Working Days - Bulk 30-45 Days After Sample Approval</p>
-              <div className="flex flex-col sm:flex-row gap-2 mt-auto pt-1"><Link href={`/product/${p.slug}`} className="flex-1 block text-center bg-[#14110D] text-[#F5F1E8] text-xs font-normal uppercase py-3 rounded- whitespace-nowrap">View Product →</Link><button type="button" onClick={() => toggleWishlist(p)} className={`flex-1 block text-center text-xs font-normal uppercase py-3 rounded- border ${wished ? "bg-[#F5F1E8] border-[#C9A96A] text-[#14110D]" : "bg-white border-[#E8E0D0] text-[#14110D]"}`}>{wished ? "♥ Saved" : "♡ Wishlist"}</button></div>
+              <div className="flex flex-col sm:flex-row gap-2 mt-auto pt-1"><Link href={`/product/${p.slug}`} className="flex-1 block text-center bg-[#14110D] text-[#F5F1E8] text-xs font-normal uppercase py-3 rounded-md whitespace-nowrap">View Product →</Link><button type="button" onClick={() => toggleWishlist(p)} className={`flex-1 block text-center text-xs font-normal uppercase py-3 rounded-md border ${wished ? "bg-[#F5F1E8] border-[#C9A96A] text-[#14110D]" : "bg-white border-[#E8E0D0] text-[#14110D]"}`}>{wished ? "♥ Saved" : "♡ Wishlist"}</button></div>
             </div>
           </div>
           );
         })}
       </section>
       )}
-      <section className="mx-auto max-w- px-3 sm:px-6 pb-16 text-center">
+      <section className="mx-auto max-w-7xl px-3 sm:px-6 pb-16 text-center">
         <p className="text-sm leading-7 text-[#14110D]/70 max-w-3xl mx-auto">Shop handcrafted full-grain leather bags, wallets, belts and gloves at KROSSFORD. Vegetable-tanned, hand-finished. Order a paid sample first, then order bulk with confidence. Leather care - clean, condition and store dry - keeps your leather beautiful for years.</p>
       </section>
     </main>
