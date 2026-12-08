@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
+import { products } from "@/lib/data/shop";
 
 // COMBO DEALS - FINAL - ADMIN SE CHALEGA
 // RULE: Admin se Deal aaye to wahi dikhegi, warna neeche wali 3 purani Deals (fallback) dikhengi.
 // Admin Combo page se tum Deal banao gi - jis product ki inventory zyada hogi usko Deal me lagao gi.
 // Combo Price LOCKED (fallback): $169 / $189 / $129 - Old Price = 2 Singles ka total: $178 / $228 / $158 - Save khud banega
+// CALCULATOR - NEW: Koi bhi 2 products select karo -> Dono ki actual price (shop.ts se) plus hogi -> Usme se tumhara Discount % minus hoga -> Combo Price + You Save khud banega. Price haath se nahi likhni.
 const combosFallback = [
   { tag: "BEST SELLER", title: "Messenger + Wallet Combo", desc: "Crossbody Messenger Bag - Jet Black + RFID Wallet", detail: "The perfect everyday combo - Bag + Wallet together, better value than buying separately.", oldPrice: 178, price: 169, image: "/images/messenger-bag.jpg", alt: "Messenger and Wallet Combo" },
   { tag: "TRAVEL", title: "Travel Combo", desc: "Duffle Bag + Passport Holder", detail: "A complete travel set - Duffle + Passport Holder, better value together.", oldPrice: 228, price: 189, image: "/images/leather-duffle-bag.jpg", alt: "Travel Combo" },
@@ -15,6 +17,11 @@ const combosFallback = [
 export default function ComboDealsPage() {
   const [live, setLive] = useState<boolean | null>(true);
   const [adminCombos, setAdminCombos] = useState<any[]>([]);
+  // CALCULATOR STATE - 2 products + Discount %
+  const [prod1Slug, setProd1Slug] = useState<string>("crossbody-messenger-bag");
+  const [prod2Slug, setProd2Slug] = useState<string>("minimalist-rfid-wallet");
+  const [discountPct, setDiscountPct] = useState<number>(10);
+
   useEffect(() => {
     async function load() {
       try {
@@ -40,15 +47,29 @@ export default function ComboDealsPage() {
     return () => { clearTimeout(t); ctrl.abort(); };
   }, []);
   const combos = adminCombos.length > 0 ? adminCombos.map((c: any) => ({ tag: c.tag || "COMBO", title: c.title, desc: c.desc || c.description || "", detail: c.detail || "", oldPrice: Number(c.oldPrice ?? c.old_price ?? 0), price: Number(c.price || 0), image: c.image || "/images/messenger-bag.jpg", items: Array.isArray(c.items) ? c.items : [], alt: c.alt || c.title })) : combosFallback.map((c: any) => ({ ...c, items: [] }));
+
+  // CALCULATOR MATH - Actual Price (shop.ts) + Actual Price - Discount % = Combo Price
+  const calc = useMemo(() => {
+    const p1 = products.find((p) => p.slug === prod1Slug);
+    const p2 = products.find((p) => p.slug === prod2Slug);
+    const price1 = Number(p1?.price || 0);
+    const price2 = Number(p2?.price || 0);
+    const total = price1 + price2;
+    const pct = Math.min(90, Math.max(0, Number(discountPct) || 0));
+    const discountAmt = (total * pct) / 100;
+    const comboPrice = total - discountAmt;
+    return { p1, p2, price1, price2, total, pct, discountAmt, comboPrice, save: discountAmt };
+  }, [prod1Slug, prod2Slug, discountPct]);
+
   if (live === null) return null;
   if (!live) {
     return (
-      <main className="bg-zinc-950 text-white min-h-screen pb-16 flex items-center justify-center px-3 min-:px-4 w-full min-w-0 overflow-x-hidden">
+      <main className="bg-zinc-950 text-white min-h-screen pb-16 flex items-center justify-center px-3 sm:px-4 w-full min-w-0 overflow-x-hidden">
         <div className="max-w-xl mx-auto text-center space-y-5 w-full min-w-0">
           <p className="text-[#D4AF37] text-xs tracking-[0.35em] uppercase">Krossford</p>
           <h1 className="text-3xl sm:text-4xl md:text-5xl tracking-wide break-words leading-snug" style={{ fontFamily: "var(--font-brand)" }}>COMBO DEALS — COMING SOON</h1>
           <p className="text-zinc-400 text-sm tracking-wider leading-relaxed">Our combo deals will open soon. Handcrafted • Custom Made On Demand — Made As Per Buyer &amp; Customer Requirement.</p>
-          <div className="flex flex-col min-:flex-row justify-center gap-3 pt-2"><Link href="/shop" className="bg-[#E8C15A] text-black text-xs font-bold tracking-widest px-6 py-3 rounded hover:bg-[#D4AF37] text-center border-2 border-[#E8C15A]">SHOP RETAIL →</Link><Link href="/b2b" className="border-2 border-zinc-400 text-white text-xs font-bold tracking-widest px-6 py-3 rounded hover:border-[#D4AF37] text-center">B2B WHOLESALE →</Link></div>
+          <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2"><Link href="/shop" className="bg-[#E8C15A] text-black text-xs font-bold tracking-widest px-6 py-3 rounded hover:bg-[#D4AF37] text-center border-2 border-[#E8C15A]">SHOP RETAIL →</Link><Link href="/b2b" className="border-2 border-zinc-400 text-white text-xs font-bold tracking-widest px-6 py-3 rounded hover:border-[#D4AF37] text-center">B2B WHOLESALE →</Link></div>
         </div>
       </main>
     );
@@ -59,9 +80,11 @@ export default function ComboDealsPage() {
       <div className="max-w-7xl mx-auto px-4 mt-10 text-center">
         <h1 className="text-4xl md:text-5xl font-bold tracking-wide break-words">COMBO DEALS</h1>
         <p className="text-zinc-400 text-sm mt-3 tracking-wider">BUY 2 PRODUCTS TOGETHER - BETTER VALUE THAN BUYING SEPARATELY - HANDCRAFTED - GENUINE LEATHER</p>
-        <p className="text-zinc-500 text- mt-2 tracking-wider">Handcrafted • Custom Made On Demand • Estimated Total: 12-17 Working Days • Ships worldwide with full tracking</p>
+        <p className="text-zinc-500 text-sm mt-2 tracking-wider">Handcrafted • Custom Made On Demand • Estimated Total: 12-17 Working Days • Ships worldwide with full tracking</p>
         <p className="text-zinc-500 text-xs leading-relaxed max-w-2xl mx-auto mt-3 normal-case tracking-normal">Handcrafted from full-grain leather — vegetable-tanned, carefully cut and hand-finished by KROSSFORD. Fixed combo sets, fixed discount, no confusion. Sample before bulk.</p>
       </div>
+
+      {/* FIXED COMBO DEALS - 3 CARDS - TEXT AB VISIBLE HAI */}
       <div className="max-w-7xl mx-auto px-4 mt-10 grid md:grid-cols-3 gap-6">
         {combos.map((c) => (
           <div key={c.title} className="bg-white text-black rounded-lg overflow-hidden shadow-xl">
@@ -71,22 +94,58 @@ export default function ComboDealsPage() {
               <span className="absolute top-3 right-3 bg-green-600 text-white text-xs font-bold px-2 py-1">Save ${c.oldPrice - c.price}</span>
             </div>
             <div className="bg-zinc-950 text-white p-5">
-              <h2 className="font-bold tracking-wide">{c.title}</h2>
-              <p className="text-zinc-400 text-sm mt-2">{c.desc}</p>
-              {c.items && c.items.length > 0 ? (<ul className="mt-3 space-y-1 border-t border-zinc-800 pt-3">{c.items.map((it: any, i: number) => (<li key={i} className="flex justify-between text-sm"><span className="text-zinc-300">✓ {it.name}</span><span className="text-zinc-400">${Number(it.price || 0)}</span></li>))}<li className="flex justify-between text-sm pt-1 border-t border-zinc-800"><span className="text-zinc-500">Total (alag alag)</span><span className="text-zinc-500 line-through">${c.oldPrice}</span></li></ul>) : (<p className="text-zinc-400 text-sm mt-2">{c.detail}</p>)}
-              <p className="mt-4"><span className="text-zinc-500 line-through mr-2">${c.oldPrice}</span><span className="text-[#D4AF37] font-bold text-lg">${c.price}</span></p>
+              <h2 className="font-bold tracking-wide text-white text-base leading-snug">{c.title}</h2>
+              <p className="text-zinc-200 text-sm mt-2 leading-relaxed">{c.desc}</p>
+              {c.items && c.items.length > 0 ? (<ul className="mt-3 space-y-1 border-t border-zinc-800 pt-3">{c.items.map((it: any, i: number) => (<li key={i} className="flex justify-between text-sm"><span className="text-zinc-200">✓ {it.name}</span><span className="text-zinc-300">${Number(it.price || 0)}</span></li>))}<li className="flex justify-between text-sm pt-1 border-t border-zinc-800"><span className="text-zinc-400">Total (separately)</span><span className="text-zinc-400 line-through">${c.oldPrice}</span></li></ul>) : (<p className="text-zinc-200 text-sm mt-2 leading-relaxed">{c.detail}</p>)}
+              <p className="mt-4"><span className="text-zinc-400 line-through mr-2">${c.oldPrice}</span><span className="text-[#D4AF37] font-bold text-lg">${c.price}</span></p>
               <Link href="/shop" className="mt-4 inline-block bg-[#D4AF37] text-black text-xs font-bold px-4 py-2 rounded">SHOP COMBO →</Link>
             </div>
           </div>
         ))}
       </div>
+
+      {/* BUILD YOUR OWN COMBO - CALCULATOR - Koi bhi 2 Products + Discount % */}
+      <div className="max-w-7xl mx-auto px-4 mt-10">
+        <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4 sm:p-6">
+          <h2 className="text-center text-sm font-bold tracking-widest text-[#D4AF37]">BUILD YOUR OWN COMBO — CALCULATOR</h2>
+          <p className="text-center text-xs text-zinc-400 mt-2">Pick any 2 products. Their actual prices will add up, then your discount % will be deducted.</p>
+          <div className="grid sm:grid-cols-3 gap-3 mt-5">
+            <label className="block">
+              <span className="text-xs text-zinc-400 tracking-wider">PRODUCT 1</span>
+              <select value={prod1Slug} onChange={(e) => setProd1Slug(e.target.value)} className="mt-1 w-full bg-zinc-950 border border-zinc-700 text-white text-sm rounded px-3 py-2.5 outline-none">
+                {products.map((p) => (<option key={p.slug} value={p.slug}>{p.name} — ${p.price}</option>))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-xs text-zinc-400 tracking-wider">PRODUCT 2</span>
+              <select value={prod2Slug} onChange={(e) => setProd2Slug(e.target.value)} className="mt-1 w-full bg-zinc-950 border border-zinc-700 text-white text-sm rounded px-3 py-2.5 outline-none">
+                {products.map((p) => (<option key={p.slug} value={p.slug}>{p.name} — ${p.price}</option>))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-xs text-zinc-400 tracking-wider">DISCOUNT % (Tumhara %)</span>
+              <input type="number" min={0} max={90} value={discountPct} onChange={(e) => setDiscountPct(Number(e.target.value))} className="mt-1 w-full bg-zinc-950 border border-zinc-700 text-white text-sm rounded px-3 py-2.5 outline-none" />
+            </label>
+          </div>
+          <div className="mt-5 bg-zinc-950 border border-zinc-800 rounded p-4 text-sm space-y-2">
+            <p className="flex justify-between"><span className="text-zinc-300">{calc.p1?.name} (Actual Price)</span><span className="text-white font-bold">${calc.price1.toFixed(2)}</span></p>
+            <p className="flex justify-between"><span className="text-zinc-300">{calc.p2?.name} (Actual Price)</span><span className="text-white font-bold">${calc.price2.toFixed(2)}</span></p>
+            <p className="flex justify-between border-t border-zinc-800 pt-2"><span className="text-zinc-400">Total (Separately)</span><span className="text-zinc-400 line-through">${calc.total.toFixed(2)}</span></p>
+            <p className="flex justify-between"><span className="text-zinc-400">Discount ({calc.pct}%)</span><span className="text-green-400 font-bold">- ${calc.discountAmt.toFixed(2)}</span></p>
+            <p className="flex justify-between border-t border-zinc-800 pt-2"><span className="text-white font-bold">Combo Price</span><span className="text-[#D4AF37] font-bold text-lg">${calc.comboPrice.toFixed(2)}</span></p>
+            <p className="flex justify-between"><span className="text-white font-bold">You Save</span><span className="text-green-400 font-bold">Save ${calc.save.toFixed(2)}</span></p>
+          </div>
+          <p className="text-center text-xs text-zinc-500 mt-3">Formula: (Product 1 Price + Product 2 Price) - Discount % = Combo Price</p>
+        </div>
+      </div>
+
       <div className="max-w-7xl mx-auto px-4 mt-10">
         <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4 sm:p-5">
-          <h2 className="text-center text-sm font-bold tracking-widest text-[#D4AF37]">1 PIECE vs 2 PIECE COMBO — KITNA FAIDA?</h2>
-          <p className="text-center text-xs text-zinc-400 mt-2">Alag-alag lo to zyada, Combo me lo to sasta — neeche table me dekh lo.</p>
+          <h2 className="text-center text-sm font-bold tracking-widest text-[#D4AF37]">1 PIECE vs 2 PIECE COMBO — HOW MUCH DO YOU SAVE?</h2>
+          <p className="text-center text-xs text-zinc-400 mt-2">Buying separately costs more — buying as a combo costs less. See the table below.</p>
           <div className="overflow-x-auto mt-4">
             <table className="w-full text-xs sm:text-sm text-left">
-              <thead><tr className="text-zinc-400 border-b border-zinc-800"><th className="py-2 pr-3">Combo</th><th className="py-2 pr-3">1 + 1 Alag (Old)</th><th className="py-2 pr-3">Combo Price</th><th className="py-2">You Save</th></tr></thead>
+              <thead><tr className="text-zinc-400 border-b border-zinc-800"><th className="py-2 pr-3">Combo</th><th className="py-2 pr-3">1 + 1 Separately (Old)</th><th className="py-2 pr-3">Combo Price</th><th className="py-2">You Save</th></tr></thead>
               <tbody>{combos.map((c) => (<tr key={c.title} className="border-b border-zinc-800 last:border-0"><td className="py-3 pr-3 font-bold text-white">{c.title}</td><td className="py-3 pr-3 text-zinc-400 line-through">${c.oldPrice}</td><td className="py-3 pr-3 text-[#D4AF37] font-bold">${c.price}</td><td className="py-3 text-green-400 font-bold">Save ${c.oldPrice - c.price}</td></tr>))}</tbody>
             </table>
           </div>
