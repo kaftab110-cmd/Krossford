@@ -3,6 +3,7 @@
 // FIX - TAG + KEYCHAIN SET: 5 simple designs live - D1 Black, D2 Dark Brown, D3 Cognac Tan, D4 Black, D5 Dark Brown - Logo chota gold. Price / ID / Slug / Category same. Baaki sab same.
 // FIX - LEATHER JOURNAL: 5 designs live - D1 Black Elastic, D2 Dark Brown Buckle, D3 Cognac Pen Loop, D4 Black Open, D5 Dark Brown Frame - Logo chota gold. Price / ID / Slug / Category same. Baaki sab same.
 // FIX - SLIM CARD HOLDERS: 10 designs live D1-D10, each 4 images, Hand Stitched, Gold KROSSFORD logo. Price / ID / Slug / Category same. Baaki sab same.
+// FIX - SUNGLASS CASE REMOVED: Tree se naam hataya, koi product is Sub me nahi tha. Baaki sab same.
 // FIX - PHONE CASE UPGRADE: D1-D5, each 4 images, Tree Sub = Phone Case, Leather Accessories. Price / ID / Slug same. Baaki sab same.
 // FIX - PASSPORT HOLDER: 5 designs live - D1 Black Plain, D2 Dark Brown Snap, D3 Cognac Green Passport, D4 Black Zip, D5 Dark Brown Frame - Logo chota gold. Price / ID / Slug / Category same. Baaki sab same.
 export type ProductColor = { name: string; code: string; image: string };
@@ -16,7 +17,7 @@ export const SHOP_CATEGORIES = ["Leather Accessories", "Belts", "Wallets", "Hand
 export const MAIN_CATEGORIES = SHOP_CATEGORIES;
 export type ShopCategory = (typeof SHOP_CATEGORIES)[number];
 export const CATEGORY_TREE: Record<string, string[]> = {
-  "Leather Accessories": ["Leather Journal / Diary", "Keychain / Key Holder", "Passport Holder", "Card Holder", "Sunglass Case", "Watch Strap", "Phone Case", "Apron", "Tool Roll", "Desk Mat", "Belt Pouch"],
+  "Leather Accessories": ["Leather Journal / Diary", "Keychain / Key Holder", "Passport Holder", "Card Holder", "Watch Strap", "Phone Case", "Apron", "Tool Roll", "Desk Mat", "Belt Pouch"],
   "Belts": ["Casual Belt", "Formal Belt", "Braided Belt", "Western / Cowboy Belt", "Automatic Buckle Belt"],
   "Wallets": ["Slim Card Holder", "Bifold Wallet", "Trifold Wallet", "Mini Wallet", "Long Wallet", "Zip Wallet", "Money Clip Wallet", "Card Holder + Coin Pouch"],
   "Handbags": ["Tote Bag", "Crossbody Bag", "Shoulder Bag", "Clutch", "Messenger Bag", "Backpack"],
