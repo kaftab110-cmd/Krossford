@@ -19,20 +19,21 @@
 // FOR HIM: FOR HER ki tarah Tag hai - forHim: true wale products FOR HIM filter me dikhenge. FOR HIM bhi Category NAHI hai.
 // ADMIN RULE - LOCKED: Aage se Designs / Photos Admin Panel / Dashboard se manage hongi, VS Code me bar bar file update nahi karni paregi. shop.ts sirf backup hai, frontend pehle /api/products se designs lega.
 // FIX V2: Homepage "Handbags" / "Jackets" bolta hai, shop.ts "Bags" / "Apparel" bolta tha - is liye wo links khali khulte the. Ab alias map se dono same category pe jayenge. Product ka category NAHI badla.
-// CATEGORY TREE - NEW - LOCKED: Category > Sub-Category > Product. Homepage pe sirf 6 Main Categories. Category click pe Sub-Category pills. Admin me Category pehle, phir Sub-Category - Sub-Category ke baghair save nahi.
+// CATEGORY TREE - NEW - LOCKED: Category > Sub-Category > Product. Homepage pe 8 Main Categories. Category click pe Sub-Category pills. Admin me Category pehle, phir Sub-Category - Sub-Category ke baghair save nahi.
 // GIFT SETS - LOCKED - 2 LEVEL ONLY: Category = GIFT SETS, Sub-Category = Quran Cover Gift Set / For Him Gift Set / For Her Gift Set / Bible Cover Gift Set / Couple Gift Set, Product = Quran Cover + Tasbeeh Set (product ka naam). 3 Level NAHI banana.
-// LUGGAGE & TRAVEL - LOCKED: Sirf SHOP dropdown me, homepage pills me NAHI. Travel Duffle Bag ka Main = LUGGAGE & TRAVEL, Also Show In = HANDBAGS.
+// LUGGAGE & TRAVEL - LOCKED: Homepage pills me bhi hai + Shop me bhi. Travel Duffle Bag ka Main = LUGGAGE & TRAVEL, Also Show In = HANDBAGS.
 // ALSO SHOW IN - LOCKED: 1 Main Category + Max 1 Also Show In. Koi product 3 jagah nahi dikhega. Max 2 jagah. Duplicate product NAHI banana. FOOTWEAR kabhi nahi aayega.
 // UPDATE - Gift Sets / Luggage / Also Show In: Gift Sets ka pehla product (Quran Cover + Tasbeeh Set) add kiya + Also Show In ke 2 helpers add kiye. Baaki sab same hai.
+// UPDATE 2 - HOMEPAGE FIX: Homepage pills ab 8 hain (ROW 1 = 7 + ROW 2 = Bikers). Isliye HOMEPAGE_CATEGORIES ko 6 se 8 kiya, taake homepage aur shop.ts aapas me na laden.
 export type ProductColor = { name: string; code: string; image: string };
 export type ProductDesign = { name: string; images: string[] };
 export type Product = { id: number; name: string; image: string; gallery: string[]; designs?: ProductDesign[]; description: string; category: string; walletType?: string; subCategory?: string; alsoShowIn?: string; badge: string; slug: string; aliases: string[]; price: number; colors: ProductColor[]; forHer?: boolean; forHim?: boolean; };
 export const CATEGORIES = ["All", "For Her", "For Him", "Wallets", "Card Holders", "Belts", "Bags", "Apparel", "Accessories", "Travel & Office", "Custom & Gifts", "Sets", "Luggage & Travel", "Gift Sets"] as const;
 export const WALLET_TYPES = ["Slim Card Holders", "Bifold Wallet", "Long Wallet"] as const;
-// HOMEPAGE - Sirf ye 6 Main Categories dikhengi, order same. Isko kabhi mat badalna - Luggage / Gift Sets yahan NAHI aayenge.
-export const HOMEPAGE_CATEGORIES = ["Wallets", "Belts", "Handbags", "Leather Jackets", "Bikers & Car Racing Gear", "Leather Accessories"] as const;
+// HOMEPAGE - Ab ye 8 Main Categories dikhengi, order same. ROW 1 = 7 (Wallets se Luggage tak) + ROW 2 = Bikers & Car Racing Gear.
+export const HOMEPAGE_CATEGORIES = ["Wallets", "Belts", "Handbags", "Leather Jackets", "Bikers & Car Racing Gear", "Leather Accessories", "Gift Sets", "Luggage & Travel"] as const;
 export type MainCategory = (typeof HOMEPAGE_CATEGORIES)[number];
-// SHOP - 8 Categories - Homepage wali 6 + Luggage & Travel + Gift Sets. Ye sirf Shop dropdown / Shop page ke liye hai.
+// SHOP - 8 Categories - Homepage wali 8 hi hain. Ye Shop dropdown / Shop page ke liye hai.
 export const SHOP_CATEGORIES = ["Wallets", "Belts", "Handbags", "Leather Jackets", "Bikers & Car Racing Gear", "Leather Accessories", "Luggage & Travel", "Gift Sets"] as const;
 export const MAIN_CATEGORIES = SHOP_CATEGORIES;
 export type ShopCategory = (typeof SHOP_CATEGORIES)[number];
