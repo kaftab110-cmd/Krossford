@@ -23,6 +23,7 @@
 // GIFT SETS - LOCKED - 2 LEVEL ONLY: Category = GIFT SETS, Sub-Category = Quran Cover Gift Set / For Him Gift Set / For Her Gift Set / Bible Cover Gift Set / Couple Gift Set, Product = Quran Cover + Tasbeeh Set (product ka naam). 3 Level NAHI banana.
 // LUGGAGE & TRAVEL - LOCKED: Sirf SHOP dropdown me, homepage pills me NAHI. Travel Duffle Bag ka Main = LUGGAGE & TRAVEL, Also Show In = HANDBAGS.
 // ALSO SHOW IN - LOCKED: 1 Main Category + Max 1 Also Show In. Koi product 3 jagah nahi dikhega. Max 2 jagah. Duplicate product NAHI banana. FOOTWEAR kabhi nahi aayega.
+// UPDATE - Gift Sets / Luggage / Also Show In: Gift Sets ka pehla product (Quran Cover + Tasbeeh Set) add kiya + Also Show In ke 2 helpers add kiye. Baaki sab same hai.
 export type ProductColor = { name: string; code: string; image: string };
 export type ProductDesign = { name: string; images: string[] };
 export type Product = { id: number; name: string; image: string; gallery: string[]; designs?: ProductDesign[]; description: string; category: string; walletType?: string; subCategory?: string; alsoShowIn?: string; badge: string; slug: string; aliases: string[]; price: number; colors: ProductColor[]; forHer?: boolean; forHim?: boolean; };
@@ -137,6 +138,18 @@ export const resolveAlsoShowInMain = (product: Product): string | undefined => {
   if (fromSlug) return fromSlug;
   return a;
 };
+// NAYA - Also Show In ke options - Main Category ko chhod kar baaki 7. Admin dropdown isi se chalega. Max 1 hi choose hoga.
+export const getAlsoShowInOptions = (mainCategory: string): string[] => {
+  return (MAIN_CATEGORIES as readonly string[]).filter((c) => c !== String(mainCategory || "").trim());
+};
+// NAYA - Product is Category me dikhega? - Main YA Also Show In me ho to YES. Max 2 jagah. 3 jagah kabhi nahi.
+export const matchesCategory = (product: Product, category: string): boolean => {
+  if (!product || !category) return false;
+  if (product.category === category) return true;
+  if (product.alsoShowIn && product.alsoShowIn === category) return true;
+  if (resolveAlsoShowInMain(product) === category) return true;
+  return false;
+};
 const COLORS = (img: string | { black?: string; brown?: string; tan?: string }): ProductColor[] => {
   const fallback = typeof img === "string" ? img : img.black || img.brown || img.tan || "";
   const black = typeof img === "string" ? img : img.black || fallback;
@@ -176,6 +189,7 @@ export const products: Product[] = [
   { id: 47, name: "Long Zip Wallet", image: "/images/w9-1.jpg", gallery: GALLERY("/images/w9-1.jpg", "/images/w9-2.jpg", "/images/w9-3.jpg"), designs: [D("Design 1", "/images/w9-1.jpg", "/images/w9-2.jpg", "/images/w9-3.jpg")], description: "Long Zip Wallet, RFID Blocking, 12 Cards + Cash + Coins, Secure Zip — Handcrafted Full-Grain Leather, KROSSFORD, Price Remains Same", category: "Wallets", walletType: "Long Wallet", badge: "TRENDING", slug: "long-zip-wallet", aliases: ["long-zip"], price: 69, colors: COLORS("/images/w9-1.jpg"), subCategory: "Long Wallet" },
   { id: 13, name: "Leather Journal", image: "/images/leather-journal.jpg", gallery: GALLERY("/images/leather-journal.jpg"), designs: [D("Design 1", "/images/leather-journal.jpg")], description: "Premium Paper, Handcrafted Leather — For Notes, Planning & Gifting", category: "Travel & Office", badge: "BEST SELLER", slug: "leather-journal", aliases: ["journal"], price: 79, colors: COLORS("/images/leather-journal.jpg"), subCategory: "Leather Journal / Diary" },
   { id: 14, name: "Leather Desk Mat", image: "/images/leather-desk-mat.jpg", gallery: GALLERY("/images/leather-desk-mat.jpg"), designs: [D("Design 1", "/images/leather-desk-mat.jpg")], description: "Office Luxury, Large Desk Pad — Handcrafted Full-Grain Leather", category: "Travel & Office", badge: "NEW", slug: "leather-desk-mat", aliases: ["desk-mat"], price: 79, colors: COLORS("/images/leather-desk-mat.jpg"), subCategory: "Leather Journal / Diary" },
+  { id: 33, name: "Quran Cover + Tasbeeh Set", image: "/images/quran-cover.jpg", gallery: GALLERY("/images/quran-cover.jpg"), designs: [D("Design 1", "/images/quran-cover.jpg")], description: "Quran Cover + Tasbeeh Set - Gift Set Bundle, Handcrafted Full-Grain Leather", category: "Gift Sets", badge: "GIFT SET", slug: "quran-cover-tasbeeh-set", aliases: ["quran-cover-set", "quran-cover-tasbeeh"], price: 79, colors: COLORS("/images/quran-cover.jpg"), subCategory: "Quran Cover Gift Set", alsoShowIn: "Leather Accessories" },
   { id: 11, name: "Waist Bag / Fanny Pack", image: "/images/fanny-pack.jpg", gallery: GALLERY("/images/fanny-pack.jpg"), designs: [D("Design 1", "/images/fanny-pack.jpg")], description: "Hands-Free Sling Bag, Compact, Phone + Keys + Cards — Everyday & Travel, Vintage Brown, Handcrafted Leather", category: "Bags", badge: "TRENDING", slug: "waist-bag-fanny-pack", aliases: ["leather-fanny-pack", "fanny-pack"], price: 89, colors: COLORS("/images/fanny-pack.jpg"), forHer: true, subCategory: "Crossbody Bag" },
   { id: 15, name: "Crossbody Messenger Bag", image: "/images/crossbody-messenger-bag2.jpg", gallery: GALLERY("/images/crossbody-messenger-bag.jpg", "/images/crossbody-messenger-bag2.jpg", "/images/crossbody-messenger-bag3.jpg", "/images/crossbody-messenger-bag4.jpg", "/images/crossbody-messenger-bag5.jpg", "/images/crossbody-messenger-bag6.jpg", "/images/crossbody-messenger-bag7.jpg"), designs: [D("Design 1", "/images/crossbody-messenger-bag.jpg", "/images/crossbody-messenger-bag2.jpg", "/images/crossbody-messenger-bag3.jpg", "/images/crossbody-messenger-bag4.jpg", "/images/crossbody-messenger-bag5.jpg", "/images/crossbody-messenger-bag6.jpg", "/images/crossbody-messenger-bag7.jpg")], description: "Hands-Free Crossbody, Adjustable Strap, Phone + Wallet + Keys — Soft Full-Grain Leather, Vintage Brown, Office + Travel", category: "Bags", badge: "BEST SELLER", slug: "crossbody-messenger-bag", aliases: ["crossbody-bag", "leather-messenger-bag"], price: 119, colors: COLORS("/images/crossbody-messenger-bag2.jpg"), forHer: true, subCategory: "Crossbody Bag" },
   { id: 16, name: "Leather Tote Bag", image: "/images/tote-bag.jpg", gallery: GALLERY("/images/tote-bag.jpg"), designs: [D("Design 1", "/images/tote-bag.jpg")], description: "Structured Work Tote, Fits Laptop + Daily Essentials — Soft Full-Grain Leather, Handcrafted", category: "Bags", badge: "BEST SELLER", slug: "leather-tote-bag", aliases: ["tote-bag"], price: 129, colors: COLORS("/images/tote-bag.jpg"), forHer: true, subCategory: "Tote Bag" },
