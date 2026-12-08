@@ -21,8 +21,8 @@
 // Example SHORT NAMES - LOCKED: designs: [ { name: "Design 1", images: ["/images/w1-1.jpg", "/images/w1-2.jpg", "/images/w1-3.jpg"] }, { name: "Design 2", images: ["/images/w2-1.jpg", "/images/w2-2.jpg", "/images/w2-3.jpg"] } ]
 // w = wallet, 1 = Design 1, 1/2/3 = Photo 1/2/3. Har image pe KROSSFORD likha hoga.
 // WALLETS TYPE RULE - LOCKED: Category = Wallets, uske andar Types = Slim Card Holders / Bifold Wallet / Long Wallet. Har Type me Designs, har Design me 3 photos.
-// INTERNATIONAL DEMAND RULE - LOCKED: Google / 【entity-Amazon¦canonical_name=Amazon】 / 【entity-Etsy¦canonical_name=Etsy】 data se sabse zyada demand wale wallets: Slim RFID Bifold, Front Pocket Minimalist, Trifold, Zip-Around, Coin Pocket Bifold, Ladies Wristlet Clutch, Long Zip Wallet, Pop-Up Card Wallet.
-// Colour alag hai - Sirf 3: Jet Black / Dark Brown / Cognac Tan - Colour badalne se Design nahi badlega.
+// INTERNATIONAL DEMAND RULE - LOCKED: Google / Amazon / Etsy data se sabse zyada demand wale wallets: Slim RFID Bifold, Front Pocket Minimalist, Trifold, Zip-Around, Coin Pocket Bifold, Ladies Wristlet Clutch, Long Zip Wallet, Pop-Up Card Wallet.
+// Colour alag hai - Sirf 3: Black / Dark Brown / Cognac Tan - Colour badalne se Design nahi badlega.
 // RULE: MAX 10 - Har Product Me Zyada Se Zyada 10 Photos
 // FOR HER: Navbar me FOR HER button hai - jo product forHer: true hai wo FOR HER me dikhega - sirf ladies items pe true rakho. FOR HER Category NAHI hai, sirf Tag / Filter hai.
 // FOR HIM: FOR HER ki tarah Tag hai - forHim: true wale products FOR HIM filter me dikhenge. FOR HIM bhi Category NAHI hai.
@@ -37,19 +37,17 @@
 // FINAL LOCKED UPDATE - Is file me se: HOMEPAGE / SHOP order FINAL wala kiya + Handbags se Duffle Bag hataya + Business Set ka Sub-Category Duffle Bag -> For Him Gift Set kiya (warna wo kahin dikhta hi nahi).
 // FIX - BIKER SUIT NAME: Homepage Best Sellers me 8th card "Biker Suit" dikh raha tha - FINAL me alag Suit naam nahi hai. Naam -> "Racing Suit / Jacket" kiya. Price / ID / Slug same rakha, taake purana link na toote.
 // FIX - SHOP.TS AUDIT: 1) resolveMainCategory ab pehle Sub-Category dekhega - Vest/Gloves/Pants ab Bikers me jayenge, Jackets/Accessories me nahi. 2) Luggage map se Bags hataya - Handbags ab Luggage me leak nahi honge. 3) getProductsByMainCategory ab resolveMainCategory se filter hoga. 4) CATEGORIES ko Final 8 se sync kiya.
+// FIX - D SYSTEM: buildDesignImages add kiya - Product page ka colour dot isi se photos badlega. Colour naam folder se match: Black / Dark Brown / Cognac Tan. Product type me folder / designCode / colour add kiya - Admin product ka D System bachane ke liye.
 export type ProductColor = { name: string; code: string; image: string };
 export type ProductDesign = { name: string; images: string[] };
-export type Product = { id: number; name: string; image: string; gallery: string[]; designs?: ProductDesign[]; description: string; category: string; walletType?: string; subCategory?: string; alsoShowIn?: string; badge: string; slug: string; aliases: string[]; price: number; colors: ProductColor[]; forHer?: boolean; forHim?: boolean; };
+export type Product = { id: number; name: string; image: string; gallery: string[]; designs?: ProductDesign[]; description: string; category: string; walletType?: string; subCategory?: string; alsoShowIn?: string; badge: string; slug: string; aliases: string[]; price: number; colors: ProductColor[]; forHer?: boolean; forHim?: boolean; folder?: string; designCode?: string; colour?: string; color?: string; };
 export const CATEGORIES = ["All", "For Her", "For Him", "Leather Accessories", "Belts", "Wallets", "Handbags", "Leather Jackets", "Gift Sets", "Luggage & Travel", "Bikers & Car Racing Gear"] as const;
 export const WALLET_TYPES = ["Slim Card Holders", "Bifold Wallet", "Long Wallet"] as const;
-// HOMEPAGE - FINAL LOCKED - Total 8, Isi Order Me: LEATHER ACCESSORIES, BELTS, WALLETS, HANDBAGS, LEATHER JACKETS, GIFT SETS, LUGGAGE & TRAVEL, BIKERS & CAR RACING GEAR. Homepage pills isi file se sync honge.
 export const HOMEPAGE_CATEGORIES = ["Leather Accessories", "Belts", "Wallets", "Handbags", "Leather Jackets", "Gift Sets", "Luggage & Travel", "Bikers & Car Racing Gear"] as const;
 export type MainCategory = (typeof HOMEPAGE_CATEGORIES)[number];
-// SHOP - FINAL LOCKED - 8 Categories, Homepage wala hi order. Ye Shop dropdown / Shop page ke liye hai.
 export const SHOP_CATEGORIES = ["Leather Accessories", "Belts", "Wallets", "Handbags", "Leather Jackets", "Gift Sets", "Luggage & Travel", "Bikers & Car Racing Gear"] as const;
 export const MAIN_CATEGORIES = SHOP_CATEGORIES;
 export type ShopCategory = (typeof SHOP_CATEGORIES)[number];
-// Category > Sub-Category tree - Admin dropdown + Shop filter pills isi se chalenge. FINAL LOCKED - Handbags me Duffle Bag NAHI hai.
 export const CATEGORY_TREE: Record<string, string[]> = {
   "Leather Accessories": ["Leather Journal / Diary", "Keychain / Key Holder", "Passport Holder", "Card Holder", "Sunglass Case", "Watch Strap"],
   "Belts": ["Casual Belt", "Formal Belt", "Braided Belt", "Western / Cowboy Belt", "Automatic Buckle Belt"],
@@ -60,7 +58,6 @@ export const CATEGORY_TREE: Record<string, string[]> = {
   "Luggage & Travel": ["Travel Duffle Bag", "Weekender Bag", "Garment Bag", "Toiletry / Wash Bag", "Luggage Tag Set"],
   "Bikers & Car Racing Gear": ["Biker Gloves", "Racing Gloves", "Biker Vest", "Racing Suit / Jacket", "Knee / Elbow Guards"],
 };
-// Homepage / Shop wali category -> shop.ts ki asli category. Product ka category yahan se NAHI badalta.
 export const MAIN_CATEGORY_SHOP_MAP: Record<string, string[]> = {
   "Leather Accessories": ["Accessories", "Travel & Office", "Custom & Gifts"],
   "Belts": ["Belts"],
@@ -71,7 +68,6 @@ export const MAIN_CATEGORY_SHOP_MAP: Record<string, string[]> = {
   "Luggage & Travel": ["Luggage & Travel"],
   "Bikers & Car Racing Gear": ["Apparel", "Accessories"],
 };
-// Homepage / Navbar ke naam -> shop.ts ki asli category. Product ka category yahan se NAHI badalta, sirf filter map hota hai.
 export const CATEGORY_ALIASES: Record<string, string> = {
   "Handbags": "Bags",
   "Handbag": "Bags",
@@ -98,24 +94,18 @@ export const resolveCategory = (category: string): string => {
   const c = String(category || "").trim();
   return CATEGORY_ALIASES[c] || c;
 };
-// Category ka URL slug - /wallets, /leather-jackets, /bikers-car-racing-gear
 export const categorySlug = (category: string): string => String(category || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-// Sub-Category ka URL slug - /wallets/slim-card-holder
 export const subCategorySlug = (sub: string): string => String(sub || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-// /wallets/slim-card-holder jaisa URL - Shop / Homepage isi se link banayenge
 export const categorySubUrl = (category: string, sub: string): string => `/${categorySlug(category)}/${subCategorySlug(sub)}`;
-// Slug se wapas Category ka naam
 export const getCategoryFromSlug = (slug: string): string | undefined => {
   const s = categorySlug(slug);
   return (MAIN_CATEGORIES as readonly string[]).find((c) => categorySlug(c) === s) || Object.keys(CATEGORY_TREE).find((c) => categorySlug(c) === s);
 };
-// Slug se wapas Sub-Category ka naam - jis Category me milegi wahi milegi
 export const getSubCategoryFromSlug = (category: string, slug: string): string | undefined => {
   const s = subCategorySlug(slug);
   const list = getSubCategoriesForCategory(category);
   return list.find((x) => subCategorySlug(x) === s);
 };
-// Kisi Category ki Sub-Categories - Shop pills + Admin dropdown isi se aayenge
 export const getSubCategoriesForCategory = (category: string): string[] => {
   const c = String(category || "").trim();
   if (CATEGORY_TREE[c]) return [...CATEGORY_TREE[c]];
@@ -123,23 +113,19 @@ export const getSubCategoriesForCategory = (category: string): string[] => {
   if (found && CATEGORY_TREE[found]) return [...CATEGORY_TREE[found]];
   return [];
 };
-// Product kis Main Category me aata hai - FIX: Pehle Sub-Category dekho, phir Category. Warna Vest/Gloves galat jagah chale jate the.
 export const resolveMainCategory = (product: Product): string | undefined => {
   if (!product) return undefined;
-  // 1) Sub-Category sab se strong signal hai - jahan Sub hai, Main wahi hai
   if (product.subCategory) {
     for (const main of MAIN_CATEGORIES as readonly string[]) {
       if (CATEGORY_TREE[main]?.includes(product.subCategory)) return main;
     }
   }
-  // 2) Fallback - purani category se, jab Sub khaali ho
   const shopCats = (MAIN_CATEGORIES as readonly string[]).map((m) => ({ main: m, shops: MAIN_CATEGORY_SHOP_MAP[m] || [] }));
   for (const entry of shopCats) {
     if (entry.shops.includes(product.category)) return entry.main;
   }
   return undefined;
 };
-// Also Show In kis Main Category me aata hai - Max 1 hi hota hai
 export const resolveAlsoShowInMain = (product: Product): string | undefined => {
   if (!product?.alsoShowIn) return undefined;
   const a = String(product.alsoShowIn).trim();
@@ -148,11 +134,9 @@ export const resolveAlsoShowInMain = (product: Product): string | undefined => {
   if (fromSlug) return fromSlug;
   return a;
 };
-// Also Show In ke options - Main Category ko chhod kar baaki 7. Admin dropdown isi se chalega. Max 1 hi choose hoga.
 export const getAlsoShowInOptions = (mainCategory: string): string[] => {
   return (MAIN_CATEGORIES as readonly string[]).filter((c) => c !== String(mainCategory || "").trim());
 };
-// Product is Category me dikhega? - Main YA Also Show In me ho to YES. Max 2 jagah. 3 jagah kabhi nahi.
 export const matchesCategory = (product: Product, category: string): boolean => {
   if (!product || !category) return false;
   if (product.category === category) return true;
@@ -160,12 +144,25 @@ export const matchesCategory = (product: Product, category: string): boolean => 
   if (resolveAlsoShowInMain(product) === category) return true;
   return false;
 };
+// D SYSTEM - LOCKED: Folder + Colour + Design se path banta hai. Colour dot isi se photos badlega, bina page reload ke.
+// Path: /images/<folder>/<colour-slug>/<design>-1.jpg ... -4.jpg
+// Example: folder = "long-wallet-croc", colour = "Cognac Tan", design = "D1" -> /images/long-wallet-croc/cognac-tan/d1-1.jpg
+// Colour change = same folder, naya colour folder. Design / Texture / Flap-Button change = naya folder / naya D.
+export const buildDesignImages = (args: { category?: string; subCategory?: string; folder: string; color?: string; colour?: string; design?: string; designCode?: string }): string[] => {
+  const folder = String(args.folder || "").trim().replace(/^\/+|\/+$/g, "");
+  if (!folder) return [];
+  const colourRaw = String(args.colour || args.color || "Black").trim() || "Black";
+  const colourSlug = colourRaw.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const designSlug = String(args.design || args.designCode || "D1").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") || "d1";
+  const labels = ["front", "inside", "closeup", "lifestyle"];
+  return labels.map((_, i) => `/images/${folder}/${colourSlug}/${designSlug}-${i + 1}.jpg`);
+};
 const COLORS = (img: string | { black?: string; brown?: string; tan?: string }): ProductColor[] => {
   const fallback = typeof img === "string" ? img : img.black || img.brown || img.tan || "";
   const black = typeof img === "string" ? img : img.black || fallback;
   const brown = typeof img === "string" ? img : img.brown || fallback;
   const tan = typeof img === "string" ? img : img.tan || fallback;
-  return [{ name: "Jet Black", code: "#111111", image: black }, { name: "Dark Brown", code: "#3E2723", image: brown }, { name: "Cognac Tan", code: "#B87333", image: tan }];
+  return [{ name: "Black", code: "#111111", image: black }, { name: "Dark Brown", code: "#3E2723", image: brown }, { name: "Cognac Tan", code: "#B87333", image: tan }];
 };
 const GALLERY = (...images: string[]): string[] => [...new Set(images.filter(Boolean))];
 const D = (name: string, ...images: string[]): ProductDesign => ({ name, images: GALLERY(...images) });
@@ -216,17 +213,14 @@ export const normalizeSlug = (s: string | number | null | undefined): string => 
 export const findProductBySlug = (slug: string | number | null | undefined): Product | undefined => { const target = normalizeSlug(slug); return products.find((p) => { const all: (string | number)[] = [p.slug, p.id, p.name, ...(p.aliases || [])]; return all.some((c) => normalizeSlug(c) === target); }); };
 export const formatPrice = (price: number): string => `$${price.toFixed(2)}`;
 export const getProductsByCategory = (category: string): Product[] => { if (!category || category === "All") return products; if (category === "For Her" || category === "for-her" || category === "for her") return products.filter((p) => p.forHer); if (category === "For Him" || category === "for-him" || category === "for him") return products.filter((p) => p.forHim); return products.filter((p) => p.category === resolveCategory(category) || resolveAlsoShowInMain(p) === category); };
-// Main Category ke products - FIX: Ab resolveMainCategory se filter hoga, taake Vest/Jackets/Bags leak na hon. Example: getProductsByMainCategory("Handbags") -> Bags wale sab products + Also Show In wale (Travel Duffle Bag)
 export const getProductsByMainCategory = (mainCategory: string): Product[] => {
   const main = getCategoryFromSlug(mainCategory) || String(mainCategory || "").trim();
   return products.filter((p) => resolveMainCategory(p) === main || resolveAlsoShowInMain(p) === main);
 };
-// Category + Sub-Category filter - Shop pills isi se chalenge. Example: getProductsBySubCategory("Wallets", "Slim Card Holder") / getProductsBySubCategory("Gift Sets", "Quran Cover Gift Set")
 export const getProductsBySubCategory = (category: string, subCategory: string): Product[] => {
   const main = getCategoryFromSlug(category) || String(category || "").trim();
   const sub = getSubCategoryFromSlug(main, subCategory) || String(subCategory || "").trim();
   const base = getProductsByMainCategory(main);
-  // Also Show In wala product sirf apni Main Category ki Sub-Category me aayega, Also Show In wali Sub-Category me NAHI - warna galat jagah dikhega
   return base.filter((p) => p.subCategory === sub && resolveMainCategory(p) === main);
 };
 export const getProductsByWalletType = (walletType: string): Product[] => products.filter((p) => p.walletType === walletType);
