@@ -3,6 +3,7 @@
 // FIX: Pehle sirf 10 products the, Card Holder galat Wallets me tha, For Her sab false tha. Ab 25 products, Card Holder = Card Holders, For Her = 7 ladies items.
 // FIX - BIKER SUIT NAME: "Biker Suit" -> "Racing Suit / Jacket" - shop.ts jaisa. Price / ID / Slug same rakha, taake purana link na toote.
 // FIX - SYNC: Travel Duffle Bag category Bags -> Luggage & Travel, 3-Piece Business Set Sets -> Gift Sets, Quran Cover + Tasbeeh Set missing tha - add kiya. Footer se "Hide" wala lafz hataya.
+// FIX - IMAGE SYNC: Minimalist RFID Wallet image /images/wallet.jpg -> /images/w1-1.jpg - shop.ts jaisa, warna homepage pe galat photo aati.
 export type Product = { id: number; name: string; image: string; description: string; category: "Bags" | "Custom & Gifts" | "Belts" | "Wallets" | "Sets" | "Gift Sets" | "Card Holders" | "Apparel" | "Accessories" | "Travel & Office" | "Luggage & Travel"; badge: string; slug: string; price: number; forHer: boolean; };
 export const products: Product[] = [
   { id: 1, name: "Leather Tag + Keychain Set", image: "/images/leather-tag-keychain-set1.jpg", description: "Custom Name / Logo Engraving Available - Small Gift, Long Life.", category: "Custom & Gifts", badge: "CUSTOM LOGO", slug: "leather-tag-keychain-set", price: 25, forHer: true },
@@ -10,7 +11,7 @@ export const products: Product[] = [
   { id: 5, name: "Leather Passport Holder", image: "/images/leather-passport-holder.jpg", description: "Travel Essential, Passport + Cards + Boarding Pass, Slim & Secure", category: "Travel & Office", badge: "NEW", slug: "leather-passport-holder", price: 39, forHer: true },
   { id: 4, name: "Leather Watch Strap", image: "/images/leather-watch-strap.jpg", description: "Fits All Watches, Handicraft", category: "Accessories", badge: "NEW", slug: "leather-watch-strap", price: 39, forHer: false },
   { id: 30, name: "Custom-Engraved Belt Pouch", image: "/images/belt-pouch-1.jpg", description: "Dark Brown, Full-Grain, Custom Name Plate Available - KROSSFORD", category: "Custom & Gifts", badge: "CUSTOM LOGO", slug: "custom-engraved-belt-pouch", price: 49, forHer: false },
-  { id: 7, name: "Minimalist RFID Wallet", image: "/images/wallet.jpg", description: "Full-Grain, RFID Blocking, Handicraft", category: "Wallets", badge: "BEST SELLER", slug: "minimalist-rfid-wallet", price: 49, forHer: false },
+  { id: 7, name: "Minimalist RFID Wallet", image: "/images/w1-1.jpg", description: "Full-Grain, RFID Blocking, Handicraft", category: "Wallets", badge: "BEST SELLER", slug: "minimalist-rfid-wallet", price: 49, forHer: false },
   { id: 31, name: "Ladies Wallet", image: "/images/ladies-wallet.jpg", description: "Soft Grain Leather, RFID Blocking, Compact Design for Her", category: "Wallets", badge: "LADIES", slug: "ladies-wallet", price: 49, forHer: true },
   { id: 8, name: "Leather Phone Case", image: "/images/leather-phone-case.jpg", description: "Card Slots, Premium Protection", category: "Accessories", badge: "NEW", slug: "leather-phone-case", price: 49, forHer: false },
   { id: 3, name: "Vegetable-Tanned Belt", image: "/images/belt.jpg", description: "Dark Brown, Vegetable-Tanned, Brass Buckle, Handicraft", category: "Belts", badge: "BEST SELLER", slug: "vegetable-tanned-belt", price: 59, forHer: false },
