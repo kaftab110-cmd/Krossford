@@ -7,10 +7,11 @@ type Product = { id: number; name: string; price: number; category: string; subC
 // Sub-Category - CATEGORY_TREE se aayegi. Category pehle, phir Sub-Category. Bina Sub-Category ke Save NAHI hoga.
 // Also Show In - Max 1. Main Category + Max 1 Also. Duplicate product NAHI banana.
 // FIX - ADMIN AUDIT: Dikhega / Filter / List wali Category ab resolveMainCategory se aayegi - Sub pehle, Category baad me. Edit Full dabate hi purani Category (Bags/Apparel/Sets) nayi Main me convert ho jayegi, taake Save dabate hi purani wapas save na ho.
+// FIX - ADMIN AUDIT 2: getMain / getAlso ab poora product (naam samet) bhejenge - Sub khaali wale Biker Gloves ka Main naam se Bikers niklega. Tooti classes text- -> text-xs kar di.
 const CATEGORIES = [...MAIN_CATEGORIES] as string[];
 const slugify = (s: string) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const getMain = (p: Product | any): string => resolveMainCategory({ category: p?.category || "", subCategory: p?.subCategory || p?.subcategory || "" } as any) || p?.category || "";
-const getAlso = (p: Product | any): string => resolveAlsoShowInMain({ category: p?.category || "", subCategory: p?.subCategory || p?.subcategory || "", alsoShowIn: p?.alsoShowIn || p?.also_show_in || "" } as any) || p?.alsoShowIn || p?.also_show_in || "";
+const getMain = (p: Product | any): string => resolveMainCategory(p as any) || p?.category || "";
+const getAlso = (p: Product | any): string => resolveAlsoShowInMain(p as any) || p?.alsoShowIn || p?.also_show_in || "";
 const getSub = (p: Product | any): string => p?.subCategory || p?.subcategory || "";
 export default function AdminProducts() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -120,7 +121,7 @@ export default function AdminProducts() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{filtered.map((p) => (
             <div key={p.id} className="bg-zinc-900 border border-zinc-800 p-4 rounded space-y-2 text-xs">
               {p.image ? <img src={p.image} alt={p.name} className="w-full h-32 object-cover rounded" /> : null}
-              <p className="font-bold text-white break-words">{p.name} <span className={`ml-1 px-2 py-0.5 rounded text- ${p.is_active ? "bg-green-600 text-white" : "bg-zinc-700 text-zinc-300"}`}>{p.is_active ? "LIVE" : "HIDDEN"}</span>{p.forHer ? <span className="ml-1 px-2 py-0.5 rounded text- bg-pink-600 text-white">FOR HER</span> : null}{p.forHim ? <span className="ml-1 px-2 py-0.5 rounded text- bg-blue-600 text-white">FOR HIM</span> : null}{getAlso(p) ? <span className="ml-1 px-2 py-0.5 rounded text- bg-amber-500 text-black">ALSO: {getAlso(p)}</span> : null}</p>
+              <p className="font-bold text-white break-words">{p.name} <span className={`ml-1 px-2 py-0.5 rounded text-xs ${p.is_active ? "bg-green-600 text-white" : "bg-zinc-700 text-zinc-300"}`}>{p.is_active ? "LIVE" : "HIDDEN"}</span>{p.forHer ? <span className="ml-1 px-2 py-0.5 rounded text-xs bg-pink-600 text-white">FOR HER</span> : null}{p.forHim ? <span className="ml-1 px-2 py-0.5 rounded text-xs bg-blue-600 text-white">FOR HIM</span> : null}{getAlso(p) ? <span className="ml-1 px-2 py-0.5 rounded text-xs bg-amber-500 text-black">ALSO: {getAlso(p)}</span> : null}</p>
               <p className="text-zinc-400">{getMain(p)}{getSub(p) ? ` • ${getSub(p)}` : " • ⚠ NO SUB-CATEGORY"} • ${p.price} • Stock: {p.stock} {p.slug ? `• /product/${p.slug}` : "• NO SLUG"}</p>
               <p className="text-emerald-400 font-bold">Dikhega: {whereWillShow(p)}</p>
               {p.description ? <p className="text-zinc-500 break-words">{p.description}</p> : null}
