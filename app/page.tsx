@@ -1,6 +1,6 @@
 // FOLDER: app
 // FILE: page.tsx
-// ORDER: Navbar -> ROW 1: 5 Buttons CAPSULE -> ROW 2: Bikers & Car Racing Gear CAPSULE -> CLICK PE SIRF 1 BOX KHULEGA -> BEST SELLERS 8 -> LEATHER TYPES 5 -> KROSSFORD + Our Story + Bespoke -> Retail + Wholesale Box -> Combo Deals -> Why Shop With Us (Trust Boxes)
+// ORDER: Navbar -> ROW 1: 7 Buttons CAPSULE -> ROW 2: Bikers & Car Racing Gear CAPSULE -> CLICK PE SIRF 1 BOX KHULEGA -> BEST SELLERS 8 -> LEATHER TYPES 5 -> KROSSFORD + Our Story + Bespoke -> Retail + Wholesale Box -> Combo Deals -> Why Shop With Us (Trust Boxes)
 // BUTTON STYLE LOCKED: CAPSULE - rounded-full - h-10 - px-4 - text-xs - Upar aur Neeche dono rows SAME capsule - Luxury Button: bg #14110D, text #F5F1E8, hover #C9A96A
 // CLICK RULE: Shuru me SAB BAND - 1 button click = sirf uska box khulega - Dusra click = pehla band
 // GEAR RULE: Bikers & Car Racing Gear - Suits nahi
@@ -126,6 +126,35 @@ const CATEGORY_GROUPS = [
       { name: "Vintage Jacket", href: "/shop?category=Jackets&search=vintage", slug: "vintage-jacket" },
     ],
   },
+  {
+    key: "gift-sets",
+    name: "Gift Sets",
+    icon: "✦",
+    title: "Gift Sets — Choose Your Gift Set",
+    viewAll: "View All Gift Sets →",
+    viewAllHref: "/shop?category=GIFT%20SETS",
+    subs: [
+      { name: "Quran Cover Gift Set", href: "/shop?category=GIFT%20SETS&search=quran%20cover", slug: "quran-cover-gift-set" },
+      { name: "For Him Gift Set", href: "/shop?category=GIFT%20SETS&search=for%20him", slug: "for-him-gift-set" },
+      { name: "For Her Gift Set", href: "/shop?category=GIFT%20SETS&search=for%20her", slug: "for-her-gift-set" },
+      { name: "Bible Cover Gift Set", href: "/shop?category=GIFT%20SETS&search=bible%20cover", slug: "bible-cover-gift-set" },
+      { name: "Couple Gift Set", href: "/shop?category=GIFT%20SETS&search=couple", slug: "couple-gift-set" },
+    ],
+  },
+  {
+    key: "luggage-travel",
+    name: "Luggage & Travel",
+    icon: "◆",
+    title: "Luggage & Travel — Choose Your Travel Bag",
+    viewAll: "View All Luggage & Travel →",
+    viewAllHref: "/shop?category=LUGGAGE%20%26%20TRAVEL",
+    subs: [
+      { name: "Travel Duffle Bag", href: "/shop?category=LUGGAGE%20%26%20TRAVEL&search=travel%20duffle", slug: "travel-duffle-bag" },
+      { name: "Weekender Bag", href: "/shop?category=LUGGAGE%20%26%20TRAVEL&search=weekender", slug: "weekender-bag" },
+      { name: "Travel Backpack", href: "/shop?category=LUGGAGE%20%26%20TRAVEL&search=travel%20backpack", slug: "travel-backpack" },
+      { name: "Garment Bag", href: "/shop?category=LUGGAGE%20%26%20TRAVEL&search=garment", slug: "garment-bag" },
+    ],
+  },
 ];
 
 const LARGE_GROUPS = [
@@ -225,7 +254,7 @@ export default function Home() {
   return (
     <main className="bg-[#F5F1E8] text-[#14110D] min-h-screen w-full max-w-full overflow-x-clip relative box-border">
 
-      {/* ROW 1 - 5 CAPSULE BUTTONS */}
+      {/* ROW 1 - 7 CAPSULE BUTTONS */}
       <section className="mx-auto max-w- w-full px-4 lg:px-6 pt-6 pb-1 overflow-hidden min-w-0">
         <div className="flex flex-wrap justify-center gap-2.5 min-w-0">
           {CATEGORY_GROUPS.map((c) => {
