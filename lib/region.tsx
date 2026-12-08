@@ -147,6 +147,7 @@ export function RegionProvider({ children }: { children: ReactNode }) {
 export function useRegion() { const c = useContext(RegionCtx); if (!c) return { region: REGIONS[0], setRegion: () => {}, lang: "en" as LangCode, setLang: () => {}, formatPrice: (usd: number) => `$${usd.toFixed(2)}`, t: (k: string) => k }; return c; }
 
 // Navbar ke upar wali patli bar - Region + Language dono jure hue hain.
+// MOBILE FIX: Mobile pe 2 line me - Region ek line, Language doosri line. Koi cutting / overlap nahi.
 // Language dropdown me SAARI 6 languages dikhengi - taake Language badalte hi Region khud badal jaye.
 export function RegionBar() {
   const { region, setRegion, lang, setLang } = useRegion();
@@ -156,17 +157,18 @@ export function RegionBar() {
   const showRegion = mounted ? region : REGIONS[0];
   const showLang = mounted ? lang : ("en" as LangCode);
   return (
-    <div className="w-full bg-[#14110D] text-[#F5F1E8]">
-      <div className="mx-auto max-w-7xl px-3 sm:px-6 py-2 flex flex-wrap items-center justify-center sm:justify-between gap-2 text-xs tracking-widest uppercase">
-        <span className="hidden sm:block opacity-80">Worldwide Delivery • Custom Made On Demand</span>
-        <div className="flex items-center gap-2">
-          <label className="opacity-80">Region:</label>
-          <select suppressHydrationWarning value={showRegion.code} onChange={(e) => { const f = REGIONS.find((r) => r.code === e.target.value); if (f) setRegion(f); }} className="bg-[#14110D] text-[#F5F1E8] border border-[#C9A96A]/40 rounded-sm px-2 py-1 text-xs uppercase cursor-pointer outline-none">
+    <div className="w-full min-w-0 overflow-hidden bg-[#14110D] text-[#F5F1E8]">
+      <div className="mx-auto max-w-7xl w-full min-w-0 px-3 sm:px-6 py-2 flex flex-col sm:flex-row flex-wrap items-center justify-center sm:justify-between gap-1.5 sm:gap-2 text- sm:text-xs tracking-wider sm:tracking-widest uppercase">
+        <span className="hidden sm:block opacity-80 truncate">Worldwide Delivery • Custom Made On Demand</span>
+        <div className="flex items-center justify-between sm:justify-center gap-2 w-full sm:w-auto min-w-0">
+          <label className="opacity-80 shrink-0">Region:</label>
+          <select suppressHydrationWarning value={showRegion.code} onChange={(e) => { const f = REGIONS.find((r) => r.code === e.target.value); if (f) setRegion(f); }} className="bg-[#14110D] text-[#F5F1E8] border border-[#C9A96A]/40 rounded-sm px-2 py-1 text- sm:text-xs uppercase cursor-pointer outline-none min-w-0 flex-1 sm:flex-none max-w- truncate">
             {REGIONS.map((r) => (<option key={r.code} value={r.code}>{r.flag} - {r.currency}</option>))}
           </select>
-          <span className="opacity-40">|</span>
-          <label className="opacity-80">Language:</label>
-          <select suppressHydrationWarning value={showLang} onChange={(e) => setLang(e.target.value as LangCode)} className="bg-[#14110D] text-[#F5F1E8] border border-[#C9A96A]/40 rounded-sm px-2 py-1 text-xs uppercase cursor-pointer outline-none">
+        </div>
+        <div className="flex items-center justify-between sm:justify-center gap-2 w-full sm:w-auto min-w-0">
+          <label className="opacity-80 shrink-0">Language:</label>
+          <select suppressHydrationWarning value={showLang} onChange={(e) => setLang(e.target.value as LangCode)} className="bg-[#14110D] text-[#F5F1E8] border border-[#C9A96A]/40 rounded-sm px-2 py-1 text- sm:text-xs uppercase cursor-pointer outline-none min-w-0 flex-1 sm:flex-none max-w- truncate">
             {(Object.keys(LANG_LABELS) as LangCode[]).map((l) => (<option key={l} value={l}>{LANG_LABELS[l]}</option>))}
           </select>
         </div>
