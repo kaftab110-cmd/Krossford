@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useRef, ReactNode } from "react";
 
 // REGION / LANGUAGE - DONO JURE HUE - LOCKED RULES
 // 1. Base price hamesha USD me hai (shop.ts me $25, $49...). Ye file price ko CONVERT karke dikhati hai, shop.ts ki price kabhi nahi badalti.
@@ -91,6 +91,9 @@ export function RegionProvider({ children }: { children: ReactNode }) {
   const [region, setRegionState] = useState<Region>(REGIONS[0]);
   const [lang, setLangState] = useState<LangCode>("en");
   const [mounted, setMounted] = useState(false);
+  // FIX: setLang ko hamesha LATEST Region chahiye - purana wala pakad ke galat Region pe na jaye
+  const regionRef = useRef<Region>(REGIONS[0]);
+  const setRegionAndRef = (r: Region) => { regionRef.current = r; setRegionState(r); };
   useEffect(() => {
     setMounted(true);
     try {
@@ -101,22 +104,23 @@ export function RegionProvider({ children }: { children: ReactNode }) {
       const code = cookieR || savedR || "";
       const found = REGIONS.find((r) => r.code === code);
       if (found) {
-        setRegionState(found);
+        setRegionAndRef(found);
         const l = cookieL || savedL || "";
-        if (l && (["en", "de", "fr", "es", "it", "ar"] as string[]).includes(l)) setLangState(l as LangCode);
+        // FIX: Agar saved Language us Region ki list me nahi hai (jaise EU + ar) to default Language lo - galat combo wapas nahi aayega
+        if (l && (["en", "de", "fr", "es", "it", "ar"] as string[]).includes(l) && found.langs.includes(l as LangCode)) setLangState(l as LangCode);
         else setLangState(found.defaultLang);
         return;
       }
       const autoR = detectRegionFromBrowser();
       const autoL = detectLangFromBrowser(autoR);
-      setRegionState(autoR);
+      setRegionAndRef(autoR);
       setLangState(autoL);
       try { localStorage.setItem("krossford_region", autoR.code); localStorage.setItem("krossford_lang", autoL); setCookie("krossford_region", autoR.code); setCookie("krossford_lang", autoL); } catch {}
     } catch {}
   }, []);
   // REGION badla -> LANGUAGE khud us Region ki main language pe aa jayegi
   const setRegion = (r: Region) => {
-    setRegionState(r);
+    setRegionAndRef(r);
     const nextLang: LangCode = r.defaultLang;
     setLangState(nextLang);
     try { localStorage.setItem("krossford_region", r.code); localStorage.setItem("krossford_lang", nextLang); setCookie("krossford_region", r.code); setCookie("krossford_lang", nextLang); } catch {}
@@ -131,9 +135,10 @@ export function RegionProvider({ children }: { children: ReactNode }) {
       return;
     }
     let targetCode: RegionCode = LANG_TO_REGION[l];
-    if (l === "fr" && region.code === "CA") targetCode = "CA";
-    const target = REGIONS.find((r) => r.code === targetCode) || region;
-    setRegionState(target);
+    // FIX: Latest Region se check karo - purane wale se nahi
+    if (l === "fr" && regionRef.current.code === "CA") targetCode = "CA";
+    const target = REGIONS.find((r) => r.code === targetCode) || regionRef.current;
+    setRegionAndRef(target);
     setLangState(l);
     try { localStorage.setItem("krossford_region", target.code); localStorage.setItem("krossford_lang", l); setCookie("krossford_region", target.code); setCookie("krossford_lang", l); } catch {}
   };
@@ -149,6 +154,7 @@ export function useRegion() { const c = useContext(RegionCtx); if (!c) return { 
 // Navbar ke upar wali patli bar - Region + Language dono jure hue hain.
 // MOBILE FIX: Mobile pe 2 line me - Region ek line, Language doosri line. Koi cutting / overlap nahi.
 // Language dropdown me SAARI 6 languages dikhengi - taake Language badalte hi Region khud badal jaye.
+// Example: EU me ho aur ARABIC select karo -> Region khud AE ho jayega. AE me ho aur DEUTSCH select karo -> Region khud EU ho jayega.
 export function RegionBar() {
   const { region, setRegion, lang, setLang } = useRegion();
   const [mounted, setMounted] = useState(false);
@@ -162,13 +168,13 @@ export function RegionBar() {
         <span className="hidden sm:block opacity-80 truncate">Worldwide Delivery • Custom Made On Demand</span>
         <div className="flex items-center justify-between sm:justify-center gap-2 w-full sm:w-auto min-w-0">
           <label className="opacity-80 shrink-0">Region:</label>
-          <select suppressHydrationWarning value={showRegion.code} onChange={(e) => { const f = REGIONS.find((r) => r.code === e.target.value); if (f) setRegion(f); }} className="bg-[#14110D] text-[#F5F1E8] border border-[#C9A96A]/40 rounded-sm px-2 py-1 text- sm:text-xs uppercase cursor-pointer outline-none min-w-0 flex-1 sm:flex-none max-w- truncate">
+          <select suppressHydrationWarning value={showRegion.code} onChange={(e) => { const f = REGIONS.find((r) => r.code === e.target.value); if (f) setRegion(f); }} className="bg-[#14110D] text-[#F5F1E8] border border-[#C9A96A]/40 rounded-sm px-2 py-1 text- sm:text-xs uppercase cursor-pointer outline-none min-w-0 flex-1 sm:flex-none max-w- sm:max-w-none truncate">
             {REGIONS.map((r) => (<option key={r.code} value={r.code}>{r.flag} - {r.currency}</option>))}
           </select>
         </div>
         <div className="flex items-center justify-between sm:justify-center gap-2 w-full sm:w-auto min-w-0">
           <label className="opacity-80 shrink-0">Language:</label>
-          <select suppressHydrationWarning value={showLang} onChange={(e) => setLang(e.target.value as LangCode)} className="bg-[#14110D] text-[#F5F1E8] border border-[#C9A96A]/40 rounded-sm px-2 py-1 text- sm:text-xs uppercase cursor-pointer outline-none min-w-0 flex-1 sm:flex-none max-w- truncate">
+          <select suppressHydrationWarning value={showLang} onChange={(e) => setLang(e.target.value as LangCode)} className="bg-[#14110D] text-[#F5F1E8] border border-[#C9A96A]/40 rounded-sm px-2 py-1 text- sm:text-xs uppercase cursor-pointer outline-none min-w-0 flex-1 sm:flex-none max-w- sm:max-w-none truncate">
             {(Object.keys(LANG_LABELS) as LangCode[]).map((l) => (<option key={l} value={l}>{LANG_LABELS[l]}</option>))}
           </select>
         </div>
