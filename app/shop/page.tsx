@@ -14,6 +14,7 @@ const WISHLIST_KEY = "krossford_wishlist";
 // Purane links ke liye map - Bags->Handbags, Apparel->Leather Jackets, Accessories->Leather Accessories, Sets->Gift Sets
 // ALSO SHOW IN - LOCKED: 1 Main + Max 1 Also Show In. Also wala product Also category ke All me dikhega, uski Sub-Category pill me NAHI.
 // FIX - CARD: Delivery wali line Shop card se hata di. Delivery sirf Product Page pe dikhegi. Card pe sirf "1 Design Available" rahega.
+// FIX - SHOP AUDIT: 1) Admin product ka Main ab normalizeDisplayCategory (Apparel->Leather Jackets) se nahi, resolveMainCategory (Sub pehle) se niklega - Vest/Gloves ab Bikers me jayenge. 2) Counts bhi naye Main se. 3) Sub pill me naam se fallback hata diya - Biker Gloves pill me Biker Jacket nahi aayega. Jiska Sub khaali hai wo sirf All me dikhega.
 const DISPLAY_CATEGORIES = ["All", "For Her", "For Him", ...MAIN_CATEGORIES] as string[];
 const LEGACY_TO_MAIN: Record<string, string> = {
   "Bags": "Handbags",
@@ -43,8 +44,10 @@ const normalizeDisplayCategory = (cat: string): string => {
 const displayLabel = (cat: string): string => cat;
 // FIX - CARD CATEGORY: Card pe raw p.category (Apparel) nahi, Main Category dikhegi - Racing Suit -> Bikers & Car Racing Gear
 const cardCategory = (p: any): string => resolveMainCategory(p) || normalizeDisplayCategory(p.category) || p.category || "";
-// FIX - BIKERS FALLBACK: Purana Admin product jiska Category Accessories / Apparel hai lekin naam me glove / vest / suit / guard hai, wo Bikers ka hi hai
-const isBikersByName = (p: any): boolean => { const n = String(p.name || "").toLowerCase(); return n.includes("glove") || n.includes("vest") || n.includes("suit") || n.includes("guard"); };
+// Product ka Main - Admin ho ya shop.ts wala, dono ke liye ek hi rule: Sub pehle, Category baad me. normalizeDisplayCategory sirf URL ke liye hai, product ke liye nahi.
+const getProductMain = (p: any): string => resolveMainCategory(p) || normalizeDisplayCategory(p.category) || p.category || "";
+// FIX - BIKERS FALLBACK: Purana Admin product jiska Category Accessories / Apparel hai lekin naam me glove / vest / suit / guard hai, wo Bikers ka hi hai - sirf tab jab uska Sub-Category khaali ho
+const isBikersByName = (p: any): boolean => { if (p?.subCategory) return false; const n = String(p.name || "").toLowerCase(); return n.includes("glove") || n.includes("vest") || n.includes("suit") || n.includes("guard"); };
 
 const getCardImages = (p: any): string[] => {
   const designs: { name: string; images: string[] }[] = p?.designs?.length
@@ -96,7 +99,7 @@ function ShopPageInner() {
       const id = String(p.id);
       let next;
       if (raw.some((i: any) => String(i.id) === id)) next = raw.filter((i: any) => String(i.id) !== id);
-      else next = [...raw, { id: p.id, name: p.name, category: p.category, price: p.price, image: p.image, leather: p.leather || "", quantity: 1, colorName: "", slug: p.slug, customerType: "B2C" }];
+      else next = [...raw, { id: p.id, name: p.name, category: cardCategory(p), price: p.price, image: p.image, leather: p.leather || "", quantity: 1, colorName: "", slug: p.slug, customerType: "B2C" }];
       localStorage.setItem(WISHLIST_KEY, JSON.stringify(next));
       setWishlistIds(next.map((i: any) => String(i.id)));
       window.dispatchEvent(new Event("wishlistUpdated"));
@@ -115,12 +118,9 @@ function ShopPageInner() {
     else if (activeCategory === "For Her") base = [...products.filter((p) => p.forHer), ...adminProducts.filter((p: any) => p.forHer)];
     else if (activeCategory === "For Him") base = [...products.filter((p) => p.forHim), ...adminProducts.filter((p: any) => p.forHim)];
     else base = [...getProductsByMainCategory(activeCategory), ...adminProducts.filter((p: any) => {
-      const main = normalizeDisplayCategory(p.category);
-      if (main === activeCategory) return true;
+      if (getProductMain(p) === activeCategory) return true;
       if (resolveAlsoShowInMain(p) === activeCategory) return true;
-      if (activeCategory === "Leather Accessories" && ["Custom & Gifts", "Travel & Office", "Accessories"].includes(p.category)) return true;
       if (activeCategory === "Bikers & Car Racing Gear" && isBikersByName(p)) return true;
-      if (activeCategory === "Leather Jackets" && String(p.category || "").toLowerCase().includes("apparel") && (String(p.name || "").toLowerCase().includes("jacket") || String(p.name || "").toLowerCase().includes("blazer"))) return true;
       return false;
     })];
     let list = [...new Map(base.map((p: any) => [p.slug, p])).values()];
@@ -129,24 +129,20 @@ function ShopPageInner() {
     if (activeCategory === "For Him") list = list.filter((p: any) => p.forHim);
     // SUB-CATEGORY filter - pehle shop.ts ka sachcha subCategory, phir slug, phir purana walletType fallback
     // Also Show In wala product apni Main Category ki Sub-Category me hi aayega, Also wali Sub-Category pill me NAHI
+    // FIX: Naam se fallback hata diya - Sub khaali wala product sirf All me dikhega, Sub pill me nahi
     if (activeSubName && activeSubName !== "All") {
       const shopFiltered = getProductsBySubCategory(activeCategory, activeSubName);
       const shopSlugs = new Set(shopFiltered.map((p) => p.slug));
       const adminFiltered = adminProducts.filter((p: any) => {
         if (!list.some((x: any) => x.slug === p.slug)) return false;
-        // FIX: Bikers wala Admin product - Category Accessories / Apparel bhi ho to Sub pill me aaye, sirf naam se pehchano
-        const inMain = normalizeDisplayCategory(p.category) === activeCategory || (activeCategory === "Bikers & Car Racing Gear" && isBikersByName(p));
+        const inMain = getProductMain(p) === activeCategory || (activeCategory === "Bikers & Car Racing Gear" && isBikersByName(p));
         if (!inMain) return false;
         if (p.subCategory && (p.subCategory === activeSubName || subCategorySlug(p.subCategory) === subCategorySlug(activeSubName))) return true;
         if (p.walletType && String(p.walletType).toLowerCase() === String(activeSubName).toLowerCase()) return true;
-        // FIX: Purana Admin product jiska subCategory khaali hai - naam se match karo (Biker Gloves -> "Gloves" wala hissa)
-        if (!p.subCategory && String(p.name || "").toLowerCase().includes(String(activeSubName).toLowerCase().split(" ").pop() || "")) return true;
         return false;
       });
       const adminSlugs = new Set(adminFiltered.map((p: any) => p.slug));
-      // Agar kisi product ka subCategory abhi khaali hai (purana admin product), to naam se fallback - naya product hamesha subCategory ke saath aayega
-      const fallback = list.filter((p: any) => !shopSlugs.has(p.slug) && !adminSlugs.has(p.slug) && !p.subCategory && String(p.name || "").toLowerCase().includes(String(activeSubName).toLowerCase().split(" ")[0]));
-      list = list.filter((p: any) => shopSlugs.has(p.slug) || adminSlugs.has(p.slug) || fallback.some((f: any) => f.slug === p.slug));
+      list = list.filter((p: any) => shopSlugs.has(p.slug) || adminSlugs.has(p.slug));
     }
     const q = searchQuery.trim().toLowerCase();
     if (q) list = list.filter((p: any) => [p.name, p.description, p.category, p.slug].some((f: any) => String(f || "").toLowerCase().includes(q)));
@@ -178,7 +174,7 @@ function ShopPageInner() {
   return (
     <main className="bg-[#F5F1E8] text-[#14110D] min-h-screen w-full min-w-0 overflow-x-hidden">
       <section className="mx-auto max-w-7xl w-full min-w-0 px-3 sm:px-6 pt-6 sm:pt-8 pb-6 text-center"><h1 className="uppercase tracking-widest break-words text-[#14110D]" style={{ fontFamily: "var(--font-heading), 'Cormorant Garamond', Georgia, serif", fontSize: "28px", fontWeight: 500 }}>{activeCategory === "For Her" ? "For Her Collection" : activeCategory === "For Him" ? "For Him Collection" : activeCategory === "All" ? "Shop Collection" : activeCategory}</h1><p className="text-xs text-[#14110D]/70 tracking-widest uppercase mt-2 break-words px-1">{activeCategory === "For Her" ? `Curated For Her - ${filtered.length} Products - Handcrafted - Genuine Leather` : activeCategory === "For Him" ? `Curated For Him - ${filtered.length} Products - Handcrafted - Genuine Leather` : `${filtered.length} Products - Handcrafted - Genuine Leather`}</p><p className="text-xs text-[#14110D]/60 tracking-wider mt-2">Handcrafted - Custom Made On Demand - Estimated Total: Retail 12-17 Working Days - Bulk 30-45 Days After Sample Approval</p></section>
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-2 px-3 sm:px-6 pb-4 w-full min-w-0 max-w-3xl sm:max-w-none mx-auto">{DISPLAY_CATEGORIES.map((cat) => { const count = cat === "All" ? products.length + adminProducts.length : cat === "For Her" ? products.filter((p) => p.forHer).length + adminProducts.filter((p: any) => p.forHer).length : cat === "For Him" ? products.filter((p) => p.forHim).length + adminProducts.filter((p: any) => p.forHim).length : getProductsByMainCategory(cat).length + adminProducts.filter((p: any) => normalizeDisplayCategory(p.category) === cat || resolveAlsoShowInMain(p) === cat).length; return (<button key={cat} onClick={() => pickCategory(cat)} className={`w-full sm:w-auto px-2 sm:px-4 py-2.5 rounded-md text-xs font-normal uppercase tracking-widest border cursor-pointer text-center whitespace-nowrap ${activeCategory === cat ? "bg-[#14110D] text-[#F5F1E8] border-[#14110D]" : "bg-white text-[#14110D]/70 border-[#E8E0D0] hover:border-[#C9A96A]"}`}>{displayLabel(cat)} ({count})</button>); })}</div>
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-2 px-3 sm:px-6 pb-4 w-full min-w-0 max-w-3xl sm:max-w-none mx-auto">{DISPLAY_CATEGORIES.map((cat) => { const count = cat === "All" ? products.length + adminProducts.length : cat === "For Her" ? products.filter((p) => p.forHer).length + adminProducts.filter((p: any) => p.forHer).length : cat === "For Him" ? products.filter((p) => p.forHim).length + adminProducts.filter((p: any) => p.forHim).length : getProductsByMainCategory(cat).length + adminProducts.filter((p: any) => getProductMain(p) === cat || resolveAlsoShowInMain(p) === cat).length; return (<button key={cat} onClick={() => pickCategory(cat)} className={`w-full sm:w-auto px-2 sm:px-4 py-2.5 rounded-md text-xs font-normal uppercase tracking-widest border cursor-pointer text-center whitespace-nowrap ${activeCategory === cat ? "bg-[#14110D] text-[#F5F1E8] border-[#14110D]" : "bg-white text-[#14110D]/70 border-[#E8E0D0] hover:border-[#C9A96A]"}`}>{displayLabel(cat)} ({count})</button>); })}</div>
       {subList.length > 0 && (
         <div className="flex flex-wrap justify-center gap-2 px-3 sm:px-6 pb-6 w-full min-w-0 max-w-7xl mx-auto">
           <button onClick={() => pickSub("All")} className={`px-4 py-2 rounded-md text-xs uppercase tracking-widest border cursor-pointer ${activeSubName === "All" ? "bg-[#14110D] text-[#F5F1E8] border-[#14110D]" : "bg-white text-[#14110D]/70 border-[#E8E0D0] hover:border-[#C9A96A]"}`}>All {activeCategory}</button>
