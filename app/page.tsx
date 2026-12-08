@@ -73,7 +73,7 @@ const CATEGORY_GROUPS = [
   {
     key: "belts",
     name: "Belts",
-    icon: "▭",
+    icon: "◆",
     title: "Belts — Choose Your Belt",
     viewAll: "View All Belts →",
     viewAllHref: "/shop?category=Belts",
@@ -87,7 +87,7 @@ const CATEGORY_GROUPS = [
   {
     key: "wallets",
     name: "Wallets",
-    icon: "▭",
+    icon: "◈",
     title: "Wallets — Choose Your Style",
     viewAll: "View All Wallets →",
     viewAllHref: "/shop?category=Wallets",
@@ -101,7 +101,7 @@ const CATEGORY_GROUPS = [
   {
     key: "handbags",
     name: "Handbags",
-    icon: "◻",
+    icon: "✦",
     title: "Handbags — Choose Your Bag",
     viewAll: "View All Handbags →",
     viewAllHref: "/shop?category=Handbags",
@@ -150,7 +150,7 @@ const LARGE_GROUPS = [
 const TRUST_BOXES = [
   { title: "Premium Quality", desc: "High-grade genuine leather, quality checked", icon: "✓" },
   { title: "Worldwide Shipping", desc: "Fast & reliable delivery worldwide", icon: "➤" },
-  { title: "Wholesale Prices", desc: "Bulk pricing for B2B & wholesale orders", icon: "◈" },
+  { title: "Wholesale Prices", desc: "Bulk pricing for B2B & wholesale orders", icon: "◆" },
   { title: "Secure Payments", desc: "Safe & secured transactions guaranteed", icon: "✓" },
   { title: "24/7 Support", desc: "Dedicated support team available anytime", icon: "◷" },
 ];
@@ -162,11 +162,14 @@ const REAL_COMBOS = [
 ];
 
 // Luxury Capsule - SAB ek jese - Near Black bg, Ivory text, hover Muted Gold
-const CAPSULE_BTN = "h-10 w-auto shrink-0 inline-flex items-center justify-center gap-2 px-4 rounded-full bg-[#14110D] text-[#F5F1E8] hover:bg-[#C9A96A] hover:text-[#14110D] cursor-pointer whitespace-nowrap transition-colors";
+// MOBILE FIX: max-w-full + px-3 mobile pe, taake button screen se bahar na nikle. Desktop pe waisa hi px-4.
+const CAPSULE_BTN = "min-h-10 h-auto w-auto max-w-full shrink-0 inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-full bg-[#14110D] text-[#F5F1E8] hover:bg-[#C9A96A] hover:text-[#14110D] cursor-pointer whitespace-nowrap transition-colors";
 const CAPSULE_ACTIVE = "bg-[#C9A96A] text-[#14110D]";
 const CAPSULE_IDLE = "bg-[#14110D] text-[#F5F1E8]";
+// Bikers Gear - SAB SE LAMBA button - Mobile pe text wrap hoga, Desktop pe 1 line. Is liye iska alag class hai.
+const CAPSULE_BTN_LARGE = "min-h-10 h-auto w-auto max-w-full shrink-0 inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-full bg-[#14110D] text-[#F5F1E8] hover:bg-[#C9A96A] hover:text-[#14110D] cursor-pointer text-center transition-colors";
 // Luxury VIEW Button - SAB VIEW buttons ek jese
-const VIEW_BTN = "h-10 rounded-[2px] bg-[#14110D] text-[#F5F1E8] hover:bg-[#C9A96A] hover:text-[#14110D] text-xs font-normal uppercase tracking-[0.12em] flex items-center justify-center w-full transition-colors";
+const VIEW_BTN = "h-10 rounded- bg-[#14110D] text-[#F5F1E8] hover:bg-[#C9A96A] hover:text-[#14110D] text-xs font-normal uppercase tracking-[0.12em] flex items-center justify-center w-full transition-colors";
 
 export default function Home() {
   const [siteSettings, setSiteSettings] = useState<{ combo_live?: boolean; sale_live?: boolean; announcements_live?: boolean } | null>(null);
@@ -223,25 +226,25 @@ export default function Home() {
     <main className="bg-[#F5F1E8] text-[#14110D] min-h-screen w-full max-w-full overflow-x-clip relative box-border">
 
       {/* ROW 1 - 5 CAPSULE BUTTONS */}
-      <section className="mx-auto max-w-[1200px] w-full px-4 lg:px-6 pt-6 pb-1 overflow-hidden min-w-0">
+      <section className="mx-auto max-w- w-full px-4 lg:px-6 pt-6 pb-1 overflow-hidden min-w-0">
         <div className="flex flex-wrap justify-center gap-2.5 min-w-0">
           {CATEGORY_GROUPS.map((c) => {
             const isOpen = openSection === c.key;
             return (
               <button key={c.name} onClick={() => toggleSection(c.key)} className={`${CAPSULE_BTN} ${isOpen ? CAPSULE_ACTIVE : CAPSULE_IDLE}`}>
                 <span className="text-xs shrink-0">{c.icon}</span>
-                <span className="font-normal text-xs uppercase tracking-[0.12em]">{c.name}</span>
+                <span className="font-normal text- sm:text-xs uppercase tracking-[0.08em] sm:tracking-[0.12em]">{c.name}</span>
                 <span className="text-xs shrink-0">{isOpen ? "▲" : "▼"}</span>
               </button>
             );
           })}
         </div>
         {openGroup && !isLargeOpen && (
-          <div className="mt-2.5 border border-[#E8E0D0] rounded-[2px] bg-white p-3">
+          <div className="mt-2.5 border border-[#E8E0D0] rounded- bg-white p-3">
             <p className="text-center text-[#14110D] font-normal text-xs tracking-[0.2em] uppercase mb-2.5">{openGroup.title}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               {openGroup.subs.map((w) => (
-                <Link key={w.name} href={w.href} className="min-w-0 border border-[#E8E0D0] rounded-[2px] bg-white hover:border-[#C9A96A] transition-colors flex items-center justify-center px-2 py-3 text-center min-h-[3rem]">
+                <Link key={w.name} href={w.href} className="min-w-0 border border-[#E8E0D0] rounded- bg-white hover:border-[#C9A96A] transition-colors flex items-center justify-center px-2 py-3 text-center min-h-">
                   <span className="text-[#14110D] font-normal text-xs leading-snug">{w.name}</span>
                 </Link>
               ))}
@@ -251,26 +254,26 @@ export default function Home() {
         )}
       </section>
 
-      {/* ROW 2 - BIKERS CAPSULE BUTTON */}
-      <section className="mx-auto max-w-[1200px] w-full px-4 lg:px-6 pt-2 pb-1 overflow-hidden min-w-0">
+      {/* ROW 2 - BIKERS CAPSULE BUTTON - Mobile pe wrap, Desktop pe 1 line */}
+      <section className="mx-auto max-w- w-full px-4 lg:px-6 pt-2 pb-1 overflow-hidden min-w-0">
         <div className="flex flex-wrap justify-center gap-2.5 min-w-0">
           {LARGE_GROUPS.map((c) => {
             const isOpen = openSection === c.key;
             return (
-              <button key={c.name} onClick={() => toggleSection(c.key)} className={`${CAPSULE_BTN} ${isOpen ? CAPSULE_ACTIVE : CAPSULE_IDLE}`}>
+              <button key={c.name} onClick={() => toggleSection(c.key)} className={`${CAPSULE_BTN_LARGE} ${isOpen ? CAPSULE_ACTIVE : CAPSULE_IDLE}`}>
                 <span className="text-xs shrink-0">{c.icon}</span>
-                <span className="font-normal text-xs uppercase tracking-[0.12em]">{c.name}</span>
+                <span className="font-normal text- sm:text-xs uppercase tracking-[0.08em] sm:tracking-[0.12em] leading-snug">{c.name}</span>
                 <span className="text-xs shrink-0">{isOpen ? "▲" : "▼"}</span>
               </button>
             );
           })}
         </div>
         {openGroup && isLargeOpen && (
-          <div className="mt-2.5 border border-[#E8E0D0] rounded-[2px] bg-white p-3">
+          <div className="mt-2.5 border border-[#E8E0D0] rounded- bg-white p-3">
             <p className="text-center text-[#14110D] font-normal text-xs tracking-[0.2em] uppercase mb-2.5">{openGroup.title}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               {openGroup.subs.map((w) => (
-                <Link key={w.name} href={w.href} className="min-w-0 border border-[#E8E0D0] rounded-[2px] bg-white hover:border-[#C9A96A] transition-colors flex items-center justify-center px-2 py-3 text-center min-h-[3rem]">
+                <Link key={w.name} href={w.href} className="min-w-0 border border-[#E8E0D0] rounded- bg-white hover:border-[#C9A96A] transition-colors flex items-center justify-center px-2 py-3 text-center min-h-">
                   <span className="text-[#14110D] font-normal text-xs leading-snug">{w.name}</span>
                 </Link>
               ))}
@@ -285,7 +288,7 @@ export default function Home() {
       {siteSettings?.announcements_live === true && <AnnouncementsBanner />}
 
       {/* BEST SELLERS - SIRF VIEW BUTTON - NO PRICE - NO ADD-ON */}
-      <section className="mx-auto max-w-[1200px] w-full px-4 lg:px-6 py-12 sm:py-16 overflow-hidden section-luxury">
+      <section className="mx-auto max-w- w-full px-4 lg:px-6 py-12 sm:py-16 overflow-hidden section-luxury">
         <hr className="divider-gold mb-8" />
         <div className="text-center mb-8 px-1">
           <p className="label-luxury">Honest Craft • Handcrafted • Built To Last</p>
@@ -301,7 +304,7 @@ export default function Home() {
             <div key={p.slug} className="min-w-0 card-luxury p-3 sm:p-4 overflow-hidden group flex flex-col">
               <Link href={`/product/${p.slug}`} className="block min-w-0">
                 <div
-                  className="relative w-full aspect-video rounded-[2px] mb-4 overflow-hidden bg-[#F5F1E8]"
+                  className="relative w-full aspect-video rounded- mb-4 overflow-hidden bg-[#F5F1E8]"
                   onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }}
                   onTouchEnd={(e) => {
                     if (touchStartX.current === null || !hasSlider) return;
@@ -311,7 +314,7 @@ export default function Home() {
                     touchStartX.current = null;
                   }}
                 >
-                  <img src={currentImage} alt={p.name} className="w-full h-full object-cover rounded-[2px] group-hover:scale-105 transition-transform" />
+                  <img src={currentImage} alt={p.name} className="w-full h-full object-cover rounded- group-hover:scale-105 transition-transform" />
                   {hasSlider && (
                     <>
                       <button aria-label="Previous Image" onClick={(e) => { e.preventDefault(); e.stopPropagation(); manualGo(p.slug, cardImages.length, -1); }} className="absolute left-2 top-1/2 -translate-y-1/2 bg-[#14110D]/70 hover:bg-[#C9A96A] hover:text-[#14110D] text-[#F5F1E8] w-8 h-8 rounded-full flex items-center justify-center text-xl font-normal leading-none z-10 shrink-0">‹</button>
@@ -343,7 +346,7 @@ export default function Home() {
       </section>
 
       {/* LEATHER TYPES 5 */}
-      <section className="mx-auto max-w-[1200px] w-full px-4 lg:px-6 py-12 sm:py-16 overflow-hidden">
+      <section className="mx-auto max-w- w-full px-4 lg:px-6 py-12 sm:py-16 overflow-hidden">
         <hr className="divider-gold mb-8" />
         <div className="flex items-center gap-4 mb-4">
           <span className="h-px flex-1 bg-[#C9A96A]/30" />
@@ -361,7 +364,7 @@ export default function Home() {
               <div className="p-3 min-w-0 flex flex-col justify-center shrink-0 flex-1">
                 <p className="text-[#14110D] font-normal text-xs sm:text-sm break-words">{h.name}</p>
                 <p className="text-xs text-[#14110D]/70 mt-1 break-words leading-snug">{h.colors}</p>
-                <p className="text-xs text-[#14110D] mt-2 border border-[#E8E0D0] inline-block self-center px-2 py-0.5 rounded-[2px]">View Product</p>
+                <p className="text-xs text-[#14110D] mt-2 border border-[#E8E0D0] inline-block self-center px-2 py-0.5 rounded-">View Product</p>
               </div>
             </div>
           ))}
@@ -369,7 +372,7 @@ export default function Home() {
       </section>
 
       {/* KROSSFORD + Our Story + Bespoke - REVIEWS HATA DIYE (DEMO THE) */}
-      <section className="mx-auto max-w-[1200px] w-full px-4 lg:px-6 py-12 sm:py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 overflow-hidden">
+      <section className="mx-auto max-w- w-full px-4 lg:px-6 py-12 sm:py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 overflow-hidden">
         <div className="min-w-0 text-center lg:text-left">
           <p className="label-luxury break-words leading-relaxed">Premium Full-Grain Leather Goods - Retail + Wholesale</p>
           <h2 className="mt-2 break-words">KROSSFORD</h2>
@@ -386,25 +389,25 @@ export default function Home() {
           <h2 className="text-center break-words">Our Story</h2>
           <p className="text-center label-luxury break-words leading-relaxed mt-2">Of Passion And Purpose</p>
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mt-3">
-            <img src="/images/leather-journal.jpg" alt="Crafting leather" className="w-full aspect-video object-cover rounded-[2px] min-w-0" />
-            <img src="/images/leather-messenger-bag.jpg" alt="Measuring leather" className="w-full aspect-video object-cover rounded-[2px] min-w-0" />
-            <img src="/images/belt.jpg" alt="Hand stitching" className="w-full aspect-video object-cover rounded-[2px] min-w-0" />
-            <img src="/images/w1-1.jpg" alt="Finished wallet" className="w-full aspect-video object-cover rounded-[2px] min-w-0" />
+            <img src="/images/leather-journal.jpg" alt="Crafting leather" className="w-full aspect-video object-cover rounded- min-w-0" />
+            <img src="/images/leather-messenger-bag.jpg" alt="Measuring leather" className="w-full aspect-video object-cover rounded- min-w-0" />
+            <img src="/images/belt.jpg" alt="Hand stitching" className="w-full aspect-video object-cover rounded- min-w-0" />
+            <img src="/images/w1-1.jpg" alt="Finished wallet" className="w-full aspect-video object-cover rounded- min-w-0" />
           </div>
         </div>
         <div className="min-w-0 md:col-span-2 lg:col-span-1">
           <h2 className="text-center break-words">Bespoke Luxury</h2>
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mt-3">
-            <img src="/images/leather-duffle-bag.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded-[2px] min-w-0" />
-            <img src="/images/biker-jacket.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded-[2px] min-w-0" />
-            <img src="/images/crossbody-messenger-bag2.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded-[2px] min-w-0" />
-            <img src="/images/leather-tote-bag.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded-[2px] min-w-0" />
+            <img src="/images/leather-duffle-bag.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded- min-w-0" />
+            <img src="/images/biker-jacket.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded- min-w-0" />
+            <img src="/images/crossbody-messenger-bag2.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded- min-w-0" />
+            <img src="/images/leather-tote-bag.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded- min-w-0" />
           </div>
         </div>
       </section>
 
       {/* RETAIL + WHOLESALE BOX - SIRF YE BOX RAHEGA */}
-      <section className="mx-auto max-w-[1200px] w-full px-4 lg:px-6 pb-8 sm:pb-10 text-center overflow-hidden">
+      <section className="mx-auto max-w- w-full px-4 lg:px-6 pb-8 sm:pb-10 text-center overflow-hidden">
         <div className="card-luxury p-4 sm:p-6">
           <p className="text-sm uppercase tracking-[0.2em] break-words">Retail + Wholesale Both Available</p>
           <p className="text-xs text-[#14110D]/70 mt-2 break-words leading-relaxed">Retail: 1 Piece - Shop Directly. Wholesale: MOQ Applies - Jackets 50+, Biker Suit 25+, Bags / Belts / Wallets 100+ - White Label &amp; Custom Production.</p>
@@ -416,7 +419,7 @@ export default function Home() {
       </section>
 
       {/* COMBO DEALS */}
-      <section className="mx-auto max-w-[1200px] w-full px-4 lg:px-6 pt-6 pb-6 text-center overflow-hidden">
+      <section className="mx-auto max-w- w-full px-4 lg:px-6 pt-6 pb-6 text-center overflow-hidden">
         <h2 className="text-center break-words">Combo Deals</h2>
         <p className="text-xs text-[#14110D]/70 mb-4 break-words">Real Combo Sets — Save More With Sets</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
@@ -433,8 +436,8 @@ export default function Home() {
         <Link href="/combo-deals" className="btn-luxury max-w-full break-words mt-5">View All Combo Deals →</Link>
       </section>
 
-      {/* WHY SHOP WITH US - TRUST BOXES */}
-      <section className="mx-auto max-w-[1200px] w-full px-4 lg:px-6 pb-10 overflow-hidden">
+      {/* WHY SHOP WITH US - TRUST BOXES - Neeche pb-28 taake WA + AI floating button content ke upar na chadhe */}
+      <section className="mx-auto max-w- w-full px-4 lg:px-6 pb-28 sm:pb-16 overflow-hidden">
         <h2 className="text-center break-words">Why Shop With Us</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 mt-6">
           {TRUST_BOXES.map((c) => (
