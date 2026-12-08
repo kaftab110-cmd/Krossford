@@ -6,15 +6,15 @@ import { products, MAIN_CATEGORIES, getProductsByCategory, getProductsByMainCate
 export const dynamic = "force-dynamic";
 const WISHLIST_KEY = "krossford_wishlist";
 
-// SHOP PAGE - FINAL LOCKED - Iske baad koi change nahi hoga. Website: https://www.krossford.com
+// SHOP PAGE - MASTER FINAL - Website: https://www.krossford.com
 // SUB-CATEGORY - LOCKED: Sub-Categories shop.ts ke CATEGORY_TREE se aati hain - koi naam se guess nahi. Wallets > Slim Card Holder, Bifold Wallet... / Handbags > Tote Bag, Crossbody Bag... (Handbags me Duffle NAHI hai, wo Luggage me hai)
 // CATEGORIES ORDER - FINAL LOCKED: All, For Her, For Him, phir MAIN_CATEGORIES isi order me: Leather Accessories, Belts, Wallets, Handbags, Leather Jackets, Gift Sets, Luggage & Travel, Bikers & Car Racing Gear
 // STRUCTURE - 2 LEVEL ONLY: Category > Sub-Category > Product. DUPLICATE: 1 Main + Max 1 Also Show In. FOOTWEAR KABHI NAHI. FOR HER sirf Tag hai, Category NAHI.
 // URL: /shop?category=wallets&sub=slim-card-holder
-// Purane links ke liye map - Bags->Handbags, Apparel->Leather Jackets, Accessories->Leather Accessories, Sets->Gift Sets
+// Purane links ke liye map - Bags->Handbags, Apparel->Leather Jackets, Accessories->Leather Accessories, Sets->Gift Sets, Travel & Office->Luggage & Travel, Custom & Gifts->Gift Sets
 // ALSO SHOW IN - LOCKED: 1 Main + Max 1 Also Show In. Also wala product Also category ke All me dikhega, uski Sub-Category pill me NAHI.
 // FIX - CARD: Delivery wali line Shop card se hata di. Delivery sirf Product Page pe dikhegi. Card pe sirf "1 Design Available" rahega.
-// FIX - SHOP AUDIT: 1) Admin product ka Main ab normalizeDisplayCategory (Apparel->Leather Jackets) se nahi, resolveMainCategory (Sub pehle) se niklega - Vest/Gloves ab Bikers me jayenge. 2) Counts bhi naye Main se. 3) Sub pill me naam se fallback hata diya - Biker Gloves pill me Biker Jacket nahi aayega. Jiska Sub khaali hai wo sirf All me dikhega.
+// FIX - SHOP AUDIT 2: 1) LEGACY map fix - Travel & Office -> Luggage & Travel (pehle galat Leather Accessories tha), Custom & Gifts -> Gift Sets (pehle galat Leather Accessories tha). 2) Admin mapping me folder / designCode / colour bachaya - taake D System path builder chal sake, warna Admin product ki gallery sirf 1 photo pe atak jati thi. 3) Search me Sub-Category bhi add - "Long Wallet" likhne pe bhi milega.
 const DISPLAY_CATEGORIES = ["All", "For Her", "For Him", ...MAIN_CATEGORIES] as string[];
 const LEGACY_TO_MAIN: Record<string, string> = {
   "Bags": "Handbags",
@@ -24,8 +24,8 @@ const LEGACY_TO_MAIN: Record<string, string> = {
   "Jacket": "Leather Jackets",
   "Accessories": "Leather Accessories",
   "Card Holders": "Wallets",
-  "Travel & Office": "Leather Accessories",
-  "Custom & Gifts": "Leather Accessories",
+  "Travel & Office": "Luggage & Travel",
+  "Custom & Gifts": "Gift Sets",
   "Sets": "Gift Sets",
 };
 const normalizeDisplayCategory = (cat: string): string => {
@@ -42,11 +42,8 @@ const normalizeDisplayCategory = (cat: string): string => {
   return c;
 };
 const displayLabel = (cat: string): string => cat;
-// FIX - CARD CATEGORY: Card pe raw p.category (Apparel) nahi, Main Category dikhegi - Racing Suit -> Bikers & Car Racing Gear
 const cardCategory = (p: any): string => resolveMainCategory(p) || normalizeDisplayCategory(p.category) || p.category || "";
-// Product ka Main - Admin ho ya shop.ts wala, dono ke liye ek hi rule: Sub pehle, Category baad me. normalizeDisplayCategory sirf URL ke liye hai, product ke liye nahi.
 const getProductMain = (p: any): string => resolveMainCategory(p) || normalizeDisplayCategory(p.category) || p.category || "";
-// FIX - BIKERS FALLBACK: Purana Admin product jiska Category Accessories / Apparel hai lekin naam me glove / vest / suit / guard hai, wo Bikers ka hi hai - sirf tab jab uska Sub-Category khaali ho
 const isBikersByName = (p: any): boolean => { if (p?.subCategory) return false; const n = String(p.name || "").toLowerCase(); return n.includes("glove") || n.includes("vest") || n.includes("suit") || n.includes("guard"); };
 
 const getCardImages = (p: any): string[] => {
@@ -83,7 +80,8 @@ function ShopPageInner() {
       const list = (j.products || []).filter((p: any) => p.is_active !== false).map((p: any, i: number) => ({
         id: 100000 + (p.id || i), name: p.name, slug: p.slug || `admin-${p.id}`, price: Number(p.price) || 0,
         category: p.category || "Wallets", image: p.image || "/images/wallet.jpg", gallery: p.image ? [p.image] : [],
-        designs: p.designs?.length ? p.designs : [{ name: "Design 1", images: p.gallery?.length ? p.gallery : (p.image ? [p.image] : []) }],
+        designs: p.designs?.length ? p.designs : undefined,
+        folder: p.folder || "", designCode: p.designCode || p.design_code || "D1", colour: p.colour || p.color || "Black", color: p.colour || p.color || "Black",
         description: p.description || "Handcrafted - Full-Grain Leather", badge: "NEW", forHer: !!p.forHer, forHim: !!p.forHim, stock: p.stock ?? 10,
         walletType: p.walletType || "", subCategory: p.subCategory || p.subcategory || p.walletType || "", alsoShowIn: p.alsoShowIn || p.also_show_in || "",
       }));
@@ -105,7 +103,6 @@ function ShopPageInner() {
       window.dispatchEvent(new Event("wishlistUpdated"));
     } catch {}
   };
-  // FIX: Category hamesha Main Category se - Handbags->Bags, Jackets->Apparel wala purana alias ab shop.ts ke MAIN_CATEGORY_SHOP_MAP se hota hai.
   const resolvedCategory = resolveCategory(activeCategory);
   const subList = activeCategory === "All" || activeCategory === "For Her" || activeCategory === "For Him" ? [] : getSubCategoriesForCategory(activeCategory);
   const activeSubName = useMemo(() => {
@@ -124,12 +121,8 @@ function ShopPageInner() {
       return false;
     })];
     let list = [...new Map(base.map((p: any) => [p.slug, p])).values()];
-    // FOR HER / FOR HIM: sirf tag wale - male / female products kabhi mix nahi
     if (activeCategory === "For Her") list = list.filter((p: any) => p.forHer);
     if (activeCategory === "For Him") list = list.filter((p: any) => p.forHim);
-    // SUB-CATEGORY filter - pehle shop.ts ka sachcha subCategory, phir slug, phir purana walletType fallback
-    // Also Show In wala product apni Main Category ki Sub-Category me hi aayega, Also wali Sub-Category pill me NAHI
-    // FIX: Naam se fallback hata diya - Sub khaali wala product sirf All me dikhega, Sub pill me nahi
     if (activeSubName && activeSubName !== "All") {
       const shopFiltered = getProductsBySubCategory(activeCategory, activeSubName);
       const shopSlugs = new Set(shopFiltered.map((p) => p.slug));
@@ -145,7 +138,7 @@ function ShopPageInner() {
       list = list.filter((p: any) => shopSlugs.has(p.slug) || adminSlugs.has(p.slug));
     }
     const q = searchQuery.trim().toLowerCase();
-    if (q) list = list.filter((p: any) => [p.name, p.description, p.category, p.slug].some((f: any) => String(f || "").toLowerCase().includes(q)));
+    if (q) list = list.filter((p: any) => [p.name, p.description, p.category, p.subCategory, p.slug].some((f: any) => String(f || "").toLowerCase().includes(q)));
     if (sortBy === "name") list.sort((a: any, b: any) => String(a.name).localeCompare(String(b.name)));
     return list;
   }, [activeCategory, activeSubName, searchQuery, sortBy, adminProducts]);
