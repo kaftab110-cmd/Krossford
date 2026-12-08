@@ -2,7 +2,7 @@
 import { useState, useEffect, useMemo, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import { products, MAIN_CATEGORIES, getProductsByCategory, getProductsByMainCategory, getProductsBySubCategory, getProductDesigns, getSubCategoriesForCategory, getCategoryFromSlug, getSubCategoryFromSlug, categorySlug, subCategorySlug, resolveCategory } from "@/lib/data/shop";
+import { products, MAIN_CATEGORIES, getProductsByCategory, getProductsByMainCategory, getProductsBySubCategory, getProductDesigns, getSubCategoriesForCategory, getCategoryFromSlug, getSubCategoryFromSlug, categorySlug, subCategorySlug, resolveCategory, resolveAlsoShowInMain } from "@/lib/data/shop";
 export const dynamic = "force-dynamic";
 const WISHLIST_KEY = "krossford_wishlist";
 
@@ -10,8 +10,9 @@ const WISHLIST_KEY = "krossford_wishlist";
 // Sub-Categories ab shop.ts ke CATEGORY_TREE se aati hain - koi naam se guess nahi.
 // Wallets > Slim Card Holder, Bifold Wallet... / Handbags > Tote Bag, Crossbody Bag...
 // URL: /shop?category=wallets&sub=slim-card-holder
-// Purane links ke liye map - Bags->Handbags, Apparel->Leather Jackets, Accessories->Leather Accessories
-const DISPLAY_CATEGORIES = ["All", "For Her", ...MAIN_CATEGORIES] as string[];
+// Purane links ke liye map - Bags->Handbags, Apparel->Leather Jackets, Accessories->Leather Accessories, Sets->Gift Sets
+// ALSO SHOW IN - LOCKED: 1 Main + Max 1 Also Show In. Also wala product Also category ke All me dikhega, uski Sub-Category pill me NAHI.
+const DISPLAY_CATEGORIES = ["All", "For Her", "For Him", ...MAIN_CATEGORIES] as string[];
 const LEGACY_TO_MAIN: Record<string, string> = {
   "Bags": "Handbags",
   "Handbag": "Handbags",
@@ -22,12 +23,13 @@ const LEGACY_TO_MAIN: Record<string, string> = {
   "Card Holders": "Wallets",
   "Travel & Office": "Leather Accessories",
   "Custom & Gifts": "Leather Accessories",
-  "Sets": "Leather Accessories",
+  "Sets": "Gift Sets",
 };
 const normalizeDisplayCategory = (cat: string): string => {
   const c = String(cat || "All").trim();
   if (!c || c === "All") return "All";
   if (c === "For Her" || c === "for-her" || c === "for her") return "For Her";
+  if (c === "For Him" || c === "for-him" || c === "for him") return "For Him";
   const fromSlug = getCategoryFromSlug(c);
   if (fromSlug) return fromSlug;
   if ((MAIN_CATEGORIES as readonly string[]).includes(c)) return c;
@@ -73,8 +75,8 @@ function ShopPageInner() {
         id: 100000 + (p.id || i), name: p.name, slug: p.slug || `admin-${p.id}`, price: Number(p.price) || 0,
         category: p.category || "Wallets", image: p.image || "/images/wallet.jpg", gallery: p.image ? [p.image] : [],
         designs: p.designs?.length ? p.designs : [{ name: "Design 1", images: p.gallery?.length ? p.gallery : (p.image ? [p.image] : []) }],
-        description: p.description || "Handcrafted - Full-Grain Leather", badge: "NEW", forHer: !!p.forHer, stock: p.stock ?? 10,
-        walletType: p.walletType || "", subCategory: p.subCategory || p.subcategory || p.walletType || "",
+        description: p.description || "Handcrafted - Full-Grain Leather", badge: "NEW", forHer: !!p.forHer, forHim: !!p.forHim, stock: p.stock ?? 10,
+        walletType: p.walletType || "", subCategory: p.subCategory || p.subcategory || p.walletType || "", alsoShowIn: p.alsoShowIn || p.also_show_in || "",
       }));
       setAdminProducts(list);
     }).catch(() => setAdminProducts([])).finally(() => clearTimeout(t));
@@ -96,7 +98,7 @@ function ShopPageInner() {
   };
   // FIX: Category hamesha Main Category se - Handbags->Bags, Jackets->Apparel wala purana alias ab shop.ts ke MAIN_CATEGORY_SHOP_MAP se hota hai.
   const resolvedCategory = resolveCategory(activeCategory);
-  const subList = activeCategory === "All" || activeCategory === "For Her" ? [] : getSubCategoriesForCategory(activeCategory);
+  const subList = activeCategory === "All" || activeCategory === "For Her" || activeCategory === "For Him" ? [] : getSubCategoriesForCategory(activeCategory);
   const activeSubName = useMemo(() => {
     if (!activeSub || activeSub === "All") return "All";
     return getSubCategoryFromSlug(activeCategory, activeSub) || activeSub;
@@ -105,23 +107,28 @@ function ShopPageInner() {
     let base: any[] = [];
     if (activeCategory === "All") base = [...products, ...adminProducts];
     else if (activeCategory === "For Her") base = [...products.filter((p) => p.forHer), ...adminProducts.filter((p: any) => p.forHer)];
+    else if (activeCategory === "For Him") base = [...products.filter((p) => p.forHim), ...adminProducts.filter((p: any) => p.forHim)];
     else base = [...getProductsByMainCategory(activeCategory), ...adminProducts.filter((p: any) => {
       const main = normalizeDisplayCategory(p.category);
       if (main === activeCategory) return true;
-      if (activeCategory === "Leather Accessories" && ["Custom & Gifts", "Sets", "Travel & Office", "Accessories"].includes(p.category)) return true;
+      if (resolveAlsoShowInMain(p) === activeCategory) return true;
+      if (activeCategory === "Leather Accessories" && ["Custom & Gifts", "Travel & Office", "Accessories"].includes(p.category)) return true;
       if (activeCategory === "Bikers & Car Racing Gear" && (String(p.name || "").toLowerCase().includes("glove") || String(p.name || "").toLowerCase().includes("vest") || String(p.name || "").toLowerCase().includes("suit"))) return true;
       if (activeCategory === "Leather Jackets" && String(p.category || "").toLowerCase().includes("apparel") && (String(p.name || "").toLowerCase().includes("jacket") || String(p.name || "").toLowerCase().includes("blazer"))) return true;
       return false;
     })];
     let list = [...new Map(base.map((p: any) => [p.slug, p])).values()];
-    // FOR HER: sirf forHer:true - male products kabhi mix nahi
+    // FOR HER / FOR HIM: sirf tag wale - male / female products kabhi mix nahi
     if (activeCategory === "For Her") list = list.filter((p: any) => p.forHer);
+    if (activeCategory === "For Him") list = list.filter((p: any) => p.forHim);
     // SUB-CATEGORY filter - pehle shop.ts ka sachcha subCategory, phir slug, phir purana walletType fallback
+    // Also Show In wala product apni Main Category ki Sub-Category me hi aayega, Also wali Sub-Category pill me NAHI
     if (activeSubName && activeSubName !== "All") {
       const shopFiltered = getProductsBySubCategory(activeCategory, activeSubName);
       const shopSlugs = new Set(shopFiltered.map((p) => p.slug));
       const adminFiltered = adminProducts.filter((p: any) => {
         if (!list.some((x: any) => x.slug === p.slug)) return false;
+        if (normalizeDisplayCategory(p.category) !== activeCategory) return false;
         if (p.subCategory && (p.subCategory === activeSubName || subCategorySlug(p.subCategory) === subCategorySlug(activeSubName))) return true;
         if (p.walletType && String(p.walletType).toLowerCase() === String(activeSubName).toLowerCase()) return true;
         return false;
@@ -160,8 +167,8 @@ function ShopPageInner() {
   const pickSub = (sub: string) => { setActiveSub(sub); pushUrl(activeCategory, sub); };
   return (
     <main className="bg-[#F5F1E8] text-[#14110D] min-h-screen w-full min-w-0 overflow-x-hidden">
-      <section className="mx-auto max-w- w-full min-w-0 px-3 sm:px-6 pt-6 sm:pt-8 pb-6 text-center"><h1 className="uppercase tracking-widest break-words text-[#14110D]" style={{ fontFamily: "var(--font-heading), 'Cormorant Garamond', Georgia, serif", fontSize: "28px", fontWeight: 500 }}>{activeCategory === "For Her" ? "For Her Collection" : activeCategory === "All" ? "Shop Collection" : activeCategory}</h1><p className="text-xs text-[#14110D]/70 tracking-widest uppercase mt-2 break-words px-1">{activeCategory === "For Her" ? `Curated For Her - ${filtered.length} Products - Handcrafted - Genuine Leather` : `${filtered.length} Products - Handcrafted - Genuine Leather`}</p><p className="text-xs text-[#14110D]/60 tracking-wider mt-2">Handcrafted - Custom Made On Demand - Estimated Total: Retail 12-17 Working Days - Bulk 30-45 Days After Sample Approval</p></section>
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-2 px-3 sm:px-6 pb-4 w-full min-w-0 max-w-3xl sm:max-w-none mx-auto">{DISPLAY_CATEGORIES.map((cat) => { const count = cat === "All" ? products.length + adminProducts.length : cat === "For Her" ? products.filter((p) => p.forHer).length + adminProducts.filter((p: any) => p.forHer).length : getProductsByMainCategory(cat).length + adminProducts.filter((p: any) => normalizeDisplayCategory(p.category) === cat).length; return (<button key={cat} onClick={() => pickCategory(cat)} className={`w-full sm:w-auto px-2 sm:px-4 py-2.5 rounded- text-xs font-normal uppercase tracking-widest border cursor-pointer text-center whitespace-nowrap ${activeCategory === cat ? "bg-[#14110D] text-[#F5F1E8] border-[#14110D]" : "bg-white text-[#14110D]/70 border-[#E8E0D0] hover:border-[#C9A96A]"}`}>{displayLabel(cat)} ({count})</button>); })}</div>
+      <section className="mx-auto max-w- w-full min-w-0 px-3 sm:px-6 pt-6 sm:pt-8 pb-6 text-center"><h1 className="uppercase tracking-widest break-words text-[#14110D]" style={{ fontFamily: "var(--font-heading), 'Cormorant Garamond', Georgia, serif", fontSize: "28px", fontWeight: 500 }}>{activeCategory === "For Her" ? "For Her Collection" : activeCategory === "For Him" ? "For Him Collection" : activeCategory === "All" ? "Shop Collection" : activeCategory}</h1><p className="text-xs text-[#14110D]/70 tracking-widest uppercase mt-2 break-words px-1">{activeCategory === "For Her" ? `Curated For Her - ${filtered.length} Products - Handcrafted - Genuine Leather` : activeCategory === "For Him" ? `Curated For Him - ${filtered.length} Products - Handcrafted - Genuine Leather` : `${filtered.length} Products - Handcrafted - Genuine Leather`}</p><p className="text-xs text-[#14110D]/60 tracking-wider mt-2">Handcrafted - Custom Made On Demand - Estimated Total: Retail 12-17 Working Days - Bulk 30-45 Days After Sample Approval</p></section>
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-2 px-3 sm:px-6 pb-4 w-full min-w-0 max-w-3xl sm:max-w-none mx-auto">{DISPLAY_CATEGORIES.map((cat) => { const count = cat === "All" ? products.length + adminProducts.length : cat === "For Her" ? products.filter((p) => p.forHer).length + adminProducts.filter((p: any) => p.forHer).length : cat === "For Him" ? products.filter((p) => p.forHim).length + adminProducts.filter((p: any) => p.forHim).length : getProductsByMainCategory(cat).length + adminProducts.filter((p: any) => normalizeDisplayCategory(p.category) === cat || resolveAlsoShowInMain(p) === cat).length; return (<button key={cat} onClick={() => pickCategory(cat)} className={`w-full sm:w-auto px-2 sm:px-4 py-2.5 rounded- text-xs font-normal uppercase tracking-widest border cursor-pointer text-center whitespace-nowrap ${activeCategory === cat ? "bg-[#14110D] text-[#F5F1E8] border-[#14110D]" : "bg-white text-[#14110D]/70 border-[#E8E0D0] hover:border-[#C9A96A]"}`}>{displayLabel(cat)} ({count})</button>); })}</div>
       {subList.length > 0 && (
         <div className="flex flex-wrap justify-center gap-2 px-3 sm:px-6 pb-6 w-full min-w-0 max-w- mx-auto">
           <button onClick={() => pickSub("All")} className={`px-4 py-2 rounded- text-xs uppercase tracking-widest border cursor-pointer ${activeSubName === "All" ? "bg-[#14110D] text-[#F5F1E8] border-[#14110D]" : "bg-white text-[#14110D]/70 border-[#E8E0D0] hover:border-[#C9A96A]"}`}>All {activeCategory}</button>
@@ -193,7 +200,7 @@ function ShopPageInner() {
               </div>
             </Link>
             <div className="p-4 sm:p-5 space-y-3 min-w-0 flex-1 flex flex-col">
-              <div className="flex items-start justify-between gap-2"><span className="text-xs text-[#C9A96A] uppercase tracking-widest">{p.category}{p.forHer ? " - For Her" : ""}</span>
+              <div className="flex items-start justify-between gap-2"><span className="text-xs text-[#C9A96A] uppercase tracking-widest">{p.category}{p.forHer ? " - For Her" : ""}{p.forHim ? " - For Him" : ""}</span>
                 <button type="button" aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} onClick={() => toggleWishlist(p)} className={`shrink-0 w-8 h-8 rounded-full border flex items-center justify-center text-base leading-none ${wished ? "bg-[#14110D] text-[#F5F1E8] border-[#14110D]" : "border-[#E8E0D0] text-[#14110D]/60 hover:border-[#C9A96A] hover:text-[#C9A96A]"}`}>{wished ? "♥" : "♡"}</button>
               </div>
               <Link href={`/product/${p.slug}`}><h3 className="text-sm font-normal uppercase text-[#14110D] hover:text-[#C9A96A] cursor-pointer break-words leading-snug whitespace-normal min-h-[2.5rem] line-clamp-none">{p.name}</h3></Link>
