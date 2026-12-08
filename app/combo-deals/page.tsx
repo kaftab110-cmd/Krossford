@@ -6,18 +6,26 @@ import { products } from "@/lib/data/shop";
 // COMBO DEALS - FINAL - ADMIN SE CHALEGA
 // RULE: Admin se Deal aaye to wahi dikhegi, warna neeche wali 3 purani Deals (fallback) dikhengi.
 // Admin Combo page se tum Deal banao gi - jis product ki inventory zyada hogi usko Deal me lagao gi.
-// Combo Price LOCKED (fallback): $169 / $189 / $129 - Old Price = 2 Singles ka total: $178 / $228 / $158 - Save khud banega
-// CALCULATOR - NEW: Koi bhi 2 products select karo -> Dono ki actual price (shop.ts se) plus hogi -> Usme se tumhara Discount % minus hoga -> Combo Price + You Save khud banega. Price haath se nahi likhni.
+// Combo Price LOCKED (fallback): Old Price = 2 Singles ka actual total (shop.ts se) - Save khud banega. Price haath se nahi likhni.
+// CALCULATOR - NEW: Koi bhi 2 products select karo (shop.ts + Admin dono) -> Dono ki actual price (shop.ts se) plus hogi -> Usme se tumhara Discount % minus hoga -> Combo Price + You Save khud banega. Price haath se nahi likhni.
 // HEADING FIX: COMBO DEALS heading pe bg-transparent + text-white lock kiya - peeche gold box kabhi nahi aayega.
+// FIX - COMBO AUDIT: 1) Calculator me Admin products bhi aayenge, sirf shop.ts nahi. 2) Fallback Combos ka Old Price ab haath se nahi, uske 2 Singles ke actual total se banega. 3) Dono dropdown me ek hi product ho to warning aayegi.
 const combosFallback = [
-  { tag: "BEST SELLER", title: "Messenger + Wallet Combo", desc: "Crossbody Messenger Bag - Jet Black + RFID Wallet", detail: "The perfect everyday combo - Bag + Wallet together, better value than buying separately.", oldPrice: 178, price: 169, image: "/images/messenger-bag.jpg", alt: "Messenger and Wallet Combo" },
-  { tag: "TRAVEL", title: "Travel Combo", desc: "Duffle Bag + Passport Holder", detail: "A complete travel set - Duffle + Passport Holder, better value together.", oldPrice: 228, price: 189, image: "/images/leather-duffle-bag.jpg", alt: "Travel Combo" },
-  { tag: "DAILY USE", title: "Daily Use Combo", desc: "Tote Bag + Card Holder", detail: "A lightweight daily set - Tote + Card Holder, both essentials in one deal.", oldPrice: 158, price: 129, image: "/images/tote-bag.jpg", alt: "Daily Use Combo" },
+  { tag: "BEST SELLER", title: "Messenger + Wallet Combo", desc: "Crossbody Messenger Bag - Jet Black + RFID Wallet", detail: "The perfect everyday combo - Bag + Wallet together, better value than buying separately.", save: 9, image: "/images/messenger-bag.jpg", alt: "Messenger and Wallet Combo", slugs: ["crossbody-messenger-bag", "minimalist-rfid-wallet"] },
+  { tag: "TRAVEL", title: "Travel Combo", desc: "Duffle Bag + Passport Holder", detail: "A complete travel set - Duffle + Passport Holder, better value together.", save: 39, image: "/images/leather-duffle-bag.jpg", alt: "Travel Combo", slugs: ["travel-duffle-bag", "passport-holder"] },
+  { tag: "DAILY USE", title: "Daily Use Combo", desc: "Tote Bag + Card Holder", detail: "A lightweight daily set - Tote + Card Holder, both essentials in one deal.", save: 29, image: "/images/tote-bag.jpg", alt: "Daily Use Combo", slugs: ["leather-tote-bag", "slim-card-holder"] },
 ];
+// Fallback ke purane haath se likhe Old/Price - sirf tab kaam aayenge jab Single product na mile, taake page kabhi khaali na ho
+const FALLBACK_OLD: Record<string, { oldPrice: number; price: number }> = {
+  "Messenger + Wallet Combo": { oldPrice: 178, price: 169 },
+  "Travel Combo": { oldPrice: 228, price: 189 },
+  "Daily Use Combo": { oldPrice: 158, price: 129 },
+};
 
 export default function ComboDealsPage() {
   const [live, setLive] = useState<boolean | null>(true);
   const [adminCombos, setAdminCombos] = useState<any[]>([]);
+  const [adminProducts, setAdminProducts] = useState<any[]>([]);
   // CALCULATOR STATE - 2 products + Discount %
   const [prod1Slug, setProd1Slug] = useState<string>("crossbody-messenger-bag");
   const [prod2Slug, setProd2Slug] = useState<string>("minimalist-rfid-wallet");
@@ -47,20 +55,42 @@ export default function ComboDealsPage() {
     }).catch(() => {}).finally(() => clearTimeout(t));
     return () => { clearTimeout(t); ctrl.abort(); };
   }, []);
-  const combos = adminCombos.length > 0 ? adminCombos.map((c: any) => ({ tag: c.tag || "COMBO", title: c.title, desc: c.desc || c.description || "", detail: c.detail || "", oldPrice: Number(c.oldPrice ?? c.old_price ?? 0), price: Number(c.price || 0), image: c.image || "/images/messenger-bag.jpg", items: Array.isArray(c.items) ? c.items : [], alt: c.alt || c.title })) : combosFallback.map((c: any) => ({ ...c, items: [] }));
+  // ADMIN PRODUCTS - Calculator ke liye, Shop wale merge jaisa hi
+  useEffect(() => {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 3000);
+    fetch("/api/products", { cache: "no-store", signal: ctrl.signal }).then(r => r.json()).then(j => {
+      const list = (j.products || []).filter((p: any) => p.is_active !== false && p.slug && p.name).map((p: any) => ({ slug: p.slug, name: p.name, price: Number(p.price) || 0 }));
+      setAdminProducts(list);
+    }).catch(() => setAdminProducts([])).finally(() => clearTimeout(t));
+    return () => { clearTimeout(t); ctrl.abort(); };
+  }, []);
+  // Calculator + Fallback dono ke liye ek hi list - shop.ts pehle, Admin baad me, slug se dedupe
+  const allProducts = useMemo(() => [...new Map([...products, ...adminProducts].map((p: any) => [p.slug, p])).values()], [adminProducts]);
+  // Fallback Combos - Old Price = 2 Singles ka actual total, Combo Price = Old - Save
+  const combos = useMemo(() => {
+    if (adminCombos.length > 0) return adminCombos.map((c: any) => ({ tag: c.tag || "COMBO", title: c.title, desc: c.desc || c.description || "", detail: c.detail || "", oldPrice: Number(c.oldPrice ?? c.old_price ?? 0), price: Number(c.price || 0), image: c.image || "/images/messenger-bag.jpg", items: Array.isArray(c.items) ? c.items : [], alt: c.alt || c.title }));
+    return combosFallback.map((c: any) => {
+      const s1 = allProducts.find((p: any) => p.slug === c.slugs[0]);
+      const s2 = allProducts.find((p: any) => p.slug === c.slugs[1]);
+      if (s1 && s2) { const oldPrice = Number(s1.price || 0) + Number(s2.price || 0); return { ...c, oldPrice, price: oldPrice - c.save, items: [] }; }
+      const fb = FALLBACK_OLD[c.title] || { oldPrice: 0, price: 0 };
+      return { ...c, oldPrice: fb.oldPrice, price: fb.price, items: [] };
+    });
+  }, [adminCombos, allProducts]);
 
-  // CALCULATOR MATH - Actual Price (shop.ts) + Actual Price - Discount % = Combo Price
+  // CALCULATOR MATH - Actual Price (shop.ts + Admin) + Actual Price - Discount % = Combo Price
   const calc = useMemo(() => {
-    const p1 = products.find((p) => p.slug === prod1Slug);
-    const p2 = products.find((p) => p.slug === prod2Slug);
+    const p1 = allProducts.find((p: any) => p.slug === prod1Slug);
+    const p2 = allProducts.find((p: any) => p.slug === prod2Slug);
     const price1 = Number(p1?.price || 0);
     const price2 = Number(p2?.price || 0);
     const total = price1 + price2;
     const pct = Math.min(90, Math.max(0, Number(discountPct) || 0));
     const discountAmt = (total * pct) / 100;
     const comboPrice = total - discountAmt;
-    return { p1, p2, price1, price2, total, pct, discountAmt, comboPrice, save: discountAmt };
-  }, [prod1Slug, prod2Slug, discountPct]);
+    return { p1, p2, price1, price2, total, pct, discountAmt, comboPrice, save: discountAmt, sameProduct: !!prod1Slug && prod1Slug === prod2Slug };
+  }, [prod1Slug, prod2Slug, discountPct, allProducts]);
 
   if (live === null) return null;
   if (!live) {
@@ -114,13 +144,13 @@ export default function ComboDealsPage() {
             <label className="block">
               <span className="text-xs text-zinc-400 tracking-wider">PRODUCT 1</span>
               <select value={prod1Slug} onChange={(e) => setProd1Slug(e.target.value)} className="mt-1 w-full bg-zinc-950 border border-zinc-700 text-white text-sm rounded px-3 py-2.5 outline-none">
-                {products.map((p) => (<option key={p.slug} value={p.slug}>{p.name} — ${p.price}</option>))}
+                {allProducts.map((p: any) => (<option key={p.slug} value={p.slug}>{p.name} — ${p.price}</option>))}
               </select>
             </label>
             <label className="block">
               <span className="text-xs text-zinc-400 tracking-wider">PRODUCT 2</span>
               <select value={prod2Slug} onChange={(e) => setProd2Slug(e.target.value)} className="mt-1 w-full bg-zinc-950 border border-zinc-700 text-white text-sm rounded px-3 py-2.5 outline-none">
-                {products.map((p) => (<option key={p.slug} value={p.slug}>{p.name} — ${p.price}</option>))}
+                {allProducts.map((p: any) => (<option key={p.slug} value={p.slug}>{p.name} — ${p.price}</option>))}
               </select>
             </label>
             <label className="block">
@@ -128,6 +158,7 @@ export default function ComboDealsPage() {
               <input type="number" min={0} max={90} value={discountPct} onChange={(e) => setDiscountPct(Number(e.target.value))} className="mt-1 w-full bg-zinc-950 border border-zinc-700 text-white text-sm rounded px-3 py-2.5 outline-none" />
             </label>
           </div>
+          {calc.sameProduct && (<p className="text-center text-xs text-amber-400 mt-3">2 alag products select karo — Combo hamesha 2 alag products ka hota hai.</p>)}
           <div className="mt-5 bg-zinc-950 border border-zinc-800 rounded p-4 text-sm space-y-2">
             <p className="flex justify-between"><span className="text-zinc-300">{calc.p1?.name} (Actual Price)</span><span className="text-white font-bold">${calc.price1.toFixed(2)}</span></p>
             <p className="flex justify-between"><span className="text-zinc-300">{calc.p2?.name} (Actual Price)</span><span className="text-white font-bold">${calc.price2.toFixed(2)}</span></p>
