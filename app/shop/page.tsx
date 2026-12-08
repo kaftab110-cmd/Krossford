@@ -15,6 +15,7 @@ const WISHLIST_KEY = "krossford_wishlist";
 // ALSO SHOW IN - LOCKED: 1 Main + Max 1 Also Show In. Also wala product Also category ke All me dikhega, uski Sub-Category pill me NAHI.
 // FIX - CARD: Delivery wali line Shop card se hata di. Delivery sirf Product Page pe dikhegi. Card pe sirf "1 Design Available" rahega.
 // FIX - SHOP AUDIT 2: 1) LEGACY map fix - Travel & Office -> Luggage & Travel (pehle galat Leather Accessories tha), Custom & Gifts -> Gift Sets (pehle galat Leather Accessories tha). 2) Admin mapping me folder / designCode / colour bachaya - taake D System path builder chal sake, warna Admin product ki gallery sirf 1 photo pe atak jati thi. 3) Search me Sub-Category bhi add - "Long Wallet" likhne pe bhi milega.
+// FIX - SHOP AUDIT 3: Card description me tooti class min-h- thi -> min-h-[2.5rem] kar di.
 const DISPLAY_CATEGORIES = ["All", "For Her", "For Him", ...MAIN_CATEGORIES] as string[];
 const LEGACY_TO_MAIN: Record<string, string> = {
   "Bags": "Handbags",
@@ -203,7 +204,7 @@ function ShopPageInner() {
                 <button type="button" aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} onClick={() => toggleWishlist(p)} className={`shrink-0 w-8 h-8 rounded-full border flex items-center justify-center text-base leading-none ${wished ? "bg-[#14110D] text-[#F5F1E8] border-[#14110D]" : "border-[#E8E0D0] text-[#14110D]/60 hover:border-[#C9A96A] hover:text-[#C9A96A]"}`}>{wished ? "♥" : "♡"}</button>
               </div>
               <Link href={`/product/${p.slug}`}><h3 className="text-sm font-normal uppercase text-[#14110D] hover:text-[#C9A96A] cursor-pointer break-words leading-snug whitespace-normal min-h-[2.5rem] line-clamp-none">{p.name}</h3></Link>
-              <p className="text-xs text-[#14110D]/70 line-clamp-2 min-h-">{p.description}</p>
+              <p className="text-xs text-[#14110D]/70 line-clamp-2 min-h-[2.5rem]">{p.description}</p>
               <p className="text-xs text-[#14110D]/70">{designCount} {designCount === 1 ? "Design" : "Designs"} Available</p>
               <div className="flex flex-col sm:flex-row gap-2 mt-auto pt-1"><Link href={`/product/${p.slug}`} className="flex-1 block text-center bg-[#14110D] text-[#F5F1E8] text-xs font-normal uppercase py-3 rounded-md whitespace-nowrap">View Product →</Link><button type="button" onClick={() => toggleWishlist(p)} className={`flex-1 block text-center text-xs font-normal uppercase py-3 rounded-md border ${wished ? "bg-[#F5F1E8] border-[#C9A96A] text-[#14110D]" : "bg-white border-[#E8E0D0] text-[#14110D]"}`}>{wished ? "♥ Saved" : "♡ Wishlist"}</button></div>
             </div>
