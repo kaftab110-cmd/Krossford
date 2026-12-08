@@ -6,9 +6,10 @@ import { products, MAIN_CATEGORIES, getProductsByCategory, getProductsByMainCate
 export const dynamic = "force-dynamic";
 const WISHLIST_KEY = "krossford_wishlist";
 
-// SUB-CATEGORY - LOCKED - NEW
-// Sub-Categories ab shop.ts ke CATEGORY_TREE se aati hain - koi naam se guess nahi.
-// Wallets > Slim Card Holder, Bifold Wallet... / Handbags > Tote Bag, Crossbody Bag...
+// SHOP PAGE - FINAL LOCKED - Iske baad koi change nahi hoga. Website: https://www.krossford.com
+// SUB-CATEGORY - LOCKED: Sub-Categories shop.ts ke CATEGORY_TREE se aati hain - koi naam se guess nahi. Wallets > Slim Card Holder, Bifold Wallet... / Handbags > Tote Bag, Crossbody Bag... (Handbags me Duffle NAHI hai, wo Luggage me hai)
+// CATEGORIES ORDER - FINAL LOCKED: All, For Her, For Him, phir MAIN_CATEGORIES isi order me: Leather Accessories, Belts, Wallets, Handbags, Leather Jackets, Gift Sets, Luggage & Travel, Bikers & Car Racing Gear
+// STRUCTURE - 2 LEVEL ONLY: Category > Sub-Category > Product. DUPLICATE: 1 Main + Max 1 Also Show In. FOOTWEAR KABHI NAHI. FOR HER sirf Tag hai, Category NAHI.
 // URL: /shop?category=wallets&sub=slim-card-holder
 // Purane links ke liye map - Bags->Handbags, Apparel->Leather Jackets, Accessories->Leather Accessories, Sets->Gift Sets
 // ALSO SHOW IN - LOCKED: 1 Main + Max 1 Also Show In. Also wala product Also category ke All me dikhega, uski Sub-Category pill me NAHI.
@@ -113,7 +114,7 @@ function ShopPageInner() {
       if (main === activeCategory) return true;
       if (resolveAlsoShowInMain(p) === activeCategory) return true;
       if (activeCategory === "Leather Accessories" && ["Custom & Gifts", "Travel & Office", "Accessories"].includes(p.category)) return true;
-      if (activeCategory === "Bikers & Car Racing Gear" && (String(p.name || "").toLowerCase().includes("glove") || String(p.name || "").toLowerCase().includes("vest") || String(p.name || "").toLowerCase().includes("suit"))) return true;
+      if (activeCategory === "Bikers & Car Racing Gear" && (String(p.name || "").toLowerCase().includes("glove") || String(p.name || "").toLowerCase().includes("vest") || String(p.name || "").toLowerCase().includes("suit") || String(p.name || "").toLowerCase().includes("guard"))) return true;
       if (activeCategory === "Leather Jackets" && String(p.category || "").toLowerCase().includes("apparel") && (String(p.name || "").toLowerCase().includes("jacket") || String(p.name || "").toLowerCase().includes("blazer"))) return true;
       return false;
     })];
