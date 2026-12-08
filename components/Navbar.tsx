@@ -6,6 +6,7 @@ import { readCartItems } from "@/lib/cart";
 
 // MASTER FINAL - 8 CATEGORIES LOCKED ORDER: Leather Accessories, Belts, Wallets, Handbags, Leather Jackets, Gift Sets, Luggage & Travel, Bikers & Car Racing Gear
 // FOR HER category NAHI hai - sirf tag/filter hai. FOOTWEAR kabhi nahi.
+// FIX - DOUBLE KHATAM: Navbar se SHOP BY CATEGORY pills + COMBO / SALE / ANNOUNCEMENTS row hata di - kyunki wohi pills Homepage (app/page.tsx) pe bhi hain, double lag rahe the. Ab pills sirf Homepage pe hain, Navbar me sirf top menu hai. MENU (drawer) wali category list rakhi hai.
 const SHOP_CATEGORIES = [
   { name: "Leather Accessories", href: "/shop?category=Leather%20Accessories" },
   { name: "Belts", href: "/shop?category=Belts" },
@@ -139,21 +140,6 @@ export default function Navbar() {
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-4 mt-3 min-w-0 overflow-x-clip">
-          <span className="h-px flex-1 min-w-0 bg-[#C9A96A]/30" />
-          <span className="text-[#14110D] uppercase font-medium whitespace-nowrap shrink-0" style={{ fontFamily: "var(--font-heading), 'Cormorant Garamond', Georgia, serif", fontSize: "15px", letterSpacing: "0.28em" }}>Shop By Category</span>
-          <span className="h-px flex-1 min-w-0 bg-[#C9A96A]/30" />
-        </div>
-        <div className="flex flex-wrap justify-center gap-2.5 pt-2.5 min-w-0">
-          {SHOP_CATEGORIES.map((c) => (
-            <Link key={c.name} href={c.href} className={NAV_CAPSULE}>{c.name}</Link>
-          ))}
-        </div>
-        <div className="flex flex-wrap justify-center gap-2.5 pt-2.5 min-w-0">
-          <Link href="/combo-deals" className={NAV_CAPSULE}>COMBO DEALS</Link>
-          <Link href="/sale" className={NAV_CAPSULE}>SALE</Link>
-          <Link href="/announcements" className={NAV_CAPSULE}>ANNOUNCEMENTS</Link>
-        </div>
       </div>
       <div className="lg:hidden w-full min-w-0 overflow-x-clip px-3 pt-3 pb-3">
         <div className="flex items-center justify-between gap-2 min-w-0">
@@ -176,22 +162,7 @@ export default function Navbar() {
           <p className="text-[#14110D] uppercase leading-tight" style={{ fontFamily: "var(--font-heading), 'Cormorant Garamond', Georgia, serif", fontSize: "19px", fontWeight: 500 }}>Leather Products &amp; Fashion Apparel</p>
           <p className="text-[#14110D]/70 text-xs mt-1">Premium Leather Goods • Finished Products • Bulk &amp; Wholesale • Crafted Quality</p>
         </div>
-        <div className="flex items-center gap-3 mt-3 min-w-0 overflow-x-clip">
-          <span className="h-px flex-1 min-w-0 bg-[#C9A96A]/30" />
-          <span className="text-[#14110D] uppercase font-medium text-xs tracking-[0.22em] whitespace-nowrap shrink-0">Shop By Category</span>
-          <span className="h-px flex-1 min-w-0 bg-[#C9A96A]/30" />
-        </div>
-        <div className="flex flex-wrap justify-center gap-2 mt-3 min-w-0">
-          {SHOP_CATEGORIES.map((c) => (
-            <Link key={c.name} href={c.href} className={NAV_CAPSULE}>{c.name}</Link>
-          ))}
-        </div>
-        <div className="grid grid-cols-3 gap-2 mt-3 min-w-0">
-          <Link href="/combo-deals" className={`${NAV_CAPSULE} px-2`}>COMBO DEALS</Link>
-          <Link href="/sale" className={`${NAV_CAPSULE} px-2`}>SALE</Link>
-          <Link href="/announcements" className={`${NAV_CAPSULE} px-2`}>ANNOUNCEMENTS</Link>
-        </div>
-        <div className="grid grid-cols-2 gap-2 mt-2 min-w-0">
+        <div className="grid grid-cols-2 gap-2 mt-3 min-w-0">
           <Link href="/wishlist" className="h-10 px-1 text-xs font-normal text-[#14110D] border border-[#C9A96A]/30 bg-white rounded- flex items-center justify-center whitespace-nowrap">WISHLIST (<span suppressHydrationWarning>{mounted ? wishlistCount : 0}</span>)</Link>
           <Link href="/cart" className="h-10 px-1 text-xs font-normal text-[#14110D] border border-[#C9A96A]/30 bg-white rounded- flex items-center justify-center whitespace-nowrap">CART (<span suppressHydrationWarning>{mounted ? cartCount : 0}</span>)</Link>
         </div>
