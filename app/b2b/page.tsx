@@ -423,7 +423,7 @@ function B2BPageInner() {
 
         <div className="bg-zinc-950 border border-[#D4AF37]/40 rounded-xl p-8 max-w-md mx-auto space-y-4">
           <h2 className="text-center text-xl uppercase tracking-widest text-white">B2B Buyer Login</h2>
-          <p className="text-center text-sm text-zinc-300">Simple login like 【entity-Facebook¦canonical_name=Facebook】 — login with your Email + your Password. New here? Signup below.</p>
+          <p className="text-center text-sm text-zinc-300">Login with your Email + your Password. New here? Signup below.</p>
           <form onSubmit={handleLogin} className="space-y-4">
             <div><label className="text-xs uppercase text-zinc-200">Email *</label><input type="email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} placeholder="you@company.com" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
             <div><label className="text-xs uppercase text-zinc-200">Password *</label><input type="password" value={loginPass} onChange={(e) => setLoginPass(e.target.value)} placeholder="Your Password" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
@@ -444,7 +444,7 @@ function B2BPageInner() {
 
         {showRequest && !submitted && (
           <form ref={formRef} onSubmit={handleSubmit} className="bg-zinc-950 border border-zinc-800 rounded-xl p-8 space-y-6 scroll-mt-24">
-            <h3 className="text-center text-base uppercase tracking-widest text-white">Create B2B Account — Like 【entity-Facebook¦canonical_name=Facebook】 Signup</h3>
+            <h3 className="text-center text-base uppercase tracking-widest text-white">Create B2B Account</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Your Name *</label><input type="text" required placeholder="Your Full Name" value={formData.yourName} onChange={(e) => setFormData({ ...formData, yourName: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
               <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Company Name *</label><input type="text" required placeholder="Your Company Name" value={formData.companyName} onChange={(e) => setFormData({ ...formData, companyName: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
