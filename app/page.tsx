@@ -1,6 +1,6 @@
 // FOLDER: app
 // FILE: page.tsx - KROSSFORD FINAL - UPDATED 2026-12-09
-// FIX 2026-12-09: 1) Retail button "Shop Retail - 1 Piece" -> "Shop Retail - $99.99 Minimum" - 1 Piece likhne se $99.99 rule se takrata tha. 2) B2B Payment "Written confirmation on WhatsApp" -> "Written confirmation" - Email se bhi ho sakti hai. 3) "Lifetime Craftsmanship Promise" hataya -> "Quality Checked Before Dispatch" - Lifetime waada nahi karna. Baaki sab same.
+// FIX 2026-12-09: 1) Retail button "Shop Retail - 1 Piece" -> "Shop Retail - $99.99 Minimum" - 1 Piece likhne se $99.99 rule se takrata tha. 2) B2B Payment "Written confirmation on WhatsApp" -> "Written confirmation" - Email se bhi ho sakti hai. 3) "Lifetime Craftsmanship Promise" hataya -> "Quality Checked Before Dispatch" - Lifetime waada nahi karna. 4) Duplicate touchStartX line hatayi - Build fail ho raha tha. Baaki sab same.
 "use client";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -55,7 +55,6 @@ export default function Home() {
   const [slideIndex, setSlideIndex] = useState<Record<string, number>>({});
   const [openSection, setOpenSection] = useState<string | null>(null);
   const pausedUntil = useRef<Record<string, number>>({});
-  const touchStartX = useRef<Record<string, number>>({});
   const touchStartX = useRef<number | null>(null);
   useEffect(() => { async function loadSettings() { try { const res = await fetch("/api/site-settings", { cache: "no-store" }); const data = await res.json(); setSiteSettings(data); } catch { setSiteSettings({ combo_live: false, sale_live: false, announcements_live: false }); } } loadSettings(); }, []);
   useEffect(() => { const t = setInterval(() => { const now = Date.now(); setSlideIndex((prev) => { const next = { ...prev }; let changed = false; TOP8.forEach((p) => { const total = getTop8Images(p.slug, p.image).length; if (total <= 1) return; if ((pausedUntil.current[p.slug] || 0) > now) return; next[p.slug] = ((prev[p.slug] ?? 0) + 1) % total; changed = true; }); return changed ? next : prev; }); }, 4000); return () => clearInterval(t); }, []);
