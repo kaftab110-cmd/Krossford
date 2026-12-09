@@ -1,7 +1,8 @@
 // FOLDER: app/b2b
-// FILE: page.tsx - KROSSFORD B2B / WHOLESALE - TRUST-FIRST - UPDATED 2026-12-09
-// TRUST-FIRST 2026-12-09: Hero "Pehle Sample, Phir Bulk" + 4-Step Process + What You Get Before Bulk + What We Will NOT Do — login / form / ID-password system SAME hai, kuch delete nahi kiya.
-// FIX 2026-12-09: "Shop Retail - 1 Piece" -> "Shop Retail - $99.99 Minimum". "Login To Wholesale Prices" -> "Login To Wholesale Quotation" (andar price nahi, quotation hai).
+// FILE: page.tsx - KROSSFORD B2B / WHOLESALE - TRUST-FIRST + SIMPLE LOGIN LIKE 【entity-FACEBOOK¦canonical_name=Facebook】 / 【entity-INSTAGRAM¦canonical_name=INSTAGRAM】 - UPDATED 2026-12-09
+// SIMPLE LOGIN: Signup = Name + Email + Phone + Apna Password (buyer khud banayega). Login = Email + Password. Koi Buyer ID nahi, koi system password nahi.
+// FLOW: Signup -> PENDING -> Admin Approve (/b2b?admin=1) -> Login. Block karne pe wahi Email + Password kaam nahi karega.
+// TRUST-FIRST: Hero "Pehle Sample, Phir Bulk" + 4-Step + What You Get Before Bulk + What We Will NOT Do - sab same rakha hai.
 // LOCKED: No guessed prices - Price only on Written Quotation. Order only after Written Quotation + Sample Approval + Written Confirmation. B2B login is enquiry/quotation only, never payment/order confirmation. No fake reviews, no fake certificates, no "guaranteed / lifetime / 24/7 / cheapest".
 "use client";
 
@@ -12,26 +13,13 @@ import PhoneInput from "@/components/PhoneInput";
 import { buildFullPhone } from "@/lib/data/phone-codes";
 
 const WHATSAPP_NUMBER = "923030006759";
-
-// SYSTEM GENERATED ID / PASSWORD - Buyer does not create anything manually
-// Buyer requests access - system generates ID + Password automatically
-const makeBuyerId = () => {
-  const n = Math.floor(1000 + Math.random() * 9000);
-  return `KROSS-B2B-${n}`;
-};
-const makePassword = () => {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let p = "";
-  for (let i = 0; i < 8; i++) p += chars[Math.floor(Math.random() * chars.length)];
-  return p;
-};
+const ADMIN_CODE = "KROSSFORD-ADMIN-2026"; // Isko badal lo, kisi ko mat batana
 
 // B2B PRODUCTS - NO HARDCODED PRICES - December 9, 2026 FIX
-// PEHLE IS FILE ME ANDAZA PRICES HARDCODED THE: Jacket $45 / $38 / $32 / $27, Biker Suit $120 / $105 / $92 / $82, Bags $28 / $23 / $19 / $15
-// YE GALAT THA - KROSSFORD RULE: Koi andaza / guess pricing nahi - Wholesale price SIRF Written Quotation me milega, Sample Approval ke baad
-// Ab is file me koi price nahi hai - Sirf MOQ + Sample First + Timeline hai - Price Quotation se aayegi, Admin / Written Quotation se manage hogi
-// "Pay 50% & Confirm Order" button bhi hataya - Pehle wo button Sample Approval ke baghair hi order confirm kar deta tha - Terms ke khilaaf tha
-// Ab button hai: "Request Wholesale Quote" - Order confirm SIRF Sample Approval + Written Quotation + 50% Advance ke baad hoga
+// KROSSFORD RULE: Koi andaza / guess pricing nahi - Wholesale price SIRF Written Quotation me milega, Sample Approval ke baad
+// Ab is file me koi price nahi hai - Sirf MOQ + Sample First + Timeline hai
+// "Pay 50% & Confirm Order" button hataya hua hai - Order confirm SIRF Sample Approval + Written Quotation + 50% Advance ke baad hoga
+// Ab button hai: "Request Wholesale Quote"
 const B2B_PRODUCTS = [
   {
     name: "Leather Jacket - Biker / Bomber",
@@ -89,7 +77,7 @@ const WILL_NOT = [
 
 // SECURITY NOTE: Ye localStorage wala B2B login sirf enquiry / demo ke liye hai - Real secure login nahi hai.
 // Buyer ka password browser ke localStorage me save hota hai - Isko kabhi real payment / real order confirmation ke liye use mat karna.
-// Real B2B order hamesha Written Quotation + Sample Approval + WhatsApp / Email confirmation se hoga.
+// Real B2B order hamesha Written Quotation + Sample Approval + 【entity-WhatsApp¦canonical_name=WhatsApp】 / Email confirmation se hoga.
 
 function B2BPageInner() {
   const searchParams = useSearchParams();
@@ -98,23 +86,32 @@ function B2BPageInner() {
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
 
-  // --- B2B LOGIN STATE - SYSTEM GENERATED ---
+  // --- B2B LOGIN STATE - SIMPLE LIKE 【entity-FACEBOOK¦canonical_name=Facebook】 / 【entity-INSTAGRAM¦canonical_name=INSTAGRAM】: EMAIL + APNA PASSWORD ---
   const [buyer, setBuyer] = useState<any>(null);
-  const [loginId, setLoginId] = useState("");
+  const [loginEmail, setLoginEmail] = useState("");
   const [loginPass, setLoginPass] = useState("");
   const [loginError, setLoginError] = useState("");
-  const [generated, setGenerated] = useState<{ id: string; pass: string } | null>(null);
   const [showRequest, setShowRequest] = useState(false);
   const [qtyMap, setQtyMap] = useState<Record<string, number>>({});
 
+  // --- ADMIN APPROVE STATE ---
+  const [isAdminView, setIsAdminView] = useState(false);
+  const [adminCodeInput, setAdminCodeInput] = useState("");
+  const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [adminError, setAdminError] = useState("");
+  const [allBuyers, setAllBuyers] = useState<any[]>([]);
+  const loadAllBuyers = () => { try { setAllBuyers(JSON.parse(localStorage.getItem("krossford_b2b_buyers") || "[]")); } catch { setAllBuyers([]); } };
+
   useEffect(() => {
+    if (searchParams.get("admin") === "1") setIsAdminView(true);
+    loadAllBuyers();
     try {
       const s = localStorage.getItem("krossford_b2b_session");
       if (s) {
         const sess = JSON.parse(s);
         const buyers = JSON.parse(localStorage.getItem("krossford_b2b_buyers") || "[]");
-        const current = buyers.find((b: any) => b.buyerId === sess.buyerId);
-        if (current && current.blocked) { localStorage.removeItem("krossford_b2b_session"); setBuyer(null); return; }
+        const current = buyers.find((b: any) => b.email?.toLowerCase() === sess.email?.toLowerCase());
+        if (!current || current.status !== "approved") { localStorage.removeItem("krossford_b2b_session"); setBuyer(null); return; }
         setBuyer(sess);
       }
     } catch {}
@@ -124,6 +121,7 @@ function B2BPageInner() {
     yourName: "",
     companyName: "",
     businessEmail: "",
+    password: "",
     phone: "",
     altPhone: "",
     country: "United Kingdom",
@@ -173,15 +171,17 @@ function B2BPageInner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formData.country]);
 
-  // --- LOGIN WITH SYSTEM GENERATED ID / PASSWORD ---
+  // --- LOGIN WITH EMAIL + APNA PASSWORD - 【entity-FACEBOOK¦canonical_name=Facebook】 JAISA ---
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError("");
     try {
       const buyers = JSON.parse(localStorage.getItem("krossford_b2b_buyers") || "[]");
-      const found = buyers.find((b: any) => b.buyerId === loginId.trim() && b.password === loginPass.trim());
-      if (!found) { setLoginError("Wrong Buyer ID or Password. Please check your auto-generated ID / Password."); return; }
-      if (found.blocked) { setLoginError("Your B2B account is BLOCKED. Please contact KROSSFORD on WhatsApp."); return; }
+      const found = buyers.find((b: any) => b.email?.toLowerCase() === loginEmail.trim().toLowerCase() && b.password === loginPass.trim());
+      if (!found) { setLoginError("Wrong Email or Password. Please check and try again."); return; }
+      if (found.status === "blocked") { setLoginError("Your B2B account is BLOCKED. Please contact KROSSFORD on 【entity-WhatsApp¦canonical_name=WhatsApp】."); return; }
+      if (found.status === "pending") { setLoginError("Your request is PENDING approval. KROSSFORD will approve you soon — please wait for WhatsApp / Email confirmation."); return; }
+      if (found.status !== "approved") { setLoginError("Your request is PENDING approval. Please wait."); return; }
       localStorage.setItem("krossford_b2b_session", JSON.stringify(found));
       setBuyer(found);
     } catch { setLoginError("Login failed. Try again."); }
@@ -190,8 +190,23 @@ function B2BPageInner() {
   const handleLogout = () => {
     localStorage.removeItem("krossford_b2b_session");
     setBuyer(null);
-    setLoginId("");
+    setLoginEmail("");
     setLoginPass("");
+  };
+
+  // --- ADMIN UNLOCK + APPROVE / BLOCK ---
+  const handleAdminUnlock = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (adminCodeInput.trim() === ADMIN_CODE) { setAdminUnlocked(true); setAdminError(""); loadAllBuyers(); }
+    else setAdminError("Wrong Admin Code.");
+  };
+  const updateBuyerStatus = (email: string, status: "approved" | "blocked") => {
+    try {
+      const buyers = JSON.parse(localStorage.getItem("krossford_b2b_buyers") || "[]");
+      const updated = buyers.map((b: any) => (b.email?.toLowerCase() === email.toLowerCase() ? { ...b, status } : b));
+      localStorage.setItem("krossford_b2b_buyers", JSON.stringify(updated));
+      loadAllBuyers();
+    } catch {}
   };
 
   const handleGetQuote = (p: (typeof B2B_PRODUCTS)[number]) => {
@@ -208,31 +223,26 @@ function B2BPageInner() {
     return formData.productType;
   };
 
-  // --- REQUEST ACCESS - SYSTEM WILL GENERATE ID / PASSWORD ---
+  // --- SIGNUP - BUYER APNA PASSWORD KHUD BANAYEGA - PENDING ---
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const finalProduct = getFinalProduct();
-    // SYSTEM GENERATES ID / PASSWORD - Buyer does not create anything manually
-    const newId = makeBuyerId();
-    const newPass = makePassword();
     const newBuyer = {
-      buyerId: newId,
-      password: newPass,
       name: formData.yourName,
       company: formData.companyName,
-      email: formData.businessEmail,
+      email: formData.businessEmail.toLowerCase().trim(),
+      password: formData.password,
       phone: formData.phone,
       country: formData.country,
+      status: "pending",
       createdAt: Date.now(),
     };
     try {
       const buyers = JSON.parse(localStorage.getItem("krossford_b2b_buyers") || "[]");
+      if (buyers.some((b: any) => b.email?.toLowerCase() === newBuyer.email)) { alert("This Email is already registered. Please Login with your Email + Password."); return; }
       buyers.push(newBuyer);
       localStorage.setItem("krossford_b2b_buyers", JSON.stringify(buyers));
-      localStorage.setItem("krossford_b2b_session", JSON.stringify(newBuyer));
-      setBuyer(newBuyer);
     } catch {}
-    setGenerated({ id: newId, pass: newPass });
 
     let emailOk = false;
     try {
@@ -256,7 +266,7 @@ function B2BPageInner() {
             product: finalProduct,
             quantity: String(qtyNum),
             total: 0,
-            message: `B2B Wholesale Inquiry\n\nYour Name: ${formData.yourName}\nCompany: ${formData.companyName}\nPhone: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\nProduct Type: ${finalProduct}\nQuantity: ${formData.quantity}\nWhite Label: ${formData.whiteLabel}\nLogo: ${logoFile ? logoFile.name : "Not uploaded"}\n\nSYSTEM GENERATED B2B LOGIN:\nBuyer ID: ${newId}\nPassword: ${newPass}\n\nMessage:\n${formData.message || "Not given"}`,
+            message: `B2B Signup - PENDING APPROVAL\n\nName: ${formData.yourName}\nCompany: ${formData.companyName}\nEmail: ${formData.businessEmail}\nPhone: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\nProduct: ${finalProduct}\nQuantity: ${formData.quantity}\nWhite Label: ${formData.whiteLabel}\nLogo: ${logoFile ? logoFile.name : "Not uploaded"}\n\nMessage:\n${formData.message || "Not given"}`,
             items: [{ title: finalProduct, quantity: qtyNum, notes: `White Label: ${formData.whiteLabel} | ${formData.message || ""}` }],
             paymentTerms: "Wholesale: 50% Advance, 50% Before Dispatch",
             shippingMethod: "FOB Standard, CIF on request - Incoterms 2020",
@@ -270,7 +280,7 @@ function B2BPageInner() {
       emailOk = false;
     }
     setEmailStatus(emailOk ? "sent" : "failed");
-    const msg = `Hello Krossford! NEW B2B / WHOLESALE INQUIRY\n\nYour Name: ${formData.yourName}\nCompany: ${formData.companyName}\nBusiness Email: ${formData.businessEmail}\nPhone / WhatsApp: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\n\nProduct Type: ${finalProduct}\nEstimated Quantity: ${formData.quantity}\nWhite Label Needed: ${formData.whiteLabel}\nBrand Logo File: ${logoFile ? logoFile.name : "Not uploaded"}\n\nYOUR AUTO B2B LOGIN:\nBuyer ID: ${newId}\nPassword: ${newPass}\n\nMessage:\n${formData.message || "Not given"}\n\nPlease share Wholesale Quote in writing.\nPayment Terms: 50% Advance - 50% Before Dispatch\nSample First - Order confirmed only after Sample Approval\nBulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)`;
+    const msg = `Hello Krossford! NEW B2B SIGNUP - PENDING APPROVAL\n\nName: ${formData.yourName}\nCompany: ${formData.companyName}\nEmail: ${formData.businessEmail}\nPhone / WhatsApp: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\n\nProduct Type: ${finalProduct}\nEstimated Quantity: ${formData.quantity}\nWhite Label Needed: ${formData.whiteLabel}\nBrand Logo File: ${logoFile ? logoFile.name : "Not uploaded"}\n\nMessage:\n${formData.message || "Not given"}\n\nPlease share Wholesale Quote in writing.\nPayment Terms: 50% Advance - 50% Before Dispatch\nSample First - Order confirmed only after Sample Approval\nBulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
     setSubmitted(true);
   };
@@ -279,11 +289,11 @@ function B2BPageInner() {
     setSubmitted(false);
     setEmailStatus("idle");
     setLogoFile(null);
-    setGenerated(null);
     setFormData({
       yourName: "",
       companyName: "",
       businessEmail: "",
+      password: "",
       phone: "",
       altPhone: "",
       country: "United Kingdom",
@@ -295,6 +305,52 @@ function B2BPageInner() {
     });
   };
 
+  // --- ADMIN PANEL - SIRF TUMHARE LIYE ---
+  if (isAdminView) {
+    return (
+      <main className="bg-black text-white min-h-screen py-16 px-6 sm:px-12">
+        <div className="max-w-3xl mx-auto space-y-6">
+          <div className="text-center space-y-2">
+            <p className="text-xs tracking-widest uppercase text-[#D4AF37] font-bold">KROSSFORD B2B — Admin Approval</p>
+            <h1 className="text-2xl sm:text-3xl uppercase tracking-wider">Approve B2B Buyers</h1>
+            <p className="text-xs text-zinc-400">Sirf tumhare liye. Is link ko kisi buyer ko mat bhejo.</p>
+          </div>
+          {!adminUnlocked ? (
+            <form onSubmit={handleAdminUnlock} className="bg-zinc-950 border border-[#D4AF37]/40 rounded-xl p-6 space-y-4 max-w-md mx-auto">
+              <label className="text-xs uppercase text-zinc-300">Admin Code *</label>
+              <input type="password" value={adminCodeInput} onChange={(e) => setAdminCodeInput(e.target.value)} placeholder="Admin Code" required className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm focus:border-[#D4AF37] focus:outline-none" />
+              {adminError && <p className="text-xs text-red-400 text-center">{adminError}</p>}
+              <button type="submit" className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3 rounded hover:bg-[#E8C15A]">Unlock Admin Panel →</button>
+            </form>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex flex-wrap gap-3 text-xs">
+                <span className="bg-zinc-900 border border-zinc-800 rounded px-3 py-1.5">Total: {allBuyers.length}</span>
+                <span className="bg-yellow-500/10 border border-yellow-500/40 text-yellow-300 rounded px-3 py-1.5">Pending: {allBuyers.filter((b) => b.status === "pending").length}</span>
+                <span className="bg-green-500/10 border border-green-500/40 text-green-300 rounded px-3 py-1.5">Approved: {allBuyers.filter((b) => b.status === "approved").length}</span>
+                <span className="bg-red-500/10 border border-red-500/40 text-red-300 rounded px-3 py-1.5">Blocked: {allBuyers.filter((b) => b.status === "blocked").length}</span>
+              </div>
+              {allBuyers.length === 0 && <p className="text-center text-xs text-zinc-400 bg-zinc-950 border border-zinc-800 rounded-xl p-6">Abhi koi B2B request nahi hai. Buyer jab form bharega to yahan Pending me aayega.</p>}
+              {allBuyers.map((b: any) => (
+                <div key={b.email} className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-2">
+                  <div className="flex flex-wrap justify-between gap-2"><p className="text-sm font-bold">{b.company || b.name}</p><span className={`text-xs px-2 py-1 rounded ${b.status === "pending" ? "bg-yellow-500/20 text-yellow-300" : b.status === "approved" ? "bg-green-500/20 text-green-300" : "bg-red-500/20 text-red-300"}`}>{(b.status || "pending").toUpperCase()}</span></div>
+                  <p className="text-xs text-zinc-400">Name: {b.name} • Email: {b.email} • Phone: {b.phone || "Not given"} • Country: {b.country}</p>
+                  <p className="text-xs text-zinc-500">Buyer apne Email + apne Password se login karega. Tumhe ID bhejne ki zaroorat nahi — bas Approve karo aur "Approved" ka message bhej do.</p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <button onClick={() => updateBuyerStatus(b.email, "approved")} className="bg-green-600 text-white text-xs font-bold px-4 py-2 rounded hover:bg-green-500">✓ Approve</button>
+                    <button onClick={() => updateBuyerStatus(b.email, "blocked")} className="bg-red-600 text-white text-xs font-bold px-4 py-2 rounded hover:bg-red-500">✕ Block</button>
+                    <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hello ${b.name}, your KROSSFORD B2B request is APPROVED. Login with your Email + Password at krossford.com/b2b`)}`} target="_blank" rel="noopener noreferrer" className="bg-zinc-800 text-xs px-4 py-2 rounded hover:bg-zinc-700">Send Approved Msg →</a>
+                  </div>
+                </div>
+              ))}
+              <a href="/b2b" className="block text-center text-xs underline text-[#D4AF37]">Back to B2B Page →</a>
+            </div>
+          )}
+        </div>
+      </main>
+    );
+  }
+
   // --- IF LOGGED IN - SHOW WHOLESALE CATALOG - NO PRICES, QUOTATION ONLY ---
   if (buyer) {
     return (
@@ -303,7 +359,7 @@ function B2BPageInner() {
           <div className="text-center space-y-3 border-b border-zinc-800 pb-8">
             <span className="text-xs tracking-widest uppercase text-[#D4AF37] font-bold">KROSSFORD B2B Portal</span>
             <h1 className="text-3xl sm:text-4xl tracking-wider uppercase" style={{ fontFamily: "var(--font-brand)" }}>Welcome, {buyer.company || buyer.name}</h1>
-            <p className="text-xs text-zinc-400">Buyer ID: <span className="text-[#D4AF37] font-bold">{buyer.buyerId}</span> • Wholesale Quotation On Request</p>
+            <p className="text-xs text-zinc-400">Email: <span className="text-[#D4AF37] font-bold">{buyer.email}</span> • Wholesale Quotation On Request</p>
             <p className="text-xs text-zinc-400">Sample First • Order confirmed only after Sample Approval • 50% Advance — 50% Before Dispatch.</p>
             <button onClick={handleLogout} className="mt-3 border border-zinc-700 text-xs px-4 py-2 rounded hover:border-[#D4AF37] hover:text-[#D4AF37]">Logout</button>
           </div>
@@ -346,7 +402,7 @@ function B2BPageInner() {
     );
   }
 
-  // --- IF NOT LOGGED IN - TRUST FIRST, THEN LOGIN + REQUEST ACCESS, NO PRICES ---
+  // --- IF NOT LOGGED IN - TRUST FIRST, THEN LOGIN + SIGNUP, NO PRICES ---
   return (
     <main className="bg-black text-white min-h-screen py-16 px-6 sm:px-12">
       <div className="max-w-5xl mx-auto space-y-10">
@@ -403,62 +459,57 @@ function B2BPageInner() {
           <p className="text-center text-xs text-zinc-500 leading-relaxed">Sample / Small Orders: Courier — Standard, Express or Economy, Buyer chooses. Our responsibility is shipment from Pakistan only. VAT / Customs / Duty + clearance in your country is Buyer&apos;s responsibility. All terms confirmed in writing before dispatch.</p>
         </div>
 
-        {/* LOGIN - SYSTEM GENERATED ID / PASSWORD */}
+        {/* LOGIN - EMAIL + APNA PASSWORD - FACEBOOK JAISA */}
         <div className="bg-zinc-950 border border-[#D4AF37]/40 rounded-xl p-8 max-w-md mx-auto space-y-4">
           <h2 className="text-center text-lg uppercase tracking-widest">B2B Buyer Login</h2>
-          <p className="text-center text-xs text-zinc-400">Login with your auto-generated Buyer ID + Password. You do not need to create anything manually.</p>
+          <p className="text-center text-xs text-zinc-400">Facebook jaisa simple login — apne Email + apne Password se login karo. Naye ho? Neeche Signup karo.</p>
           <form onSubmit={handleLogin} className="space-y-4">
-            <div><label className="text-xs uppercase text-zinc-300">Buyer ID *</label><input value={loginId} onChange={(e) => setLoginId(e.target.value)} placeholder="e.g. KROSS-B2B-1234" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm focus:border-[#D4AF37] focus:outline-none" /></div>
-            <div><label className="text-xs uppercase text-zinc-300">Password *</label><input type="password" value={loginPass} onChange={(e) => setLoginPass(e.target.value)} placeholder="8 character password" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm focus:border-[#D4AF37] focus:outline-none" /></div>
+            <div><label className="text-xs uppercase text-zinc-300">Email *</label><input type="email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} placeholder="you@company.com" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm focus:border-[#D4AF37] focus:outline-none" /></div>
+            <div><label className="text-xs uppercase text-zinc-300">Password *</label><input type="password" value={loginPass} onChange={(e) => setLoginPass(e.target.value)} placeholder="Your Password" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm focus:border-[#D4AF37] focus:outline-none" /></div>
             {loginError && <p className="text-xs text-red-400 text-center">{loginError}</p>}
-            <button type="submit" className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3.5 rounded hover:bg-[#E8C15A]">Login To Wholesale Quotation →</button>
+            <button type="submit" className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3.5 rounded hover:bg-[#E8C15A]">Login →</button>
           </form>
-          <button onClick={() => setShowRequest(!showRequest)} className="w-full text-center text-xs underline text-[#D4AF37]">{showRequest ? "Hide Request Form" : "No ID Yet? Request Wholesale Access →"}</button>
+          <button onClick={() => setShowRequest(!showRequest)} className="w-full text-center text-xs underline text-[#D4AF37]">{showRequest ? "Hide Signup Form" : "No Account Yet? Create B2B Account →"}</button>
         </div>
 
-        {submitted && generated && (
-          <div className="bg-[#D4AF37]/10 border border-[#D4AF37] rounded-xl p-6 text-center space-y-3 max-w-md mx-auto">
-            <p className="text-lg font-bold text-[#D4AF37]">Your B2B Login Ready!</p>
-            <p className="text-xs text-zinc-300">System has generated your ID / Password automatically. Save it — you will login with this.</p>
-            <div className="bg-black border border-zinc-800 rounded p-4 text-left space-y-1">
-              <p className="text-sm">Buyer ID: <span className="font-bold text-[#D4AF37]">{generated.id}</span></p>
-              <p className="text-sm">Password: <span className="font-bold text-[#D4AF37]">{generated.pass}</span></p>
-            </div>
-            <p className="text-xs text-zinc-400">This ID / Password has also been sent on WhatsApp + Email.</p>
-            <button onClick={() => { setLoginId(generated.id); setLoginPass(generated.pass); setSubmitted(false); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="bg-[#D4AF37] text-black text-xs font-bold px-5 py-2.5 rounded">Use This ID To Login →</button>
+        {submitted && (
+          <div className="bg-yellow-500/10 border border-yellow-500/40 rounded-xl p-6 text-center space-y-3 max-w-md mx-auto">
+            <p className="text-lg font-bold text-yellow-300">Account Created — Waiting For Approval</p>
+            <p className="text-xs text-zinc-300 leading-relaxed">Tumhara account ban gaya hai. KROSSFORD ke approve karne ke baad tum apne Email + Password se login kar sakoge. Approval ka message WhatsApp / Email pe aayega.</p>
+            <p className="text-xs text-zinc-400">Status: {emailStatus === "sent" ? "Email + WhatsApp sent." : "Please press Send on WhatsApp."}</p>
+            <button onClick={handleReset} className="bg-[#D4AF37] text-black text-xs px-5 py-3 rounded">Create Another</button>
           </div>
-        )}
-
-        {submitted && !generated && (
-          <div className="bg-zinc-950 border border-[#D4AF37]/40 rounded-xl p-8 text-center space-y-3"><p className="text-lg uppercase">Request Received</p><p className="text-xs text-zinc-300">Our team will share quote in writing. {emailStatus === "sent" ? "Email + WhatsApp sent." : "Please press Send on WhatsApp."}</p><button onClick={handleReset} className="bg-[#D4AF37] text-black text-xs px-5 py-3 rounded">Submit Another</button></div>
         )}
 
         {showRequest && !submitted && (
           <form ref={formRef} onSubmit={handleSubmit} className="bg-zinc-950 border border-zinc-800 rounded-xl p-8 space-y-6 scroll-mt-24">
-            <h3 className="text-center text-sm uppercase tracking-widest">Request Wholesale Access — System Will Generate Your ID / Password</h3>
+            <h3 className="text-center text-sm uppercase tracking-widest">Create B2B Account — Jaise 【entity-Facebook¦canonical_name=Facebook】 Pe Banate Ho</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-2"><label className="text-xs uppercase text-zinc-300">Your Name *</label><input type="text" required placeholder="Your Full Name" value={formData.yourName} onChange={(e) => setFormData({ ...formData, yourName: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-xs text-white focus:border-[#D4AF37] focus:outline-none" /></div>
               <div className="space-y-2"><label className="text-xs uppercase text-zinc-300">Company Name *</label><input type="text" required placeholder="Your Company Name" value={formData.companyName} onChange={(e) => setFormData({ ...formData, companyName: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-xs text-white focus:border-[#D4AF37] focus:outline-none" /></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-2"><label className="text-xs uppercase text-zinc-300">Business Email *</label><input type="email" required placeholder="you@company.com" value={formData.businessEmail} onChange={(e) => setFormData({ ...formData, businessEmail: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-xs text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-300">Create Password *</label><input type="password" required minLength={6} placeholder="Apna Password banao - jo yaad rahe" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-xs text-white focus:border-[#D4AF37] focus:outline-none" /><p className="text-xs text-zinc-500">Kam se kam 6 harf. Yehi password login me kaam aayega.</p></div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-2"><PhoneInput country={formData.country} value={formData.phone} onChange={(v) => setFormData({ ...formData, phone: v })} label="Phone / WhatsApp" placeholder="3001234567" required={false} /></div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-2"><label className="text-xs uppercase text-zinc-300">Country / Target Market</label><select value={formData.country} onChange={(e) => setFormData({ ...formData, country: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-xs text-white focus:border-[#D4AF37] focus:outline-none">{COUNTRIES.map((c, i) => <option key={`${c}-${i}`} value={c}>{c}</option>)}</select></div>
-              <div className="space-y-2"><PhoneInput country={formData.country} value={formData.altPhone} onChange={(v) => setFormData({ ...formData, altPhone: v })} label="Alternate Number (Optional)" placeholder="3001234567" required={false} name="altPhone" /></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-300">Alternate Number (Optional)</label><PhoneInput country={formData.country} value={formData.altPhone} onChange={(v) => setFormData({ ...formData, altPhone: v })} label="Alternate Number (Optional)" placeholder="3001234567" required={false} name="altPhone" /></div>
               <div className="space-y-2"><label className="text-xs uppercase text-zinc-300">Estimated Quantity</label><select value={formData.quantity} onChange={(e) => setFormData({ ...formData, quantity: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-xs text-white focus:border-[#D4AF37] focus:outline-none"><option value="25">25 Units - Biker Suit</option><option value="50">50 Units</option><option value="100">100 Units</option><option value="500">500 Units</option><option value="1000+">1000+ Units</option></select></div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-2"><label className="text-xs uppercase text-zinc-300">Product Type</label><select value={formData.productType} onChange={(e) => setFormData({ ...formData, productType: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-xs text-white focus:border-[#D4AF37] focus:outline-none"><option value="Leather Jacket">Leather Jacket</option><option value="Biker Suit">Biker Suit - 2 Piece</option><option value="Belt">Belt</option><option value="Bag">Bag</option><option value="Wallet">Wallet</option><option value="Card Holder / Keychain">Card Holder / Keychain - Bulk</option><option value="Others">Others - Custom / Not Listed</option></select>
                 {formData.productType === "Others" && (<input type="text" required placeholder="Please specify your product" value={formData.otherProduct} onChange={(e) => setFormData({ ...formData, otherProduct: e.target.value })} className="w-full bg-zinc-900 border border-[#D4AF37]/60 rounded px-4 py-3 text-xs text-white focus:border-[#D4AF37] focus:outline-none mt-2" />)}
               </div>
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-300">White Label Needed?</label><div className="flex items-center gap-6 pt-3 text-xs"><label className="flex items-center gap-2 cursor-pointer"><input type="radio" name="whiteLabel" value="Yes" checked={formData.whiteLabel === "Yes"} onChange={(e) => setFormData({ ...formData, whiteLabel: e.target.value })} className="accent-[#D4AF37]" /><span>Yes</span></label><label className="flex items-center gap-2 cursor-pointer"><input type="radio" name="whiteLabel" value="No" checked={formData.whiteLabel === "No"} onChange={(e) => setFormData({ ...formData, whiteLabel: e.target.value })} className="accent-[#D4AF37]" /><span>No</span></label></div></div>
             </div>
-            <div className="space-y-2"><label className="text-xs uppercase text-zinc-300">White Label Needed?</label><div className="flex items-center gap-6 pt-3 text-xs"><label className="flex items-center gap-2 cursor-pointer"><input type="radio" name="whiteLabel" value="Yes" checked={formData.whiteLabel === "Yes"} onChange={(e) => setFormData({ ...formData, whiteLabel: e.target.value })} className="accent-[#D4AF37]" /><span>Yes</span></label><label className="flex items-center gap-2 cursor-pointer"><input type="radio" name="whiteLabel" value="No" checked={formData.whiteLabel === "No"} onChange={(e) => setFormData({ ...formData, whiteLabel: e.target.value })} className="accent-[#D4AF37]" /><span>No</span></label></div></div>
             <div className="space-y-2"><label className="text-xs uppercase text-zinc-300">Brand Logo Upload (Optional)</label><input type="file" accept="image/*" onChange={(e) => setLogoFile(e.target.files?.[0] || null)} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-400 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" />{logoFile && <p className="text-xs text-green-400">✅ {logoFile.name}</p>}</div>
             <div className="space-y-2"><label className="text-xs uppercase text-zinc-300">Project Specifications &amp; Message</label><textarea rows={4} placeholder="Mention sizing, finish, timeline..." value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded p-4 text-xs text-white focus:border-[#D4AF37] focus:outline-none" /></div>
-            <button type="submit" className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-4 rounded hover:bg-[#E8C15A] transition-colors">Request Access — System Will Generate My ID / Password →</button>
-            <p className="text-center text-xs text-zinc-500">System will generate ID / Password automatically — you do not need to do anything manually. 50% Advance - 50% Before Dispatch • Bulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)</p>
+            <button type="submit" className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-4 rounded hover:bg-[#E8C15A] transition-colors">Create B2B Account →</button>
+            <p className="text-center text-xs text-zinc-500">Account banne ke baad KROSSFORD approve karega, phir tum apne Email + Password se login kar sakoge. 50% Advance - 50% Before Dispatch • Bulk: 30-45 Working Days After Order Confirmation (Sample Approved)</p>
           </form>
         )}
       </div>
