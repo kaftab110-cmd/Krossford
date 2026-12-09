@@ -7,7 +7,7 @@
 // FIX - PHONE CASE UPGRADE: D1-D5, each 4 images, Tree Sub = Phone Case, Leather Accessories. Price / ID / Slug same. Baaki sab same.
 // FIX - PASSPORT HOLDER: 5 designs live - D1 Black Plain, D2 Dark Brown Snap, D3 Cognac Green Passport, D4 Black Zip, D5 Dark Brown Frame - Logo chota gold. Price / ID / Slug / Category same. Baaki sab same.
 // FIX - BIFOLD + 6 WRONG SUB-CATEGORY: Bifold w4-*.jpg broken hataya, bifold-d1-*.jpg locked naam pe kiya - 4 images upload karni hain. Belt Pouch / Apron / Tool Roll / Desk Mat sub sahi kiya. Gloves se Lining word hataya. Price / ID / Slug / Category same. Baaki sab same.
-// FIX - ADMIN PRICE SYSTEM: Final Prices Admin Panel / Dashboard se manage hongi. Is file me price sirf Default / Fallback hai. Admin se jo price save hoga wahi site pe dikhega. ID / Slug / Category same. Baaki sab same.
+// FIX - ADMIN PRICE SYSTEM FINAL: Final Prices Admin Products page (app/admin/products) se manage hongi - Supabase me save hongi, sab customers ko wahi dikhegi. Is file me price sirf Default / Fallback hai. ID / Slug / Category same. Baaki sab same.
 export type ProductColor = { name: string; code: string; image: string };
 export type ProductDesign = { name: string; images: string[] };
 export type Product = { id: number; name: string; image: string; gallery: string[]; designs?: ProductDesign[]; description: string; category: string; walletType?: string; subCategory?: string; alsoShowIn?: string; badge: string; slug: string; aliases: string[]; price: number; colors: ProductColor[]; forHer?: boolean; forHim?: boolean; folder?: string; designCode?: string; colour?: string; color?: string; };
@@ -108,38 +108,41 @@ export const bestSellers = products.filter((p) => p.badge === "BEST SELLER");
 export const getCardSliderImages = (product: Product): string[] => { const designs = getProductDesigns(product); const first = designs?.[0]?.images?.length ? designs[0].images : []; if (first.length) return [...new Set(first)]; const all = [product.image, ...(product.gallery || [])]; return [...new Set(all.filter(Boolean))]; };
 export const hasCardSlider = (product: Product): boolean => getCardSliderImages(product).length > 1;
 export const HOVER_SLIDE_DELAY = 1800;
-// ================= ADMIN PRICE SYSTEM - FINAL =================
-// Final Prices Admin Panel / Dashboard se manage hongi.
-// Is file me `price` sirf Default / Fallback hai. Admin me price save karte hi wahi price site pe dikhega.
-// Admin Panel is key me save karega: { "42": 49, "card-holder": 32 } - ID ya Slug dono chalenge.
-export const ADMIN_PRICE_KEY = "krossford_admin_prices";
+// ================= ADMIN PRICE SYSTEM - FINAL - SUPABASE IS SOURCE =================
+// FINAL RULE - Ek hi jagah se price:
+// 1. Asli Final Price = Admin Products page (app/admin/products/page.tsx) -> /api/products -> Supabase
+//    Wahan se Price Edit / Edit Full se jo save hoga, wahi sab customers ko dikhega.
+// 2. Is file me `price` sirf Default / Fallback hai. Agar Supabase se price na aaye, to ye dikhega taake Shop khaali na lage.
+// 3. localStorage se price kabhi manage nahi hogi - wo sirf ek browser me rehti hai, is liye usko hata diya.
+// Shop / Product Page pe price dikhane ke liye:
+//   - Agar page Supabase se products la raha hai, to wahi price use karo (koi override nahi).
+//   - Agar page is file ke `products` se la raha hai, to neeche wala applyAdminPrices() use karo.
+export const ADMIN_PRICE_SOURCE = "supabase" as const;
 export type AdminPriceMap = Record<string, number>;
-export const getAdminPriceMap = (): AdminPriceMap => {
-  if (typeof window === "undefined") return {};
-  try { const raw = localStorage.getItem(ADMIN_PRICE_KEY); if (!raw) return {}; const parsed = JSON.parse(raw); if (!parsed || typeof parsed !== "object") return {}; return parsed as AdminPriceMap; } catch { return {}; }
+// Supabase se aayi hui prices ko is file wale products pe lagao. Key = ID ya Slug dono chalenge.
+export const applyAdminPrices = (list: Product[], adminMap: AdminPriceMap | null | undefined): Product[] => {
+  if (!adminMap) return list;
+  return list.map((p) => {
+    const byId = adminMap[String(p.id)];
+    const bySlug = adminMap[p.slug];
+    const adminPrice = typeof byId === "number" && byId > 0 ? byId : typeof bySlug === "number" && bySlug > 0 ? bySlug : null;
+    if (adminPrice === null) return p;
+    return { ...p, price: adminPrice };
+  });
 };
-export const getAdminPrice = (product: Product): number | null => {
-  const map = getAdminPriceMap();
-  const byId = map[String(product.id)];
-  const bySlug = map[product.slug];
+// Ek product ke liye: Admin Map me hai to Admin wali, warna is file wali Default.
+export const getDisplayPrice = (product: Product, adminMap?: AdminPriceMap | null): number => {
+  if (!adminMap) return product.price;
+  const byId = adminMap[String(product.id)];
+  const bySlug = adminMap[product.slug];
   if (typeof byId === "number" && byId > 0) return byId;
   if (typeof bySlug === "number" && bySlug > 0) return bySlug;
-  return null;
+  return product.price;
 };
-// Product Page / Card pe price dikhane ke liye ab isko use karna hai: getDisplayPrice(product)
-// Agar Admin me price hai to Admin wala, warna is file wala Default price.
-export const getDisplayPrice = (product: Product): number => { return getAdminPrice(product) ?? product.price; };
-export const formatDisplayPrice = (product: Product): string => formatPrice(getDisplayPrice(product));
-// Admin Panel se price save karne ke liye:
-export const saveAdminPrice = (idOrSlug: string | number, price: number): void => {
-  if (typeof window === "undefined") return;
-  const map = getAdminPriceMap();
-  map[String(idOrSlug)] = price;
-  localStorage.setItem(ADMIN_PRICE_KEY, JSON.stringify(map));
-};
-export const clearAdminPrice = (idOrSlug: string | number): void => {
-  if (typeof window === "undefined") return;
-  const map = getAdminPriceMap();
-  delete map[String(idOrSlug)];
-  localStorage.setItem(ADMIN_PRICE_KEY, JSON.stringify(map));
-};
+export const formatDisplayPrice = (product: Product, adminMap?: AdminPriceMap | null): string => formatPrice(getDisplayPrice(product, adminMap));
+// Purani compatibility ke liye rakha hai - ab ye hamesha null dega, taake koi purana code localStorage se price na uthaye.
+export const ADMIN_PRICE_KEY = "krossford_admin_prices_DEPRECATED_DO_NOT_USE";
+export const getAdminPriceMap = (): AdminPriceMap => { return {}; };
+export const getAdminPrice = (_product: Product): number | null => { return null; };
+export const saveAdminPrice = (_idOrSlug: string | number, _price: number): void => { /* DO NOT USE - Price sirf Admin Products -> Supabase se save hogi */ };
+export const clearAdminPrice = (_idOrSlug: string | number): void => { /* DO NOT USE */ };
