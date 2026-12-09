@@ -26,7 +26,7 @@ export const metadata = {
 };
 
 // SOCIAL BAR - RIGHT SIDE VERTICAL FIXED - OFFICIAL COLOURS - 2026-12-09
-// 【entity-WhatsApp¦canonical_name=WhatsApp】 isme NAHI hai - 【entity-WhatsApp¦canonical_name=WhatsApp】 pehle se AIChatbot me bottom-right me hai, duplicate nahi karna.
+// WhatsApp isme NAHI hai - WhatsApp pehle se AIChatbot me bottom-right me hai, duplicate nahi karna.
 const SOCIAL_BAR = [
   { name: "Facebook", href: "https://www.facebook.com/krossfordenterprises/", label: "f", style: { background: "#1877F2" } },
   { name: "Instagram", href: "https://www.instagram.com/krossford.enterprises/", label: "◎", style: { background: "linear-gradient(45deg,#F58529,#DD2A7B,#8134AF,#515BD4)" } },
@@ -50,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* RIGHT SIDE VERTICAL SOCIAL BAR - Middle right, fixed, official colours */}
           <div className="fixed right-1.5 sm:right-2 top-1/2 -translate-y-1/2 z-40 flex flex-col gap-2">
             {SOCIAL_BAR.map((s) => (
-              <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name} title={s.name} className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-white text- sm:text-xs font-bold shadow-md shrink-0" style={s.style}>
+              <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name} title={s.name} className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-white text-xs sm:text-xs font-bold shadow-md shrink-0" style={s.style}>
                 {s.label}
               </a>
             ))}
