@@ -1,6 +1,6 @@
 // FOLDER: app/b2b
 // FILE: page.tsx - KROSSFORD B2B / WHOLESALE - TRUST-FIRST + AUTO-APPROVE + HUMAN VERIFY - UPDATED 2026-12-09
-// FLOW: Signup + Human Verify -> AUTO-APPROVED (Google Sheet) -> Login instantly. No waiting. No Buyer ID.
+// FLOW: Signup + Human Verify -> AUTO-APPROVED (Google Sheet) -> Login with Email + Password. No Buyer ID.
 // HUMAN VERIFY: 3 Layer - 1) "I'm not a robot" checkbox 2) Simple Maths (new every time) 3) Hidden Honeypot (only robots fill it)
 // SPAM PROTECTION: Robot form will not reach Sheet. Fake buyer can be Blocked later by Admin.
 // LOCKED: No guessed prices - Price only on Written Quotation. Order only after Written Quotation + Sample Approval + Written Confirmation. B2B login is enquiry/quotation only, never payment/order confirmation. No fake reviews, no fake certificates, no "guaranteed / lifetime / 24/7 / cheapest".
@@ -378,9 +378,9 @@ function B2BPageInner() {
         <div className="text-center space-y-3 border-b border-zinc-800 pb-8">
           <span className="text-xs tracking-widest uppercase text-[#D4AF37] font-bold">KROSSFORD B2B Portal</span>
           <h1 className="text-3xl sm:text-4xl tracking-wider uppercase text-white" style={{ fontFamily: "var(--font-brand)" }}>Sample First, Then Bulk.</h1>
-          <p className="text-sm text-zinc-200 tracking-widest uppercase max-w-xl mx-auto">Wholesale access is instant after Human Verify. For serious bulk buyers only.</p>
+          <p className="text-sm text-zinc-200 tracking-widest uppercase max-w-xl mx-auto">For serious bulk buyers only.</p>
           <p className="text-base text-zinc-100 leading-relaxed max-w-2xl mx-auto">The biggest fear in bulk buying is: “What if I pay advance and the goods are not as promised?” That is why at KROSSFORD, bulk production starts only after the sample is approved. You check first, then you decide.</p>
-          <p className="text-xs text-[#D4AF37]">Sample Before Bulk • 50% Advance - 50% Before Dispatch • Instant Access After Human Verify</p>
+          <p className="text-xs text-[#D4AF37]">Sample Before Bulk • 50% Advance - 50% Before Dispatch</p>
         </div>
 
         <div className="space-y-4">
@@ -436,7 +436,7 @@ function B2BPageInner() {
         {submitted && (
           <div className="bg-green-500/10 border border-green-500/40 rounded-xl p-6 text-center space-y-3 max-w-md mx-auto">
             <p className="text-lg font-bold text-green-300">✅ Account Created — Auto-Approved!</p>
-            <p className="text-sm text-zinc-100 leading-relaxed">Your account is created and instantly approved. Now login above with your Email + Password. No waiting.</p>
+            <p className="text-sm text-zinc-100 leading-relaxed">Your account is created and approved. Now login above with your Email + Password.</p>
             <p className="text-xs text-zinc-300">Status: {emailStatus === "sent" ? "Email + WhatsApp sent." : "Please press Send on WhatsApp."}</p>
             <button onClick={handleReset} className="bg-[#D4AF37] text-black text-xs px-5 py-3 rounded">Create Another</button>
           </div>
@@ -491,7 +491,7 @@ function B2BPageInner() {
             </div>
 
             <button type="submit" className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-4 rounded hover:bg-[#E8C15A] transition-colors">Create B2B Account → Auto-Approved</button>
-            <p className="text-center text-xs text-zinc-400">Your account will be Auto-Approved instantly, then you can login with your Email + Password. 50% Advance - 50% Before Dispatch • Bulk: 30-45 Working Days After Order Confirmation (Sample Approved)</p>
+            <p className="text-center text-xs text-zinc-400">Your account will be Auto-Approved, then you can login with your Email + Password. 50% Advance - 50% Before Dispatch • Bulk: 30-45 Working Days After Order Confirmation (Sample Approved)</p>
           </form>
         )}
       </div>
