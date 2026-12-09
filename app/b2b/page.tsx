@@ -1,7 +1,8 @@
 // FOLDER: app/b2b
-// FILE: page.tsx - KROSSFORD B2B / WHOLESALE - TRUST-FIRST + SIMPLE LOGIN LIKE 【entity-FACEBOOK¦canonical_name=Facebook】 / 【entity-INSTAGRAM¦canonical_name=INSTAGRAM】 - UPDATED 2026-12-09
+// FILE: page.tsx - KROSSFORD B2B / WHOLESALE - TRUST-FIRST + SIMPLE LOGIN LIKE 【entity-FACEBOOK¦canonical_name=FACEBOOK】 / 【entity-INSTAGRAM¦canonical_name=INSTAGRAM】 - UPDATED 2026-12-09
 // SIMPLE LOGIN: Signup = Name + Email + Phone + Apna Password (buyer khud banayega). Login = Email + Password. Koi Buyer ID nahi, koi system password nahi.
-// FLOW: Signup -> PENDING -> Admin Approve (/b2b?admin=1) -> Login. Block karne pe wahi Email + Password kaam nahi karega.
+// FLOW: Signup -> PENDING (Google Sheet) -> Admin Approve (/b2b?admin=1) -> Login. Block karne pe wahi Email + Password kaam nahi karega.
+// CENTRAL SYSTEM: Google Sheet - Mobile + Laptop dono pe same buyers dikhenge. localStorage wala system HATA diya hai.
 // TRUST-FIRST: Hero "Pehle Sample, Phir Bulk" + 4-Step + What You Get Before Bulk + What We Will NOT Do - sab same rakha hai.
 // LOCKED: No guessed prices - Price only on Written Quotation. Order only after Written Quotation + Sample Approval + Written Confirmation. B2B login is enquiry/quotation only, never payment/order confirmation. No fake reviews, no fake certificates, no "guaranteed / lifetime / 24/7 / cheapest".
 "use client";
@@ -13,7 +14,20 @@ import PhoneInput from "@/components/PhoneInput";
 import { buildFullPhone } from "@/lib/data/phone-codes";
 
 const WHATSAPP_NUMBER = "923030006759";
-const ADMIN_CODE = "KROSSFORD-ADMIN-2026"; // Isko badal lo, kisi ko mat batana
+
+// GOOGLE SHEET API - CENTRAL B2B SYSTEM - Is URL ko mat badalna
+const B2B_API_URL =
+  "https://script.google.com/macros/s/AKfycbzdx1auaXUlX77jiIMueMOIWch0b15fAzflgHrS7Ol9eMMpPOCdVpAUa1qPeZ4QdbIC/exec";
+
+async function callB2BApi(data: Record<string, string>) {
+  const body = new URLSearchParams(data);
+  const res = await fetch(B2B_API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: body.toString(),
+  });
+  return res.json();
+}
 
 // B2B PRODUCTS - NO HARDCODED PRICES - December 9, 2026 FIX
 // KROSSFORD RULE: Koi andaza / guess pricing nahi - Wholesale price SIRF Written Quotation me milega, Sample Approval ke baad
@@ -75,8 +89,7 @@ const WILL_NOT = [
   "Koi hidden charges nahi — delivery charges payment se pehle likhit me confirm honge",
 ];
 
-// SECURITY NOTE: Ye localStorage wala B2B login sirf enquiry / demo ke liye hai - Real secure login nahi hai.
-// Buyer ka password browser ke localStorage me save hota hai - Isko kabhi real payment / real order confirmation ke liye use mat karna.
+// SECURITY NOTE: B2B login ab Google Sheet (central) se hai - Real payment / order ke liye kabhi is login ko use mat karna.
 // Real B2B order hamesha Written Quotation + Sample Approval + 【entity-WhatsApp¦canonical_name=WhatsApp】 / Email confirmation se hoga.
 
 function B2BPageInner() {
@@ -86,32 +99,45 @@ function B2BPageInner() {
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
 
-  // --- B2B LOGIN STATE - SIMPLE LIKE 【entity-FACEBOOK¦canonical_name=Facebook】 / 【entity-INSTAGRAM¦canonical_name=INSTAGRAM】: EMAIL + APNA PASSWORD ---
+  // --- B2B LOGIN STATE - SIMPLE LIKE 【entity-FACEBOOK¦canonical_name=FACEBOOK】 / 【entity-INSTAGRAM¦canonical_name=INSTAGRAM】: EMAIL + APNA PASSWORD ---
   const [buyer, setBuyer] = useState<any>(null);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPass, setLoginPass] = useState("");
   const [loginError, setLoginError] = useState("");
+  const [loginLoading, setLoginLoading] = useState(false);
   const [showRequest, setShowRequest] = useState(false);
   const [qtyMap, setQtyMap] = useState<Record<string, number>>({});
 
-  // --- ADMIN APPROVE STATE ---
+  // --- ADMIN APPROVE STATE - GOOGLE SHEET SE ---
   const [isAdminView, setIsAdminView] = useState(false);
   const [adminCodeInput, setAdminCodeInput] = useState("");
   const [adminUnlocked, setAdminUnlocked] = useState(false);
   const [adminError, setAdminError] = useState("");
+  const [adminLoading, setAdminLoading] = useState(false);
   const [allBuyers, setAllBuyers] = useState<any[]>([]);
-  const loadAllBuyers = () => { try { setAllBuyers(JSON.parse(localStorage.getItem("krossford_b2b_buyers") || "[]")); } catch { setAllBuyers([]); } };
+
+  const loadAllBuyers = async (code: string) => {
+    try {
+      const r = await callB2BApi({ action: "list", adminCode: code });
+      if (r.ok) {
+        setAllBuyers(r.buyers || []);
+        return true;
+      }
+      setAdminError(r.error || "Wrong Admin Code.");
+      return false;
+    } catch {
+      setAdminError("Connection failed. Try again.");
+      return false;
+    }
+  };
 
   useEffect(() => {
     if (searchParams.get("admin") === "1") setIsAdminView(true);
-    loadAllBuyers();
     try {
       const s = localStorage.getItem("krossford_b2b_session");
       if (s) {
         const sess = JSON.parse(s);
-        const buyers = JSON.parse(localStorage.getItem("krossford_b2b_buyers") || "[]");
-        const current = buyers.find((b: any) => b.email?.toLowerCase() === sess.email?.toLowerCase());
-        if (!current || current.status !== "approved") { localStorage.removeItem("krossford_b2b_session"); setBuyer(null); return; }
+        // Session sirf display ke liye hai - status hamesha Sheet se check hoga login pe
         setBuyer(sess);
       }
     } catch {}
@@ -171,20 +197,22 @@ function B2BPageInner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formData.country]);
 
-  // --- LOGIN WITH EMAIL + APNA PASSWORD - 【entity-FACEBOOK¦canonical_name=Facebook】 JAISA ---
-  const handleLogin = (e: React.FormEvent) => {
+  // --- LOGIN WITH EMAIL + APNA PASSWORD - GOOGLE SHEET SE CHECK ---
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError("");
+    setLoginLoading(true);
     try {
-      const buyers = JSON.parse(localStorage.getItem("krossford_b2b_buyers") || "[]");
-      const found = buyers.find((b: any) => b.email?.toLowerCase() === loginEmail.trim().toLowerCase() && b.password === loginPass.trim());
-      if (!found) { setLoginError("Wrong Email or Password. Please check and try again."); return; }
-      if (found.status === "blocked") { setLoginError("Your B2B account is BLOCKED. Please contact KROSSFORD on 【entity-WhatsApp¦canonical_name=WhatsApp】."); return; }
-      if (found.status === "pending") { setLoginError("Your request is PENDING approval. KROSSFORD will approve you soon — please wait for WhatsApp / Email confirmation."); return; }
-      if (found.status !== "approved") { setLoginError("Your request is PENDING approval. Please wait."); return; }
+      const r = await callB2BApi({ action: "login", email: loginEmail.trim(), password: loginPass.trim() });
+      if (!r.ok) { setLoginError(r.error || "Wrong Email or Password. Please check and try again."); setLoginLoading(false); return; }
+      const found = r.buyer;
+      if (found.status === "blocked") { setLoginError("Your B2B account is BLOCKED. Please contact KROSSFORD on WhatsApp."); setLoginLoading(false); return; }
+      if (found.status === "pending") { setLoginError("Your request is PENDING approval. KROSSFORD will approve you soon — please wait for WhatsApp / Email confirmation."); setLoginLoading(false); return; }
+      if (found.status !== "approved") { setLoginError("Your request is PENDING approval. Please wait."); setLoginLoading(false); return; }
       localStorage.setItem("krossford_b2b_session", JSON.stringify(found));
       setBuyer(found);
     } catch { setLoginError("Login failed. Try again."); }
+    setLoginLoading(false);
   };
 
   const handleLogout = () => {
@@ -194,19 +222,22 @@ function B2BPageInner() {
     setLoginPass("");
   };
 
-  // --- ADMIN UNLOCK + APPROVE / BLOCK ---
-  const handleAdminUnlock = (e: React.FormEvent) => {
+  // --- ADMIN UNLOCK + APPROVE / BLOCK - GOOGLE SHEET SE ---
+  const handleAdminUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (adminCodeInput.trim() === ADMIN_CODE) { setAdminUnlocked(true); setAdminError(""); loadAllBuyers(); }
-    else setAdminError("Wrong Admin Code.");
+    setAdminError("");
+    setAdminLoading(true);
+    const ok = await loadAllBuyers(adminCodeInput.trim());
+    if (ok) setAdminUnlocked(true);
+    setAdminLoading(false);
   };
-  const updateBuyerStatus = (email: string, status: "approved" | "blocked") => {
+
+  const updateBuyerStatus = async (email: string, status: "approved" | "blocked") => {
     try {
-      const buyers = JSON.parse(localStorage.getItem("krossford_b2b_buyers") || "[]");
-      const updated = buyers.map((b: any) => (b.email?.toLowerCase() === email.toLowerCase() ? { ...b, status } : b));
-      localStorage.setItem("krossford_b2b_buyers", JSON.stringify(updated));
-      loadAllBuyers();
-    } catch {}
+      const r = await callB2BApi({ action: "setStatus", adminCode: adminCodeInput.trim(), email, status });
+      if (r.ok) await loadAllBuyers(adminCodeInput.trim());
+      else setAdminError(r.error || "Update failed.");
+    } catch { setAdminError("Connection failed."); }
   };
 
   const handleGetQuote = (p: (typeof B2B_PRODUCTS)[number]) => {
@@ -223,27 +254,37 @@ function B2BPageInner() {
     return formData.productType;
   };
 
-  // --- SIGNUP - BUYER APNA PASSWORD KHUD BANAYEGA - PENDING ---
+  // --- SIGNUP - BUYER APNA PASSWORD KHUD BANAYEGA - GOOGLE SHEET ME PENDING ---
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const finalProduct = getFinalProduct();
-    const newBuyer = {
-      name: formData.yourName,
-      company: formData.companyName,
-      email: formData.businessEmail.toLowerCase().trim(),
-      password: formData.password,
-      phone: formData.phone,
-      country: formData.country,
-      status: "pending",
-      createdAt: Date.now(),
-    };
-    try {
-      const buyers = JSON.parse(localStorage.getItem("krossford_b2b_buyers") || "[]");
-      if (buyers.some((b: any) => b.email?.toLowerCase() === newBuyer.email)) { alert("This Email is already registered. Please Login with your Email + Password."); return; }
-      buyers.push(newBuyer);
-      localStorage.setItem("krossford_b2b_buyers", JSON.stringify(buyers));
-    } catch {}
 
+    // 1) PEHLE GOOGLE SHEET ME SAVE - CENTRAL SYSTEM
+    try {
+      const r = await callB2BApi({
+        action: "signup",
+        email: formData.businessEmail.toLowerCase().trim(),
+        password: formData.password,
+        name: formData.yourName,
+        company: formData.companyName,
+        phone: formData.phone,
+        country: formData.country,
+        product: finalProduct,
+        quantity: formData.quantity,
+        whiteLabel: formData.whiteLabel,
+        message: `${formData.message || ""} | Alt Phone: ${formData.altPhone || "Not given"} | Logo: ${logoFile ? logoFile.name : "Not uploaded"}`,
+      });
+      if (!r.ok) {
+        alert(r.error || "Signup failed. Please try again.");
+        return;
+      }
+    } catch (err) {
+      console.error("B2B SHEET SIGNUP FAILED:", err);
+      alert("Connection failed. Please try again.");
+      return;
+    }
+
+    // 2) PHIR EMAIL VIA /api/lead (pehle jaisa)
     let emailOk = false;
     try {
       const qtyNum = parseInt(formData.quantity.replace(/[^0-9]/g, ""), 10) || 100;
@@ -266,7 +307,7 @@ function B2BPageInner() {
             product: finalProduct,
             quantity: String(qtyNum),
             total: 0,
-            message: `B2B Signup - PENDING APPROVAL\n\nName: ${formData.yourName}\nCompany: ${formData.companyName}\nEmail: ${formData.businessEmail}\nPhone: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\nProduct: ${finalProduct}\nQuantity: ${formData.quantity}\nWhite Label: ${formData.whiteLabel}\nLogo: ${logoFile ? logoFile.name : "Not uploaded"}\n\nMessage:\n${formData.message || "Not given"}`,
+            message: `B2B Signup - PENDING APPROVAL (Google Sheet)\n\nName: ${formData.yourName}\nCompany: ${formData.companyName}\nEmail: ${formData.businessEmail}\nPhone: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\nProduct: ${finalProduct}\nQuantity: ${formData.quantity}\nWhite Label: ${formData.whiteLabel}\nLogo: ${logoFile ? logoFile.name : "Not uploaded"}\n\nMessage:\n${formData.message || "Not given"}`,
             items: [{ title: finalProduct, quantity: qtyNum, notes: `White Label: ${formData.whiteLabel} | ${formData.message || ""}` }],
             paymentTerms: "Wholesale: 50% Advance, 50% Before Dispatch",
             shippingMethod: "FOB Standard, CIF on request - Incoterms 2020",
@@ -305,7 +346,7 @@ function B2BPageInner() {
     });
   };
 
-  // --- ADMIN PANEL - SIRF TUMHARE LIYE ---
+  // --- ADMIN PANEL - SIRF TUMHARE LIYE - GOOGLE SHEET SE ---
   if (isAdminView) {
     return (
       <main className="bg-black text-white min-h-screen py-16 px-6 sm:px-12">
@@ -313,14 +354,14 @@ function B2BPageInner() {
           <div className="text-center space-y-2">
             <p className="text-xs tracking-widest uppercase text-[#D4AF37] font-bold">KROSSFORD B2B — Admin Approval</p>
             <h1 className="text-2xl sm:text-3xl uppercase tracking-wider">Approve B2B Buyers</h1>
-            <p className="text-xs text-zinc-400">Sirf tumhare liye. Is link ko kisi buyer ko mat bhejo.</p>
+            <p className="text-xs text-zinc-400">Sirf tumhare liye. Is link ko kisi buyer ko mat bhejo. Buyers Google Sheet me save hote hain — mobile + laptop dono pe same list dikhegi.</p>
           </div>
           {!adminUnlocked ? (
             <form onSubmit={handleAdminUnlock} className="bg-zinc-950 border border-[#D4AF37]/40 rounded-xl p-6 space-y-4 max-w-md mx-auto">
               <label className="text-xs uppercase text-zinc-300">Admin Code *</label>
               <input type="password" value={adminCodeInput} onChange={(e) => setAdminCodeInput(e.target.value)} placeholder="Admin Code" required className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm focus:border-[#D4AF37] focus:outline-none" />
               {adminError && <p className="text-xs text-red-400 text-center">{adminError}</p>}
-              <button type="submit" className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3 rounded hover:bg-[#E8C15A]">Unlock Admin Panel →</button>
+              <button type="submit" disabled={adminLoading} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3 rounded hover:bg-[#E8C15A]">{adminLoading ? "Checking..." : "Unlock Admin Panel →"}</button>
             </form>
           ) : (
             <div className="space-y-4">
@@ -335,6 +376,7 @@ function B2BPageInner() {
                 <div key={b.email} className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-2">
                   <div className="flex flex-wrap justify-between gap-2"><p className="text-sm font-bold">{b.company || b.name}</p><span className={`text-xs px-2 py-1 rounded ${b.status === "pending" ? "bg-yellow-500/20 text-yellow-300" : b.status === "approved" ? "bg-green-500/20 text-green-300" : "bg-red-500/20 text-red-300"}`}>{(b.status || "pending").toUpperCase()}</span></div>
                   <p className="text-xs text-zinc-400">Name: {b.name} • Email: {b.email} • Phone: {b.phone || "Not given"} • Country: {b.country}</p>
+                  <p className="text-xs text-zinc-400">Product: {b.product} • Qty: {b.quantity} • White-Label: {b.whiteLabel}</p>
                   <p className="text-xs text-zinc-500">Buyer apne Email + apne Password se login karega. Tumhe ID bhejne ki zaroorat nahi — bas Approve karo aur "Approved" ka message bhej do.</p>
                   <div className="flex flex-wrap gap-2 pt-1">
                     <button onClick={() => updateBuyerStatus(b.email, "approved")} className="bg-green-600 text-white text-xs font-bold px-4 py-2 rounded hover:bg-green-500">✓ Approve</button>
@@ -364,7 +406,6 @@ function B2BPageInner() {
             <button onClick={handleLogout} className="mt-3 border border-zinc-700 text-xs px-4 py-2 rounded hover:border-[#D4AF37] hover:text-[#D4AF37]">Logout</button>
           </div>
 
-          {/* TRUST STRIP - LOGGED IN */}
           <div className="bg-zinc-950 border border-[#D4AF37]/40 rounded-xl p-5 text-center space-y-2">
             <p className="text-sm font-bold text-[#D4AF37]">Pehle Sample, Phir Bulk.</p>
             <p className="text-xs text-zinc-400 leading-relaxed">Bulk tabhi shuru hoga jab sample approve ho. Dispatch se pehle tumhe production + QC photos / video milenge. Tumhari approval ke baghair dispatch nahi hoga.</p>
@@ -418,7 +459,6 @@ function B2BPageInner() {
           </div>
         </div>
 
-        {/* 4-STEP PROCESS */}
         <div className="space-y-4">
           <h2 className="text-center text-lg uppercase tracking-widest">How Bulk Order Works — 4 Clear Steps</h2>
           <p className="text-center text-xs text-zinc-400">Koi chhupa hua step nahi. Har step pe tumhe pata hoga paisa kahan hai aur maal kahan hai.</p>
@@ -434,7 +474,6 @@ function B2BPageInner() {
           </div>
         </div>
 
-        {/* WHAT YOU GET BEFORE BULK */}
         <div className="bg-zinc-950 border border-[#D4AF37]/40 rounded-xl p-6 space-y-4">
           <h2 className="text-center text-lg uppercase tracking-widest">Bulk Se Pehle Tumhe Kya Milega</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -447,7 +486,6 @@ function B2BPageInner() {
           </div>
         </div>
 
-        {/* WHAT WE WILL NOT DO */}
         <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-6 space-y-4">
           <h2 className="text-center text-lg uppercase tracking-widest">Hum Kya NAHI Karenge</h2>
           <p className="text-center text-xs text-zinc-400">Apni limit khud batana hi sabse bara trust hai.</p>
@@ -459,7 +497,6 @@ function B2BPageInner() {
           <p className="text-center text-xs text-zinc-500 leading-relaxed">Sample / Small Orders: Courier — Standard, Express or Economy, Buyer chooses. Our responsibility is shipment from Pakistan only. VAT / Customs / Duty + clearance in your country is Buyer&apos;s responsibility. All terms confirmed in writing before dispatch.</p>
         </div>
 
-        {/* LOGIN - EMAIL + APNA PASSWORD - FACEBOOK JAISA */}
         <div className="bg-zinc-950 border border-[#D4AF37]/40 rounded-xl p-8 max-w-md mx-auto space-y-4">
           <h2 className="text-center text-lg uppercase tracking-widest">B2B Buyer Login</h2>
           <p className="text-center text-xs text-zinc-400">Facebook jaisa simple login — apne Email + apne Password se login karo. Naye ho? Neeche Signup karo.</p>
@@ -467,7 +504,7 @@ function B2BPageInner() {
             <div><label className="text-xs uppercase text-zinc-300">Email *</label><input type="email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} placeholder="you@company.com" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm focus:border-[#D4AF37] focus:outline-none" /></div>
             <div><label className="text-xs uppercase text-zinc-300">Password *</label><input type="password" value={loginPass} onChange={(e) => setLoginPass(e.target.value)} placeholder="Your Password" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm focus:border-[#D4AF37] focus:outline-none" /></div>
             {loginError && <p className="text-xs text-red-400 text-center">{loginError}</p>}
-            <button type="submit" className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3.5 rounded hover:bg-[#E8C15A]">Login →</button>
+            <button type="submit" disabled={loginLoading} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3.5 rounded hover:bg-[#E8C15A]">{loginLoading ? "Checking..." : "Login →"}</button>
           </form>
           <button onClick={() => setShowRequest(!showRequest)} className="w-full text-center text-xs underline text-[#D4AF37]">{showRequest ? "Hide Signup Form" : "No Account Yet? Create B2B Account →"}</button>
         </div>
@@ -483,7 +520,7 @@ function B2BPageInner() {
 
         {showRequest && !submitted && (
           <form ref={formRef} onSubmit={handleSubmit} className="bg-zinc-950 border border-zinc-800 rounded-xl p-8 space-y-6 scroll-mt-24">
-            <h3 className="text-center text-sm uppercase tracking-widest">Create B2B Account — Jaise 【entity-Facebook¦canonical_name=Facebook】 Pe Banate Ho</h3>
+            <h3 className="text-center text-sm uppercase tracking-widest">Create B2B Account — Jaise Facebook Pe Banate Ho</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-2"><label className="text-xs uppercase text-zinc-300">Your Name *</label><input type="text" required placeholder="Your Full Name" value={formData.yourName} onChange={(e) => setFormData({ ...formData, yourName: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-xs text-white focus:border-[#D4AF37] focus:outline-none" /></div>
               <div className="space-y-2"><label className="text-xs uppercase text-zinc-300">Company Name *</label><input type="text" required placeholder="Your Company Name" value={formData.companyName} onChange={(e) => setFormData({ ...formData, companyName: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-xs text-white focus:border-[#D4AF37] focus:outline-none" /></div>
