@@ -1,3 +1,8 @@
+// FOLDER: app/b2b
+// FILE: page.tsx - KROSSFORD B2B / WHOLESALE - TRUST-FIRST - UPDATED 2026-12-09
+// TRUST-FIRST 2026-12-09: Hero "Pehle Sample, Phir Bulk" + 4-Step Process + What You Get Before Bulk + What We Will NOT Do — login / form / ID-password system SAME hai, kuch delete nahi kiya.
+// FIX 2026-12-09: "Shop Retail - 1 Piece" -> "Shop Retail - $99.99 Minimum". "Login To Wholesale Prices" -> "Login To Wholesale Quotation" (andar price nahi, quotation hai).
+// LOCKED: No guessed prices - Price only on Written Quotation. Order only after Written Quotation + Sample Approval + Written Confirmation. B2B login is enquiry/quotation only, never payment/order confirmation. No fake reviews, no fake certificates, no "guaranteed / lifetime / 24/7 / cheapest".
 "use client";
 
 import { useState, useRef, useEffect, Suspense } from "react";
@@ -58,6 +63,28 @@ const B2B_PRODUCTS = [
     quantity: "100",
     unit: "Pcs",
   },
+];
+
+// TRUST-FIRST CONTENT - No fake claims, only real process
+const TRUST_STEPS = [
+  { no: "1", title: "Enquiry", desc: "Tum design, logo, colour aur quantity bhejo. Hum Written Quotation denge — price, MOQ, timeline sab likhit me.", tag: "No payment here" },
+  { no: "2", title: "Sample First", desc: "Paid sample banta hai. Tum photo / video dekho ya physical sample approve karo. Bulk tabhi aage badhega jab sample approve ho.", tag: "Sample Approved = Green Signal" },
+  { no: "3", title: "Written Confirmation", desc: "Sample approve hone ke baad Written Confirmation hoti hai. Uske baad hi 50% Advance. Zubani baat pe koi order nahi.", tag: "50% Advance + 50% Before Dispatch" },
+  { no: "4", title: "Production + QC", desc: "30-45 Working Days After Order Confirmation (Sample Approved). Dispatch se pehle tumhe production + QC photos / video milenge.", tag: "Tumhari approval ke baghair dispatch nahi" },
+];
+const BEFORE_BULK = [
+  { title: "Written Quotation", desc: "Price, MOQ, material, colour, timeline — sab likhit me. Koi guess price nahi." },
+  { title: "Approved Sample", desc: "Jo sample approve hoga, bulk usi jaisa banega. Same material, same colour, same stitching." },
+  { title: "QC Photos / Video", desc: "Dispatch se pehle tum apna maal dekh lo. Koi defect ho to dispatch se pehle bataya jayega." },
+  { title: "Clear Export Terms", desc: "FOB (Standard), Incoterms 2020. CIF on request. Export via Pakistan Single Window through licensed clearing agent / freight forwarder." },
+];
+const WILL_NOT = [
+  "Koi guess price nahi denge",
+  "Sample approve hue baghair bulk shuru nahi karenge",
+  "Tumhara design / logo kisi aur buyer ko nahi denge",
+  "Koi “guaranteed” ya “lifetime” waada nahi karenge",
+  "Tumhari price list me interfere nahi karenge",
+  "Koi hidden charges nahi — delivery charges payment se pehle likhit me confirm honge",
 ];
 
 // SECURITY NOTE: Ye localStorage wala B2B login sirf enquiry / demo ke liye hai - Real secure login nahi hai.
@@ -281,6 +308,12 @@ function B2BPageInner() {
             <button onClick={handleLogout} className="mt-3 border border-zinc-700 text-xs px-4 py-2 rounded hover:border-[#D4AF37] hover:text-[#D4AF37]">Logout</button>
           </div>
 
+          {/* TRUST STRIP - LOGGED IN */}
+          <div className="bg-zinc-950 border border-[#D4AF37]/40 rounded-xl p-5 text-center space-y-2">
+            <p className="text-sm font-bold text-[#D4AF37]">Pehle Sample, Phir Bulk.</p>
+            <p className="text-xs text-zinc-400 leading-relaxed">Bulk tabhi shuru hoga jab sample approve ho. Dispatch se pehle tumhe production + QC photos / video milenge. Tumhari approval ke baghair dispatch nahi hoga.</p>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {B2B_PRODUCTS.map((p) => {
               const qty = qtyMap[p.name] ?? Number(p.quantity);
@@ -313,19 +346,61 @@ function B2BPageInner() {
     );
   }
 
-  // --- IF NOT LOGGED IN - ONLY LOGIN + REQUEST ACCESS, NO PRICES ---
+  // --- IF NOT LOGGED IN - TRUST FIRST, THEN LOGIN + REQUEST ACCESS, NO PRICES ---
   return (
     <main className="bg-black text-white min-h-screen py-16 px-6 sm:px-12">
       <div className="max-w-5xl mx-auto space-y-10">
         <div className="text-center space-y-3 border-b border-zinc-800 pb-8">
           <span className="text-xs tracking-widest uppercase text-[#D4AF37] font-bold">KROSSFORD B2B Portal</span>
-          <h1 className="text-3xl sm:text-4xl tracking-wider uppercase" style={{ fontFamily: "var(--font-brand)" }}>Wholesale &amp; Custom Production</h1>
+          <h1 className="text-3xl sm:text-4xl tracking-wider uppercase" style={{ fontFamily: "var(--font-brand)" }}>Pehle Sample, Phir Bulk.</h1>
           <p className="text-xs text-zinc-400 tracking-widest uppercase max-w-xl mx-auto">Wholesale access is by approval only. For serious bulk buyers only.</p>
+          <p className="text-sm text-zinc-300 leading-relaxed max-w-2xl mx-auto">Bulk me sabse bara darr ye hota hai: “Advance de diya, maal kharab aa gaya to?” Isliye KROSSFORD me bulk ka order sample approve hone ke baad hi shuru hota hai. Tum pehle dekho, phir decide karo.</p>
           <p className="text-xs text-[#D4AF37]">Sample Before Bulk • 50% Advance - 50% Before Dispatch</p>
           <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-4 mt-4">
             <p className="text-xs text-zinc-300">Need Just 1 Piece? Retail price on Shop - No need to fill this form.</p>
-            <a href="/shop" className="inline-block mt-2 bg-[#D4AF37] text-black text-xs font-bold uppercase tracking-widest px-5 py-2.5 rounded hover:bg-[#E8C15A]">Shop Retail - 1 Piece →</a>
+            <a href="/shop" className="inline-block mt-2 bg-[#D4AF37] text-black text-xs font-bold uppercase tracking-widest px-5 py-2.5 rounded hover:bg-[#E8C15A]">Shop Retail - $99.99 Minimum →</a>
           </div>
+        </div>
+
+        {/* 4-STEP PROCESS */}
+        <div className="space-y-4">
+          <h2 className="text-center text-lg uppercase tracking-widest">How Bulk Order Works — 4 Clear Steps</h2>
+          <p className="text-center text-xs text-zinc-400">Koi chhupa hua step nahi. Har step pe tumhe pata hoga paisa kahan hai aur maal kahan hai.</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {TRUST_STEPS.map((s) => (
+              <div key={s.no} className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-2">
+                <p className="text-[#D4AF37] text-2xl font-bold">{s.no}</p>
+                <p className="text-sm uppercase tracking-wider">{s.title}</p>
+                <p className="text-xs text-zinc-400 leading-relaxed">{s.desc}</p>
+                <p className="text-xs font-bold text-[#D4AF37] uppercase tracking-wider">{s.tag}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* WHAT YOU GET BEFORE BULK */}
+        <div className="bg-zinc-950 border border-[#D4AF37]/40 rounded-xl p-6 space-y-4">
+          <h2 className="text-center text-lg uppercase tracking-widest">Bulk Se Pehle Tumhe Kya Milega</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {BEFORE_BULK.map((b) => (
+              <div key={b.title} className="border border-zinc-800 rounded-lg p-3 space-y-1.5">
+                <p className="text-xs uppercase tracking-widest text-[#D4AF37] font-bold">{b.title}</p>
+                <p className="text-xs text-zinc-400 leading-relaxed">{b.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* WHAT WE WILL NOT DO */}
+        <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-6 space-y-4">
+          <h2 className="text-center text-lg uppercase tracking-widest">Hum Kya NAHI Karenge</h2>
+          <p className="text-center text-xs text-zinc-400">Apni limit khud batana hi sabse bara trust hai.</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {WILL_NOT.map((w) => (
+              <div key={w} className="border border-zinc-800 rounded-lg px-3 py-3 text-center"><p className="text-xs leading-relaxed">✕ {w}</p></div>
+            ))}
+          </div>
+          <p className="text-center text-xs text-zinc-500 leading-relaxed">Sample / Small Orders: Courier — Standard, Express or Economy, Buyer chooses. Our responsibility is shipment from Pakistan only. VAT / Customs / Duty + clearance in your country is Buyer&apos;s responsibility. All terms confirmed in writing before dispatch.</p>
         </div>
 
         {/* LOGIN - SYSTEM GENERATED ID / PASSWORD */}
@@ -336,7 +411,7 @@ function B2BPageInner() {
             <div><label className="text-xs uppercase text-zinc-300">Buyer ID *</label><input value={loginId} onChange={(e) => setLoginId(e.target.value)} placeholder="e.g. KROSS-B2B-1234" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm focus:border-[#D4AF37] focus:outline-none" /></div>
             <div><label className="text-xs uppercase text-zinc-300">Password *</label><input type="password" value={loginPass} onChange={(e) => setLoginPass(e.target.value)} placeholder="8 character password" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm focus:border-[#D4AF37] focus:outline-none" /></div>
             {loginError && <p className="text-xs text-red-400 text-center">{loginError}</p>}
-            <button type="submit" className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3.5 rounded hover:bg-[#E8C15A]">Login To Wholesale Prices →</button>
+            <button type="submit" className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3.5 rounded hover:bg-[#E8C15A]">Login To Wholesale Quotation →</button>
           </form>
           <button onClick={() => setShowRequest(!showRequest)} className="w-full text-center text-xs underline text-[#D4AF37]">{showRequest ? "Hide Request Form" : "No ID Yet? Request Wholesale Access →"}</button>
         </div>
