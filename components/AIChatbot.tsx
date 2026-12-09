@@ -56,11 +56,11 @@ export default function AIChatbot() {
     if (lower.includes("b2c") || lower.includes("single")) return `Single-piece orders are available, with delivery via fastest delivery.`;
     if (lower.includes("sample")) return "Paid samples are available. If you place an order, the sample price will be applied to your order.";
     if (lower.includes("shipment") || lower.includes("delivery") || lower.includes("shipping") || lower.includes("total") || lower.includes("courier")) return "Shipping and delivery charges are confirmed based on your country and are not included in the product price. Your tracking number will be shared after dispatch. Estimated Total: 12-17 Working Days.";
-    if (lower.includes("custom") || lower.includes("engrav") || lower.includes("logo") || lower.includes("design") || lower.includes("photo") || lower.includes("image") || lower.includes("glove")) return `Thanks for your design! For ${q}, custom names, engraving, and logos are available. Extra charges may apply and will be confirmed with your order. You can also send the design on WhatsApp.`;
+    if (lower.includes("custom") || lower.includes("engrav") || lower.includes("logo") || lower.includes("design") || lower.includes("photo") || lower.includes("image") || lower.includes("glove")) return `Thanks for your design! For ${q}, custom names, engraving, and logos are available. Extra charges may apply and will be confirmed with your order. You can also send the design on 【entity-WhatsApp¦canonical_name=WhatsApp】.`;
     if (lower.includes("payment") || lower.includes("pay")) return "Payment details will be shared on WhatsApp after your order is confirmed. Payments are secure and protected.";
     const found = products.find(p => lower.includes(p.name.toLowerCase().split(" ")[0]));
     if (found) return `${found.name} - $${found.price} - ${found.description || found.category}. Select a colour and add it to your cart.`;
-    return "You can select a product from the Shop page and check out, or place an order on WhatsApp. Would you like information about pricing, wholesale orders, samples, or shipping?";
+    return "You can select a product from the Shop page and check out, or place an order on 【entity-WhatsApp¦canonical_name=WhatsApp】. Would you like information about pricing, wholesale orders, samples, or shipping?";
   };
 
   const handleSend = async () => {
@@ -98,19 +98,19 @@ export default function AIChatbot() {
     <>
       {!isOpen && (
         // SINGLE SOURCE - WhatsApp + AI SIRF YAHAN - page.tsx me dobara mat lagana
-        // FIXED: Mobile + Laptop dono pe same safe position - bottom-4, footer se takrayega nahi
-        <div className="fixed right-3 bottom-4 sm:right-4 sm:bottom-4 z-50 flex flex-col items-end gap-2">
-          <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className="w-11 h-11 sm:w-12 sm:h-12 bg-green-500 rounded-full flex items-center justify-center text-sm font-bold shadow-lg border-2 border-white shrink-0" title="Chat on WhatsApp - +92303 0006759">
+        // FIXED 2026-12-09: Option A - Chhote + Locked bottom-right, cards ke upar nahi chadhenge
+        <div className="fixed right-3 bottom-3 sm:right-4 sm:bottom-4 z-50 flex flex-col items-end gap-1.5">
+          <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className="w-10 h-10 sm:w-11 sm:h-11 bg-[#25D366] rounded-full flex items-center justify-center text- font-bold shadow-lg border-2 border-white shrink-0" title="Chat on WhatsApp - +92303 0006759">
             WA
           </a>
-          <button onClick={() => setIsOpen(true)} className="bg-black text-white px-3 py-2 rounded-full shadow-lg text-xs font-bold border border-zinc-700 whitespace-nowrap shrink-0">
+          <button onClick={() => setIsOpen(true)} className="bg-black text-white px-2.5 py-1.5 rounded-full shadow-lg text- font-bold border border-zinc-700 whitespace-nowrap shrink-0">
             💬 Ask Krossford AI
           </button>
         </div>
       )}
       {isOpen && (
-        // CHAT BOX FIXED 2026-12-08: Tooti hui w- / h- class theek ki - Ab width/height poori hai - Mobile pe screen se bahar nahi jayega
-        <div className="fixed right-3 bottom-4 z-50 w-[calc(100vw-24px)] sm:w- max-w-[calc(100vw-24px)] h- max-h-[calc(100dvh-32px)] bg-white rounded-xl shadow-2xl flex flex-col overflow-hidden border">
+        // CHAT BOX FIXED 2026-12-09: Tooti hui w- / h- class theek ki - Mobile: full width - 24px, Laptop: 380px fixed, Height: 520px fixed
+        <div className="fixed right-3 bottom-3 sm:right-4 sm:bottom-4 z-50 w-[calc(100vw-24px)] sm:w- max-w-[calc(100vw-24px)] h- max-h-[calc(100dvh-24px)] bg-white rounded-xl shadow-2xl flex flex-col overflow-hidden border">
           <div className="bg-black text-white p-3 flex justify-between items-center gap-2 min-w-0">
             <div className="min-w-0">
               <p className="text-sm font-bold truncate">KROSSFORD AI Assistant</p>
