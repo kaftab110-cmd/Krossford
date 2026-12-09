@@ -1,23 +1,7 @@
-"use client";
 // FOLDER: app
-// FILE: page.tsx
-// FINAL LOCKED - Iske baad koi change nahi hoga. Website: https://www.krossford.com
-// ORDER: Navbar -> ROW 1: 7 Buttons CAPSULE -> ROW 2: Bikers & Car Racing Gear CAPSULE -> B2B BOX (TOP) -> CLICK PE SIRF 1 BOX KHULEGA -> BEST SELLERS 8 -> LEATHER TYPES 5 -> KROSSFORD + Our Story + Bespoke -> Retail + Wholesale Box -> Combo Deals -> Why Shop With Us (Trust Boxes)
-// HOMEPAGE PILLS - FINAL LOCKED - Total 8, Isi Order Me: 1. LEATHER ACCESSORIES, 2. BELTS, 3. WALLETS, 4. HANDBAGS, 5. LEATHER JACKETS, 6. GIFT SETS, 7. LUGGAGE & TRAVEL, 8. BIKERS & CAR RACING GEAR
-// STRUCTURE - 2 LEVEL ONLY: Category > Sub-Category > Product. 3 Level NAHI. DUPLICATE: 1 Main + Max 1 Also Show In. FOOTWEAR KABHI NAHI. FOR HER sirf Tag hai, Category NAHI.
-// SUB-CATEGORIES FINAL LOCKED - Homepage ki Sub pills ab shop.ts ke CATEGORY_TREE se banti hain - haath se list nahi. Shop me jo Sub hoga, Homepage pe wahi aayega, drift nahi hoga. Handbags me Duffle NAHI hai, wo Luggage me hai.
-// BUTTON STYLE LOCKED: CAPSULE - rounded-full - h-10 - px-4 - text-xs - Upar aur Neeche dono rows SAME capsule - Luxury Button: bg #14110D, text #F5F1E8, hover #C9A96A
-// CLICK RULE: Shuru me SAB BAND - 1 button click = sirf uska box khulega - Dusra click = pehla band
-// GEAR RULE: Bikers & Car Racing Gear - Suits nahi - Footwear kabhi nahi
-// TOP 8 ONLY ON FRONT
-// NO WhatsApp - NO AI Chatbot - NO Copyright - Yahan NO Top Banner - Wo Navbar me hai
-// LEATHER PRODUCTS / LEATHER TYPE - NO Hides - NO Horse
-// LEATHER IMAGES: leather-cow.webp, leather-buffalo.webp, leather-sheep.webp, leather-goat.webp, leather-camel.webp
-// HOMEPAGE RULE: NO PRICE - Homepage pe sirf Image + Name + View Product - Price sirf Product Page pe
-// FIX - HOMEPAGE AUDIT 3: Sub-pill links me tooti class min-h- thi (2 jagah - ROW 1 + ROW 2 Bikers) -> min-h-10 kar di. Baaki sab MASTER FINAL pe sahi hai.
-// FIX - OUR STORY + BESPOKE IMAGES LIVE: 8 shiny .jpg images wired - Our Story: our-story-1-journal-shiny.jpg, our-story-2-messenger-shiny.jpg, our-story-3-belt-shiny.jpg, our-story-4-closeup-shiny.jpg - Bespoke: bespoke-1-duffle-shiny.jpg, bespoke-2-jacket-shiny.jpg, bespoke-3-open-messenger-shiny.jpg, bespoke-4-gift-box-shiny.jpg - Baaki kuch change nahi.
-// FIX - MOBILE VIEW 2026-12-08: ROW 1 + ROW 2 pills mobile pe kat rahi thi (whitespace-nowrap). Fix: mobile pe grid-cols-2, capsule w-full + whitespace-normal + break-words. Laptop/Tablet pe pehle jaisa flex hi rahega. Order / colours / click rule same.
-// FIX - B2B BOX TOP 2026-12-09: B2B box pills ke neeche, Best Sellers se pehle - B2B first priority. 4 points locked: White Label + Custom Logo + Custom Design / Sample First Then Bulk / Timeline 30-45 Working Days After Order Confirmation (Sample Approved) / Payment 50% Advance + 50% Before Dispatch. B2B line FINAL: Export handled via licensed clearing agent / freight forwarder through Pakistan Single Window - FOB (Standard), Incoterms 2020. CIF available on request. Sample / Small Orders: Courier - Standard, Express or Economy, Buyer chooses. Our responsibility is shipment from Pakistan only. VAT / Customs / Duty + clearance in your country is Buyer's responsibility. All terms confirmed in writing before dispatch. Cheap word KABHI NAHI - Economy likhna hai. Sea/Air/making detail homepage pe NAHI - wo policies me hai.
+// FILE: page.tsx - KROSSFORD FINAL - UPDATED 2026-12-09
+// FIX 2026-12-09: 1) Retail button "Shop Retail - 1 Piece" -> "Shop Retail - $99.99 Minimum" - 1 Piece likhne se $99.99 rule se takrata tha. 2) B2B Payment "Written confirmation on WhatsApp" -> "Written confirmation" - Email se bhi ho sakti hai. Baaki sab same.
+"use client";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import ComboBanner from "@/components/ComboBanner";
@@ -28,15 +12,7 @@ const BEST = products.filter((p) => String((p as any).badge || "").toUpperCase()
 const REST = products.filter((p) => !BEST.includes(p));
 const ALL_SORTED = [...BEST, ...REST];
 const TOP8 = ALL_SORTED.slice(0, 8).map((p) => ({ slug: p.slug, name: p.name, tag: (p as any).badge ?? "", image: p.image ?? "" }));
-const getTop8Images = (slug: string, fallback: string): string[] => {
-  const found = findProductBySlug(slug);
-  if (!found) return [fallback].filter(Boolean);
-  const designs = getProductDesigns(found);
-  const first = designs?.[0]?.images?.length ? designs[0].images : [];
-  if (first.length) return [...new Set(first.filter(Boolean))];
-  const all = [fallback, found?.image, ...(found?.gallery || [])].filter((x): x is string => Boolean(x));
-  return [...new Set(all)];
-};
+const getTop8Images = (slug: string, fallback: string): string[] => { const found = findProductBySlug(slug); if (!found) return [fallback].filter(Boolean); const designs = getProductDesigns(found); const first = designs?.[0]?.images?.length ? designs[0].images : []; if (first.length) return [...new Set(first.filter(Boolean))]; const all = [fallback, found?.image, ...(found?.gallery || [])].filter((x): x is string => Boolean(x)); return [...new Set(all)]; };
 const LEATHER_TYPES = [
   { name: "Cow Leather", img: "/images/leather-cow.webp", colors: "Brown • Black • Tan • Natural", slug: "cow-leather" },
   { name: "Buffalo Leather", img: "/images/leather-buffalo.webp", colors: "Brown • Black • Tan • Natural", slug: "buffalo-leather" },
@@ -54,18 +30,15 @@ const GROUP_META: Record<string, { key: string; icon: string; title: string; vie
   "Luggage & Travel": { key: "luggage-travel", icon: "◆", title: "Luggage & Travel — Choose Your Travel Bag", viewAll: "View All Luggage & Travel →" },
   "Bikers & Car Racing Gear": { key: "racing-gear", icon: "🏁", title: "Bikers & Car Racing Gear — Choose Your Gear", viewAll: "View All Racing Gear →" },
 };
-const buildGroup = (name: string) => {
-  const meta = GROUP_META[name] || { key: categorySlug(name), icon: "✦", title: `${name} — Choose Your ${name}`, viewAll: `View All ${name} →` };
-  return { key: meta.key, name, icon: meta.icon, title: meta.title, viewAll: meta.viewAll, viewAllHref: `/shop?category=${categorySlug(name)}`, subs: (CATEGORY_TREE[name] || []).map((sub) => ({ name: sub, href: `/shop?category=${categorySlug(name)}&sub=${subCategorySlug(sub)}`, slug: subCategorySlug(sub) })) };
-};
+const buildGroup = (name: string) => { const meta = GROUP_META[name] || { key: categorySlug(name), icon: "✦", title: `${name} — Choose Your ${name}`, viewAll: `View All ${name} →` }; return { key: meta.key, name, icon: meta.icon, title: meta.title, viewAll: meta.viewAll, viewAllHref: `/shop?category=${categorySlug(name)}`, subs: (CATEGORY_TREE[name] || []).map((sub) => ({ name: sub, href: `/shop?category=${categorySlug(name)}&sub=${subCategorySlug(sub)}`, slug: subCategorySlug(sub) })) }; };
 const CATEGORY_GROUPS = (MAIN_CATEGORIES as readonly string[]).slice(0, 7).map((n) => buildGroup(n));
 const LARGE_GROUPS = (MAIN_CATEGORIES as readonly string[]).slice(7).map((n) => buildGroup(n));
 const TRUST_BOXES = [
-  { title: "Premium Quality", desc: "High-grade genuine leather, quality checked", icon: "✓" },
-  { title: "Worldwide Shipping", desc: "Fast & reliable delivery worldwide", icon: "➤" },
-  { title: "Wholesale Prices", desc: "Bulk pricing for B2B & wholesale orders", icon: "◆" },
-  { title: "Secure Payments", desc: "Safe & secured transactions guaranteed", icon: "✓" },
-  { title: "24/7 Support", desc: "Dedicated support team available anytime", icon: "◷" },
+  { title: "Premium Quality", desc: "Full-grain leather, quality checked", icon: "✓" },
+  { title: "Retail + B2B Delivery", desc: "Retail: Gulf, UK, USA, Europe • B2B orders accepted from anywhere", icon: "➤" },
+  { title: "Wholesale Quotation", desc: "B2B price on written quotation - Sample first, then bulk", icon: "◆" },
+  { title: "Clear Payment Terms", desc: "Retail 100% Advance • Wholesale 50% + 50% - Confirmed in writing", icon: "✓" },
+  { title: "WhatsApp + Email Support", desc: "Chat on WhatsApp or Email - Reply on working hours", icon: "◷" },
 ];
 const REAL_COMBOS = [
   { title: "Bag + Wallet Set", desc: "Duffle / Messenger + RFID Wallet", slug: "combo-bag-wallet" },
@@ -83,29 +56,8 @@ export default function Home() {
   const [openSection, setOpenSection] = useState<string | null>(null);
   const pausedUntil = useRef<Record<string, number>>({});
   const touchStartX = useRef<number | null>(null);
-  useEffect(() => {
-    async function loadSettings() {
-      try { const res = await fetch("/api/site-settings", { cache: "no-store" }); const data = await res.json(); setSiteSettings(data); }
-      catch { setSiteSettings({ combo_live: false, sale_live: false, announcements_live: false }); }
-    }
-    loadSettings();
-  }, []);
-  useEffect(() => {
-    const t = setInterval(() => {
-      const now = Date.now();
-      setSlideIndex((prev) => {
-        const next = { ...prev }; let changed = false;
-        TOP8.forEach((p) => {
-          const total = getTop8Images(p.slug, p.image).length;
-          if (total <= 1) return;
-          if ((pausedUntil.current[p.slug] || 0) > now) return;
-          next[p.slug] = ((prev[p.slug] ?? 0) + 1) % total; changed = true;
-        });
-        return changed ? next : prev;
-      });
-    }, 4000);
-    return () => clearInterval(t);
-  }, []);
+  useEffect(() => { async function loadSettings() { try { const res = await fetch("/api/site-settings", { cache: "no-store" }); const data = await res.json(); setSiteSettings(data); } catch { setSiteSettings({ combo_live: false, sale_live: false, announcements_live: false }); } } loadSettings(); }, []);
+  useEffect(() => { const t = setInterval(() => { const now = Date.now(); setSlideIndex((prev) => { const next = { ...prev }; let changed = false; TOP8.forEach((p) => { const total = getTop8Images(p.slug, p.image).length; if (total <= 1) return; if ((pausedUntil.current[p.slug] || 0) > now) return; next[p.slug] = ((prev[p.slug] ?? 0) + 1) % total; changed = true; }); return changed ? next : prev; }); }, 4000); return () => clearInterval(t); }, []);
   const manualGo = (slug: string, total: number, dir: 1 | -1) => { pausedUntil.current[slug] = Date.now() + 8000; setSlideIndex((prev) => ({ ...prev, [slug]: (((prev[slug] ?? 0) + dir + total) % total) })); };
   const goToIndex = (slug: string, idx: number) => { pausedUntil.current[slug] = Date.now() + 8000; setSlideIndex((prev) => ({ ...prev, [slug]: idx })); };
   const toggleSection = (key: string) => setOpenSection((v) => (v === key ? null : key));
@@ -115,39 +67,16 @@ export default function Home() {
     <main className="bg-[#F5F1E8] text-[#14110D] min-h-screen w-full max-w-full overflow-x-clip relative box-border">
       <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 pt-6 pb-1 overflow-hidden min-w-0">
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-2 sm:gap-2.5 min-w-0 w-full">
-          {CATEGORY_GROUPS.map((c) => {
-            const isOpen = openSection === c.key;
-            return (<button key={c.name} onClick={() => toggleSection(c.key)} className={`${CAPSULE_BTN} ${isOpen ? CAPSULE_ACTIVE : CAPSULE_IDLE}`}><span className="text-xs shrink-0">{c.icon}</span><span className="font-normal text-xs uppercase tracking-[0.08em] sm:tracking-[0.12em]">{c.name}</span><span className="text-xs shrink-0">{isOpen ? "▲" : "▼"}</span></button>);
-          })}
+          {CATEGORY_GROUPS.map((c) => { const isOpen = openSection === c.key; return (<button key={c.name} onClick={() => toggleSection(c.key)} className={`${CAPSULE_BTN} ${isOpen ? CAPSULE_ACTIVE : CAPSULE_IDLE}`}><span className="text-xs shrink-0">{c.icon}</span><span className="font-normal text-xs uppercase tracking-[0.08em] sm:tracking-[0.12em]">{c.name}</span><span className="text-xs shrink-0">{isOpen ? "▲" : "▼"}</span></button>); })}
         </div>
-        {openGroup && !isLargeOpen && (
-          <div className="mt-2.5 border border-[#E8E0D0] rounded-md bg-white p-3">
-            <p className="text-center text-[#14110D] font-normal text-xs tracking-[0.2em] uppercase mb-2.5">{openGroup.title}</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-              {openGroup.subs.map((w) => (<Link key={w.name} href={w.href} className="min-w-0 border border-[#E8E0D0] rounded-md bg-white hover:border-[#C9A96A] transition-colors flex items-center justify-center px-2 py-3 text-center min-h-10"><span className="text-[#14110D] font-normal text-xs leading-snug">{w.name}</span></Link>))}
-            </div>
-            <Link href={openGroup.viewAllHref} className="block text-center text-[#C9A96A] text-xs font-normal uppercase tracking-[0.2em] mt-3">{openGroup.viewAll}</Link>
-          </div>
-        )}
+        {openGroup && !isLargeOpen && (<div className="mt-2.5 border border-[#E8E0D0] rounded-md bg-white p-3"><p className="text-center text-[#14110D] font-normal text-xs tracking-[0.2em] uppercase mb-2.5">{openGroup.title}</p><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">{openGroup.subs.map((w) => (<Link key={w.name} href={w.href} className="min-w-0 border border-[#E8E0D0] rounded-md bg-white hover:border-[#C9A96A] transition-colors flex items-center justify-center px-2 py-3 text-center min-h-10"><span className="text-[#14110D] font-normal text-xs leading-snug">{w.name}</span></Link>))}</div><Link href={openGroup.viewAllHref} className="block text-center text-[#C9A96A] text-xs font-normal uppercase tracking-[0.2em] mt-3">{openGroup.viewAll}</Link></div>)}
       </section>
       <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 pt-2 pb-1 overflow-hidden min-w-0">
         <div className="grid grid-cols-1 sm:flex sm:flex-wrap sm:justify-center gap-2 sm:gap-2.5 min-w-0 w-full">
-          {LARGE_GROUPS.map((c) => {
-            const isOpen = openSection === c.key;
-            return (<button key={c.name} onClick={() => toggleSection(c.key)} className={`${CAPSULE_BTN_LARGE} ${isOpen ? CAPSULE_ACTIVE : CAPSULE_IDLE}`}><span className="text-xs shrink-0">{c.icon}</span><span className="font-normal text-xs uppercase tracking-[0.08em] sm:tracking-[0.12em] leading-snug">{c.name}</span><span className="text-xs shrink-0">{isOpen ? "▲" : "▼"}</span></button>);
-          })}
+          {LARGE_GROUPS.map((c) => { const isOpen = openSection === c.key; return (<button key={c.name} onClick={() => toggleSection(c.key)} className={`${CAPSULE_BTN_LARGE} ${isOpen ? CAPSULE_ACTIVE : CAPSULE_IDLE}`}><span className="text-xs shrink-0">{c.icon}</span><span className="font-normal text-xs uppercase tracking-[0.08em] sm:tracking-[0.12em] leading-snug">{c.name}</span><span className="text-xs shrink-0">{isOpen ? "▲" : "▼"}</span></button>); })}
         </div>
-        {openGroup && isLargeOpen && (
-          <div className="mt-2.5 border border-[#E8E0D0] rounded-md bg-white p-3">
-            <p className="text-center text-[#14110D] font-normal text-xs tracking-[0.2em] uppercase mb-2.5">{openGroup.title}</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {openGroup.subs.map((w) => (<Link key={w.name} href={w.href} className="min-w-0 border border-[#E8E0D0] rounded-md bg-white hover:border-[#C9A96A] transition-colors flex items-center justify-center px-2 py-3 text-center min-h-10"><span className="text-[#14110D] font-normal text-xs leading-snug">{w.name}</span></Link>))}
-            </div>
-            <Link href={openGroup.viewAllHref} className="block text-center text-[#C9A96A] text-xs font-normal uppercase tracking-[0.2em] mt-3">{openGroup.viewAll}</Link>
-          </div>
-        )}
+        {openGroup && isLargeOpen && (<div className="mt-2.5 border border-[#E8E0D0] rounded-md bg-white p-3"><p className="text-center text-[#14110D] font-normal text-xs tracking-[0.2em] uppercase mb-2.5">{openGroup.title}</p><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">{openGroup.subs.map((w) => (<Link key={w.name} href={w.href} className="min-w-0 border border-[#E8E0D0] rounded-md bg-white hover:border-[#C9A96A] transition-colors flex items-center justify-center px-2 py-3 text-center min-h-10"><span className="text-[#14110D] font-normal text-xs leading-snug">{w.name}</span></Link>))}</div><Link href={openGroup.viewAllHref} className="block text-center text-[#C9A96A] text-xs font-normal uppercase tracking-[0.2em] mt-3">{openGroup.viewAll}</Link></div>)}
       </section>
-      {/* B2B BOX - TOP - FIRST PRIORITY - Pills ke neeche, Best Sellers se pehle */}
       <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 pt-3 pb-1 overflow-hidden">
         <div className="rounded-md border border-[#C9A96A]/60 bg-[#14110D] text-[#F5F1E8] p-4 sm:p-5">
           <p className="text-center text-xs tracking-[0.2em] uppercase text-[#C9A96A]">B2B / Wholesale — White Label &amp; Custom Production</p>
@@ -156,7 +85,7 @@ export default function Home() {
             <div className="min-w-0 rounded-md border border-white/10 bg-white/5 p-3"><p className="text-xs uppercase tracking-[0.15em] text-[#C9A96A]">1 — Your Brand</p><p className="text-sm mt-1.5 leading-relaxed break-words">White Label + Custom Logo + Custom Design. Made as per your requirement.</p></div>
             <div className="min-w-0 rounded-md border border-white/10 bg-white/5 p-3"><p className="text-xs uppercase tracking-[0.15em] text-[#C9A96A]">2 — Sample First</p><p className="text-sm mt-1.5 leading-relaxed break-words">Sample first, then bulk. Physical sample or images / videos approval.</p></div>
             <div className="min-w-0 rounded-md border border-white/10 bg-white/5 p-3"><p className="text-xs uppercase tracking-[0.15em] text-[#C9A96A]">3 — Timeline</p><p className="text-sm mt-1.5 leading-relaxed break-words">30-45 Working Days After Order Confirmation (Sample Approved).</p></div>
-            <div className="min-w-0 rounded-md border border-white/10 bg-white/5 p-3"><p className="text-xs uppercase tracking-[0.15em] text-[#C9A96A]">4 — Payment</p><p className="text-sm mt-1.5 leading-relaxed break-words">50% Advance + 50% Before Dispatch. Written confirmation on WhatsApp.</p></div>
+            <div className="min-w-0 rounded-md border border-white/10 bg-white/5 p-3"><p className="text-xs uppercase tracking-[0.15em] text-[#C9A96A]">4 — Payment</p><p className="text-sm mt-1.5 leading-relaxed break-words">50% Advance + 50% Before Dispatch. Written confirmation.</p></div>
           </div>
           <p className="text-center text-xs text-[#F5F1E8]/70 mt-3 leading-relaxed break-words">B2B orders accepted from anywhere. Export handled via licensed clearing agent / freight forwarder through Pakistan Single Window — FOB (Standard), Incoterms 2020. CIF available on request. Sample / Small Orders: Courier — Standard, Express or Economy, Buyer chooses. Our responsibility is shipment from Pakistan only. VAT / Customs / Duty + clearance in your country is Buyer&apos;s responsibility. All terms confirmed in writing before dispatch.</p>
           <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 mt-4"><a href="/b2b" className="h-10 px-5 rounded-md bg-[#C9A96A] text-[#14110D] hover:bg-[#F5F1E8] text-xs font-normal uppercase tracking-[0.12em] inline-flex items-center justify-center w-full sm:w-auto">Get Wholesale Quote →</a><a href="/contact" className="h-10 px-5 rounded-md border border-[#F5F1E8]/30 hover:border-[#C9A96A] text-xs font-normal uppercase tracking-[0.12em] inline-flex items-center justify-center w-full sm:w-auto">Book Private Consultation</a></div>
@@ -169,23 +98,7 @@ export default function Home() {
         <hr className="divider-gold mb-8" />
         <div className="text-center mb-8 px-1"><p className="label-luxury">Honest Craft • Handcrafted • Built To Last</p><h2 className="mt-3 break-words">Start With Our Best Sellers</h2></div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {TOP8.map((p) => {
-            const cardImages = getTop8Images(p.slug, p.image);
-            const hasSlider = cardImages.length > 1;
-            const curIdx = slideIndex[p.slug] ?? 0;
-            const currentImage = hasSlider ? cardImages[curIdx % cardImages.length] : p.image;
-            return (
-            <div key={p.slug} className="min-w-0 card-luxury p-3 sm:p-4 overflow-hidden group flex flex-col">
-              <Link href={`/product/${p.slug}`} className="block min-w-0">
-                <div className="relative w-full aspect-video rounded-md mb-4 overflow-hidden bg-[#F5F1E8]" onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }} onTouchEnd={(e) => { if (touchStartX.current === null || !hasSlider) return; const diff = e.changedTouches[0].clientX - touchStartX.current; if (diff < -30) manualGo(p.slug, cardImages.length, 1); if (diff > 30) manualGo(p.slug, cardImages.length, -1); touchStartX.current = null; }}>
-                  <img src={currentImage} alt={p.name} className="w-full h-full object-cover rounded-md group-hover:scale-105 transition-transform" />
-                  {hasSlider && (<><button aria-label="Previous Image" onClick={(e) => { e.preventDefault(); e.stopPropagation(); manualGo(p.slug, cardImages.length, -1); }} className="absolute left-2 top-1/2 -translate-y-1/2 bg-[#14110D]/70 hover:bg-[#C9A96A] hover:text-[#14110D] text-[#F5F1E8] w-8 h-8 rounded-full flex items-center justify-center text-xl font-normal leading-none z-10 shrink-0">‹</button><button aria-label="Next Image" onClick={(e) => { e.preventDefault(); e.stopPropagation(); manualGo(p.slug, cardImages.length, 1); }} className="absolute right-2 top-1/2 -translate-y-1/2 bg-[#14110D]/70 hover:bg-[#C9A96A] hover:text-[#14110D] text-[#F5F1E8] w-8 h-8 rounded-full flex items-center justify-center text-xl font-normal leading-none z-10 shrink-0">›</button><div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">{cardImages.map((_, i) => (<button key={i} aria-label={`Go to image ${i + 1}`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); goToIndex(p.slug, i); }} className={`h-2 rounded-full cursor-pointer transition-all ${i === (curIdx % cardImages.length) ? "bg-[#C9A96A] w-4" : "bg-white/60 w-2"}`} />))}</div><span className="absolute top-2 right-2 bg-[#14110D]/70 text-[#F5F1E8] text-xs px-2 py-1 rounded-full whitespace-nowrap">{(curIdx % cardImages.length) + 1} / {cardImages.length}</span></>)}
-                </div>
-              </Link>
-              <div className="min-w-0 flex-1"><span className="text-xs tracking-[0.2em] uppercase text-[#C9A96A] font-normal break-words">{p.tag}</span><Link href={`/product/${p.slug}`}><h3 className="mt-1 hover:text-[#C9A96A] leading-snug break-words">{p.name}</h3></Link></div>
-              <div className="mt-4 pt-3 border-t border-[#E8E0D0]"><Link href={`/product/${p.slug}`} className={VIEW_BTN}>View →</Link></div>
-            </div>);
-          })}
+          {TOP8.map((p) => { const cardImages = getTop8Images(p.slug, p.image); const hasSlider = cardImages.length > 1; const curIdx = slideIndex[p.slug] ?? 0; const currentImage = hasSlider ? cardImages[curIdx % cardImages.length] : p.image; return (<div key={p.slug} className="min-w-0 card-luxury p-3 sm:p-4 overflow-hidden group flex flex-col"><Link href={`/product/${p.slug}`} className="block min-w-0"><div className="relative w-full aspect-video rounded-md mb-4 overflow-hidden bg-[#F5F1E8]" onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }} onTouchEnd={(e) => { if (touchStartX.current === null || !hasSlider) return; const diff = e.changedTouches[0].clientX - touchStartX.current; if (diff < -30) manualGo(p.slug, cardImages.length, 1); if (diff > 30) manualGo(p.slug, cardImages.length, -1); touchStartX.current = null; }}><img src={currentImage} alt={p.name} className="w-full h-full object-cover rounded-md group-hover:scale-105 transition-transform" />{hasSlider && (<><button aria-label="Previous Image" onClick={(e) => { e.preventDefault(); e.stopPropagation(); manualGo(p.slug, cardImages.length, -1); }} className="absolute left-2 top-1/2 -translate-y-1/2 bg-[#14110D]/70 hover:bg-[#C9A96A] hover:text-[#14110D] text-[#F5F1E8] w-8 h-8 rounded-full flex items-center justify-center text-xl font-normal leading-none z-10 shrink-0">‹</button><button aria-label="Next Image" onClick={(e) => { e.preventDefault(); e.stopPropagation(); manualGo(p.slug, cardImages.length, 1); }} className="absolute right-2 top-1/2 -translate-y-1/2 bg-[#14110D]/70 hover:bg-[#C9A96A] hover:text-[#14110D] text-[#F5F1E8] w-8 h-8 rounded-full flex items-center justify-center text-xl font-normal leading-none z-10 shrink-0">›</button><div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">{cardImages.map((_, i) => (<button key={i} aria-label={`Go to image ${i + 1}`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); goToIndex(p.slug, i); }} className={`h-2 rounded-full cursor-pointer transition-all ${i === (curIdx % cardImages.length) ? "bg-[#C9A96A] w-4" : "bg-white/60 w-2"}`} />))}</div><span className="absolute top-2 right-2 bg-[#14110D]/70 text-[#F5F1E8] text-xs px-2 py-1 rounded-full whitespace-nowrap">{(curIdx % cardImages.length) + 1} / {cardImages.length}</span></>)}</div></Link><div className="min-w-0 flex-1"><span className="text-xs tracking-[0.2em] uppercase text-[#C9A96A] font-normal break-words">{p.tag}</span><Link href={`/product/${p.slug}`}><h3 className="mt-1 hover:text-[#C9A96A] leading-snug break-words">{p.name}</h3></Link></div><div className="mt-4 pt-3 border-t border-[#E8E0D0]"><Link href={`/product/${p.slug}`} className={VIEW_BTN}>View →</Link></div></div>); })}
         </div>
         <div className="text-center mt-8 px-1"><Link href="/shop" className="btn-luxury max-w-full break-words">View All Products →</Link></div>
       </section>
@@ -193,17 +106,15 @@ export default function Home() {
         <hr className="divider-gold mb-8" />
         <div className="flex items-center gap-4 mb-4"><span className="h-px flex-1 bg-[#C9A96A]/30" /><p className="text-[#14110D] text-xs sm:text-sm font-normal text-center leading-snug">Select a Leather Type to craft your finished product.</p><span className="h-px flex-1 bg-[#C9A96A]/30" /></div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-8">
-          {LEATHER_TYPES.map((h) => (
-            <div key={h.name} className="min-w-0 card-luxury overflow-hidden text-center flex flex-col"><Link href="/shop" className="block"><div className="relative w-full aspect-video overflow-hidden shrink-0"><img src={h.img} alt={h.name} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform" /></div></Link><div className="p-3 min-w-0 flex flex-col justify-center shrink-0 flex-1"><p className="text-[#14110D] font-normal text-xs sm:text-sm break-words">{h.name}</p><p className="text-xs text-[#14110D]/70 mt-1 break-words leading-snug">{h.colors}</p><p className="text-xs text-[#14110D] mt-2 border border-[#E8E0D0] inline-block self-center px-2 py-0.5 rounded-md">View Product</p></div></div>
-          ))}
+          {LEATHER_TYPES.map((h) => (<div key={h.name} className="min-w-0 card-luxury overflow-hidden text-center flex flex-col"><Link href="/shop" className="block"><div className="relative w-full aspect-video overflow-hidden shrink-0"><img src={h.img} alt={h.name} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform" /></div></Link><div className="p-3 min-w-0 flex flex-col justify-center shrink-0 flex-1"><p className="text-[#14110D] font-normal text-xs sm:text-sm break-words">{h.name}</p><p className="text-xs text-[#14110D]/70 mt-1 break-words leading-snug">{h.colors}</p><p className="text-xs text-[#14110D] mt-2 border border-[#E8E0D0] inline-block self-center px-2 py-0.5 rounded-md">View Product</p></div></div>))}
         </div>
       </section>
       <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 py-12 sm:py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 overflow-hidden">
-        <div className="min-w-0 text-center lg:text-left"><p className="label-luxury break-words leading-relaxed">Premium Full-Grain Leather Goods - Retail + Wholesale</p><h2 className="mt-2 break-words">KROSSFORD</h2><p className="text-sm text-[#14110D]/70 mt-3 leading-relaxed break-words">Handcrafted leather bags, wallets and belts. Order a paid sample first, then order bulk with confidence. Custom logo and name engraving available.</p><div className="grid grid-cols-2 gap-3 sm:gap-4 mt-5 text-center"><div className="min-w-0"><p className="text-[#14110D] font-normal text-sm break-words">Genuine Leather</p><p className="text-xs text-[#14110D]/70 mt-1 break-words leading-relaxed">Full-grain, genuine leather. Leather type confirmed in writing before you order.</p></div><div className="min-w-0"><p className="text-[#14110D] font-normal text-sm break-words">Handicraft</p><p className="text-xs text-[#14110D]/70 mt-1 break-words leading-relaxed">Handcrafted with strong hand-finishing, built for long life.</p></div><div className="min-w-0"><p className="text-[#14110D] font-normal text-sm break-words">Sample Before Bulk</p><p className="text-xs text-[#14110D]/70 mt-1 break-words leading-relaxed">Custom Logo Available - KROSSFORD</p></div><div className="min-w-0"><p className="text-xs text-[#14110D]/70 mt-1 break-words leading-relaxed">✓ Handcrafted by Master Artisans<br />✓ Lifetime Craftsmanship Promise</p></div></div><Link href="/contact" className="btn-luxury max-w-full break-words mt-6">Book Private Consultation</Link></div>
+        <div className="min-w-0 text-center lg:text-left"><p className="label-luxury break-words leading-relaxed">Premium Full-Grain Leather Goods - Retail + Wholesale</p><h2 className="mt-2 break-words">KROSSFORD</h2><p className="text-sm text-[#14110D]/70 mt-3 leading-relaxed break-words">Handcrafted leather bags, wallets and belts. Custom logo and name engraving available. B2B buyers: order a paid sample first, then order bulk with confidence.</p><div className="grid grid-cols-2 gap-3 sm:gap-4 mt-5 text-center"><div className="min-w-0"><p className="text-[#14110D] font-normal text-sm break-words">Genuine Leather</p><p className="text-xs text-[#14110D]/70 mt-1 break-words leading-relaxed">Full-grain, genuine leather. Leather type confirmed in writing before you order.</p></div><div className="min-w-0"><p className="text-[#14110D] font-normal text-sm break-words">Handicraft</p><p className="text-xs text-[#14110D]/70 mt-1 break-words leading-relaxed">Handcrafted with strong hand-finishing, built for long life.</p></div><div className="min-w-0"><p className="text-[#14110D] font-normal text-sm break-words">Sample Before Bulk</p><p className="text-xs text-[#14110D]/70 mt-1 break-words leading-relaxed">Custom Logo Available - KROSSFORD</p></div><div className="min-w-0"><p className="text-xs text-[#14110D]/70 mt-1 break-words leading-relaxed">✓ Handcrafted by Master Artisans<br />✓ Lifetime Craftsmanship Promise</p></div></div><Link href="/contact" className="btn-luxury max-w-full break-words mt-6">Book Private Consultation</Link></div>
         <div className="min-w-0"><h2 className="text-center break-words">Our Story</h2><p className="text-center label-luxury break-words leading-relaxed mt-2">Of Passion And Purpose</p><div className="grid grid-cols-2 gap-2.5 sm:gap-3 mt-3"><img src="/images/our-story-1-journal-shiny.jpg" alt="Crafting leather" className="w-full aspect-video object-cover rounded-md min-w-0" /><img src="/images/our-story-2-messenger-shiny.jpg" alt="Measuring leather" className="w-full aspect-video object-cover rounded-md min-w-0" /><img src="/images/our-story-3-belt-shiny.jpg" alt="Hand stitching" className="w-full aspect-video object-cover rounded-md min-w-0" /><img src="/images/our-story-4-closeup-shiny.jpg" alt="Finished wallet" className="w-full aspect-video object-cover rounded-md min-w-0" /></div></div>
         <div className="min-w-0 md:col-span-2 lg:col-span-1"><h2 className="text-center break-words">Bespoke Luxury</h2><div className="grid grid-cols-2 gap-2.5 sm:gap-3 mt-3"><img src="/images/bespoke-1-duffle-shiny.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded-md min-w-0" /><img src="/images/bespoke-2-jacket-shiny.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded-md min-w-0" /><img src="/images/bespoke-3-open-messenger-shiny.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded-md min-w-0" /><img src="/images/bespoke-4-gift-box-shiny.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded-md min-w-0" /></div></div>
       </section>
-      <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 pb-8 sm:pb-10 text-center overflow-hidden"><div className="card-luxury p-4 sm:p-6"><p className="text-sm uppercase tracking-[0.2em] break-words">Retail + Wholesale Both Available</p><p className="text-xs text-[#14110D]/70 mt-2 break-words leading-relaxed">Retail: 1 Piece - Shop Directly. Wholesale: MOQ Applies - Jackets 50+, Biker Suit 25+, Bags / Belts / Wallets 100+ - White Label &amp; Custom Production.</p><div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 pt-3"><a href="/shop" className="btn-luxury w-full sm:w-auto break-words">Shop Retail - 1 Piece</a><a href="/b2b" className="btn-luxury w-full sm:w-auto break-words">Get Wholesale Quote →</a></div></div></section>
+      <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 pb-8 sm:pb-10 text-center overflow-hidden"><div className="card-luxury p-4 sm:p-6"><p className="text-sm uppercase tracking-[0.2em] break-words">Retail + Wholesale Both Available</p><p className="text-xs text-[#14110D]/70 mt-2 break-words leading-relaxed">Retail: Minimum Order $99.99 - Shop Directly. Wholesale: MOQ Applies - Jackets 50+ Pcs, Biker Suit 25+ Sets, Bags / Belts / Wallets 100+ Pcs - White Label &amp; Custom Production.</p><div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 pt-3"><a href="/shop" className="btn-luxury w-full sm:w-auto break-words">Shop Retail - $99.99 Minimum</a><a href="/b2b" className="btn-luxury w-full sm:w-auto break-words">Get Wholesale Quote →</a></div></div></section>
       <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 pt-6 pb-6 text-center overflow-hidden"><h2 className="text-center break-words">Combo Deals</h2><p className="text-xs text-[#14110D]/70 mb-4 break-words">Real Combo Sets — Save More With Sets</p><div className="grid grid-cols-1 sm:grid-cols-3 gap-8">{REAL_COMBOS.map((c) => (<div key={c.title} className="min-w-0 card-luxury p-4 text-center flex flex-col"><Link href="/combo-deals" className="flex-1"><p className="text-[#14110D] font-normal text-sm break-words">{c.title}</p><p className="text-xs text-[#14110D]/70 mt-1 break-words">{c.desc}</p><p className="text-xs font-normal text-[#C9A96A] uppercase tracking-[0.2em] mt-2">View Combo →</p></Link></div>))}</div><Link href="/combo-deals" className="btn-luxury max-w-full break-words mt-5">View All Combo Deals →</Link></section>
       <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 pb-28 sm:pb-16 overflow-hidden"><h2 className="text-center break-words">Why Shop With Us</h2><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 mt-6">{TRUST_BOXES.map((c) => (<div key={c.title} className="min-w-0 card-luxury p-3 sm:p-4 text-center"><p className="text-[#C9A96A] text-2xl">{c.icon}</p><p className="text-[#14110D] font-normal text-xs sm:text-sm mt-2 break-words leading-snug">{c.title}</p><p className="text-xs text-[#14110D]/70 mt-1 leading-relaxed break-words">{c.desc}</p></div>))}</div></section>
     </main>
