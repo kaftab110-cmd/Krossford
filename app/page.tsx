@@ -2,7 +2,7 @@
 // FOLDER: app
 // FILE: page.tsx
 // FINAL LOCKED - Iske baad koi change nahi hoga. Website: https://www.krossford.com
-// ORDER: Navbar -> ROW 1: 7 Buttons CAPSULE -> ROW 2: Bikers & Car Racing Gear CAPSULE -> CLICK PE SIRF 1 BOX KHULEGA -> BEST SELLERS 8 -> LEATHER TYPES 5 -> KROSSFORD + Our Story + Bespoke -> Retail + Wholesale Box -> Combo Deals -> Why Shop With Us (Trust Boxes)
+// ORDER: Navbar -> ROW 1: 7 Buttons CAPSULE -> ROW 2: Bikers & Car Racing Gear CAPSULE -> B2B BOX (TOP) -> CLICK PE SIRF 1 BOX KHULEGA -> BEST SELLERS 8 -> LEATHER TYPES 5 -> KROSSFORD + Our Story + Bespoke -> Retail + Wholesale Box -> Combo Deals -> Why Shop With Us (Trust Boxes)
 // HOMEPAGE PILLS - FINAL LOCKED - Total 8, Isi Order Me: 1. LEATHER ACCESSORIES, 2. BELTS, 3. WALLETS, 4. HANDBAGS, 5. LEATHER JACKETS, 6. GIFT SETS, 7. LUGGAGE & TRAVEL, 8. BIKERS & CAR RACING GEAR
 // STRUCTURE - 2 LEVEL ONLY: Category > Sub-Category > Product. 3 Level NAHI. DUPLICATE: 1 Main + Max 1 Also Show In. FOOTWEAR KABHI NAHI. FOR HER sirf Tag hai, Category NAHI.
 // SUB-CATEGORIES FINAL LOCKED - Homepage ki Sub pills ab shop.ts ke CATEGORY_TREE se banti hain - haath se list nahi. Shop me jo Sub hoga, Homepage pe wahi aayega, drift nahi hoga. Handbags me Duffle NAHI hai, wo Luggage me hai.
@@ -17,6 +17,7 @@
 // FIX - HOMEPAGE AUDIT 3: Sub-pill links me tooti class min-h- thi (2 jagah - ROW 1 + ROW 2 Bikers) -> min-h-10 kar di. Baaki sab MASTER FINAL pe sahi hai.
 // FIX - OUR STORY + BESPOKE IMAGES LIVE: 8 shiny .jpg images wired - Our Story: our-story-1-journal-shiny.jpg, our-story-2-messenger-shiny.jpg, our-story-3-belt-shiny.jpg, our-story-4-closeup-shiny.jpg - Bespoke: bespoke-1-duffle-shiny.jpg, bespoke-2-jacket-shiny.jpg, bespoke-3-open-messenger-shiny.jpg, bespoke-4-gift-box-shiny.jpg - Baaki kuch change nahi.
 // FIX - MOBILE VIEW 2026-12-08: ROW 1 + ROW 2 pills mobile pe kat rahi thi (whitespace-nowrap). Fix: mobile pe grid-cols-2, capsule w-full + whitespace-normal + break-words. Laptop/Tablet pe pehle jaisa flex hi rahega. Order / colours / click rule same.
+// FIX - B2B BOX TOP 2026-12-09: B2B box pills ke neeche, Best Sellers se pehle - B2B first priority. 4 points locked: White Label + Custom Logo + Custom Design / Sample First Then Bulk / Timeline 30-45 Working Days After Order Confirmation (Sample Approved) / Payment 50% Advance + 50% Before Dispatch. B2B anywhere - Pakistan se shipment humari, VAT/Customs/Duty + apne mulk me clear buyer ka. Sea/Air/making detail homepage pe NAHI - wo policies me hai.
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import ComboBanner from "@/components/ComboBanner";
@@ -145,6 +146,21 @@ export default function Home() {
             <Link href={openGroup.viewAllHref} className="block text-center text-[#C9A96A] text-xs font-normal uppercase tracking-[0.2em] mt-3">{openGroup.viewAll}</Link>
           </div>
         )}
+      </section>
+      {/* B2B BOX - TOP - FIRST PRIORITY - Pills ke neeche, Best Sellers se pehle */}
+      <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 pt-3 pb-1 overflow-hidden">
+        <div className="rounded-md border border-[#C9A96A]/60 bg-[#14110D] text-[#F5F1E8] p-4 sm:p-5">
+          <p className="text-center text-xs tracking-[0.2em] uppercase text-[#C9A96A]">B2B / Wholesale — White Label &amp; Custom Production</p>
+          <h2 className="text-center text-lg sm:text-xl mt-2 break-words">For Brands, Shops &amp; Bulk Buyers</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4 text-left">
+            <div className="min-w-0 rounded-md border border-white/10 bg-white/5 p-3"><p className="text-xs uppercase tracking-[0.15em] text-[#C9A96A]">1 — Your Brand</p><p className="text-sm mt-1.5 leading-relaxed break-words">White Label + Custom Logo + Custom Design. Made as per your requirement.</p></div>
+            <div className="min-w-0 rounded-md border border-white/10 bg-white/5 p-3"><p className="text-xs uppercase tracking-[0.15em] text-[#C9A96A]">2 — Sample First</p><p className="text-sm mt-1.5 leading-relaxed break-words">Sample first, then bulk. Physical sample or images / videos approval.</p></div>
+            <div className="min-w-0 rounded-md border border-white/10 bg-white/5 p-3"><p className="text-xs uppercase tracking-[0.15em] text-[#C9A96A]">3 — Timeline</p><p className="text-sm mt-1.5 leading-relaxed break-words">30-45 Working Days After Order Confirmation (Sample Approved).</p></div>
+            <div className="min-w-0 rounded-md border border-white/10 bg-white/5 p-3"><p className="text-xs uppercase tracking-[0.15em] text-[#C9A96A]">4 — Payment</p><p className="text-sm mt-1.5 leading-relaxed break-words">50% Advance + 50% Before Dispatch. Written confirmation on WhatsApp.</p></div>
+          </div>
+          <p className="text-center text-xs text-[#F5F1E8]/70 mt-3 leading-relaxed break-words">B2B orders accepted from anywhere. Our responsibility is shipment from Pakistan only. VAT / Customs / Duty in your country + clearance in your country is Buyer&apos;s responsibility.</p>
+          <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 mt-4"><a href="/b2b" className="h-10 px-5 rounded-md bg-[#C9A96A] text-[#14110D] hover:bg-[#F5F1E8] text-xs font-normal uppercase tracking-[0.12em] inline-flex items-center justify-center w-full sm:w-auto">Get Wholesale Quote →</a><a href="/contact" className="h-10 px-5 rounded-md border border-[#F5F1E8]/30 hover:border-[#C9A96A] text-xs font-normal uppercase tracking-[0.12em] inline-flex items-center justify-center w-full sm:w-auto">Book Private Consultation</a></div>
+        </div>
       </section>
       {siteSettings?.combo_live === true && <ComboBanner />}
       {siteSettings?.sale_live === true && <SaleBanner />}
