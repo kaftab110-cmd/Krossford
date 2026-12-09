@@ -21,61 +21,48 @@ const makePassword = () => {
   return p;
 };
 
-// WHOLESALE TIER PRICES - Managed from Admin Panel later, currently from here
-// Higher quantity = Lower price - Alibaba style
+// B2B PRODUCTS - NO HARDCODED PRICES - December 9, 2026 FIX
+// PEHLE IS FILE ME ANDAZA PRICES HARDCODED THE: Jacket $45 / $38 / $32 / $27, Biker Suit $120 / $105 / $92 / $82, Bags $28 / $23 / $19 / $15
+// YE GALAT THA - KROSSFORD RULE: Koi andaza / guess pricing nahi - Wholesale price SIRF Written Quotation me milega, Sample Approval ke baad
+// Ab is file me koi price nahi hai - Sirf MOQ + Sample First + Timeline hai - Price Quotation se aayegi, Admin / Written Quotation se manage hogi
+// "Pay 50% & Confirm Order" button bhi hataya - Pehle wo button Sample Approval ke baghair hi order confirm kar deta tha - Terms ke khilaaf tha
+// Ab button hai: "Request Wholesale Quote" - Order confirm SIRF Sample Approval + Written Quotation + 50% Advance ke baad hoga
 const B2B_PRODUCTS = [
   {
     name: "Leather Jacket - Biker / Bomber",
     img: "/images/biker-jacket.jpg",
     desc: "Full-Grain / Sheep Leather. Custom Logo, Sizes XS-3XL.",
-    moq: "MOQ: 50 Pcs",
+    moq: "MOQ: 50+ Pcs",
     tag: "BEST FOR B2B",
     productType: "Leather Jacket",
     quantity: "50",
-    tiers: [
-      { minQty: 50, price: 45 },
-      { minQty: 200, price: 38 },
-      { minQty: 500, price: 32 },
-      { minQty: 1000, price: 27 },
-    ],
+    unit: "Pcs",
   },
   {
     name: "Leather Biker Suit - 2 Piece",
     img: "/images/biker-suit.jpg",
     desc: "CE Protection Ready. Custom Fit, Team / Brand Orders.",
-    moq: "MOQ: 25 Sets",
+    moq: "MOQ: 25+ Sets",
     tag: "HIGH MARGIN",
     productType: "Biker Suit",
     quantity: "25",
-    tiers: [
-      { minQty: 25, price: 120 },
-      { minQty: 100, price: 105 },
-      { minQty: 300, price: 92 },
-      { minQty: 500, price: 82 },
-    ],
+    unit: "Sets",
   },
   {
     name: "Bags, Belts & Wallets - Bulk",
     img: "/images/leather-duffle-bag.jpg",
     desc: "Bags, Belts, Card Holders, Keychains. White Label Available.",
-    moq: "MOQ: 100 Pcs",
+    moq: "MOQ: 100+ Pcs",
     tag: "WHITE LABEL",
     productType: "Bag",
     quantity: "100",
-    tiers: [
-      { minQty: 100, price: 28 },
-      { minQty: 300, price: 23 },
-      { minQty: 500, price: 19 },
-      { minQty: 1000, price: 15 },
-    ],
+    unit: "Pcs",
   },
 ];
 
-const getTierPrice = (tiers: { minQty: number; price: number }[], qty: number) => {
-  let best = tiers[0];
-  for (const t of tiers) if (qty >= t.minQty) best = t;
-  return best;
-};
+// SECURITY NOTE: Ye localStorage wala B2B login sirf enquiry / demo ke liye hai - Real secure login nahi hai.
+// Buyer ka password browser ke localStorage me save hota hai - Isko kabhi real payment / real order confirmation ke liye use mat karna.
+// Real B2B order hamesha Written Quotation + Sample Approval + WhatsApp / Email confirmation se hoga.
 
 function B2BPageInner() {
   const searchParams = useSearchParams();
@@ -112,7 +99,7 @@ function B2BPageInner() {
     businessEmail: "",
     phone: "",
     altPhone: "",
-    country: "United States",
+    country: "United Kingdom",
     quantity: "100",
     productType: "Leather Jacket",
     otherProduct: "",
@@ -245,7 +232,7 @@ function B2BPageInner() {
             message: `B2B Wholesale Inquiry\n\nYour Name: ${formData.yourName}\nCompany: ${formData.companyName}\nPhone: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\nProduct Type: ${finalProduct}\nQuantity: ${formData.quantity}\nWhite Label: ${formData.whiteLabel}\nLogo: ${logoFile ? logoFile.name : "Not uploaded"}\n\nSYSTEM GENERATED B2B LOGIN:\nBuyer ID: ${newId}\nPassword: ${newPass}\n\nMessage:\n${formData.message || "Not given"}`,
             items: [{ title: finalProduct, quantity: qtyNum, notes: `White Label: ${formData.whiteLabel} | ${formData.message || ""}` }],
             paymentTerms: "Wholesale: 50% Advance, 50% Before Dispatch",
-            shippingMethod: "fastest delivery",
+            shippingMethod: "FOB Standard, CIF on request - Incoterms 2020",
           },
         }),
       });
@@ -256,7 +243,7 @@ function B2BPageInner() {
       emailOk = false;
     }
     setEmailStatus(emailOk ? "sent" : "failed");
-    const msg = `Hello Krossford! NEW B2B / WHOLESALE INQUIRY\n\nYour Name: ${formData.yourName}\nCompany: ${formData.companyName}\nBusiness Email: ${formData.businessEmail}\nPhone / WhatsApp: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\n\nProduct Type: ${finalProduct}\nEstimated Quantity: ${formData.quantity}\nWhite Label Needed: ${formData.whiteLabel}\nBrand Logo File: ${logoFile ? logoFile.name : "Not uploaded"}\n\nYOUR AUTO B2B LOGIN:\nBuyer ID: ${newId}\nPassword: ${newPass}\n\nMessage:\n${formData.message || "Not given"}\n\nPlease share Wholesale Quote in 24 hours.\nPayment Terms: 50% Advance - 50% Before Dispatch\nBulk Production: 30-45 Days After Sample Approval\nSample: Paid Sample Available - Sample Before Bulk`;
+    const msg = `Hello Krossford! NEW B2B / WHOLESALE INQUIRY\n\nYour Name: ${formData.yourName}\nCompany: ${formData.companyName}\nBusiness Email: ${formData.businessEmail}\nPhone / WhatsApp: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\n\nProduct Type: ${finalProduct}\nEstimated Quantity: ${formData.quantity}\nWhite Label Needed: ${formData.whiteLabel}\nBrand Logo File: ${logoFile ? logoFile.name : "Not uploaded"}\n\nYOUR AUTO B2B LOGIN:\nBuyer ID: ${newId}\nPassword: ${newPass}\n\nMessage:\n${formData.message || "Not given"}\n\nPlease share Wholesale Quote in writing.\nPayment Terms: 50% Advance - 50% Before Dispatch\nSample First - Order confirmed only after Sample Approval\nBulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
     setSubmitted(true);
   };
@@ -272,7 +259,7 @@ function B2BPageInner() {
       businessEmail: "",
       phone: "",
       altPhone: "",
-      country: "United States",
+      country: "United Kingdom",
       quantity: "100",
       productType: "Leather Jacket",
       otherProduct: "",
@@ -281,7 +268,7 @@ function B2BPageInner() {
     });
   };
 
-  // --- IF LOGGED IN - SHOW WHOLESALE CATALOG WITH TIER PRICES ---
+  // --- IF LOGGED IN - SHOW WHOLESALE CATALOG - NO PRICES, QUOTATION ONLY ---
   if (buyer) {
     return (
       <main className="bg-black text-white min-h-screen py-16 px-6 sm:px-12">
@@ -289,15 +276,14 @@ function B2BPageInner() {
           <div className="text-center space-y-3 border-b border-zinc-800 pb-8">
             <span className="text-xs tracking-widest uppercase text-[#D4AF37] font-bold">KROSSFORD B2B Portal</span>
             <h1 className="text-3xl sm:text-4xl tracking-wider uppercase" style={{ fontFamily: "var(--font-brand)" }}>Welcome, {buyer.company || buyer.name}</h1>
-            <p className="text-xs text-zinc-400">Buyer ID: <span className="text-[#D4AF37] font-bold">{buyer.buyerId}</span> • Wholesale Prices Only For You</p>
-            <p className="text-xs text-zinc-400">Increase quantity — Price decreases automatically. 50% Advance — 50% Before Dispatch.</p>
+            <p className="text-xs text-zinc-400">Buyer ID: <span className="text-[#D4AF37] font-bold">{buyer.buyerId}</span> • Wholesale Quotation On Request</p>
+            <p className="text-xs text-zinc-400">Sample First • Order confirmed only after Sample Approval • 50% Advance — 50% Before Dispatch.</p>
             <button onClick={handleLogout} className="mt-3 border border-zinc-700 text-xs px-4 py-2 rounded hover:border-[#D4AF37] hover:text-[#D4AF37]">Logout</button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {B2B_PRODUCTS.map((p) => {
               const qty = qtyMap[p.name] ?? Number(p.quantity);
-              const tier = getTierPrice(p.tiers, qty);
               return (
                 <div key={p.name} className="bg-zinc-950 border border-zinc-800 rounded-xl overflow-hidden">
                   <div className="h-44 bg-zinc-900 overflow-hidden"><img src={p.img} alt={p.name} className="w-full h-full object-cover" /></div>
@@ -306,26 +292,22 @@ function B2BPageInner() {
                     <h3 className="text-sm uppercase tracking-wider">{p.name}</h3>
                     <p className="text-xs text-zinc-400 leading-relaxed">{p.desc}</p>
                     <div className="border border-[#D4AF37]/30 rounded-lg p-3 space-y-1 bg-black">
-                      <p className="text-xs text-zinc-400">Wholesale Tier Prices:</p>
-                      {p.tiers.map((t) => (
-                        <p key={t.minQty} className={`text-xs ${t.minQty === tier.minQty ? "text-[#D4AF37] font-bold" : "text-zinc-300"}`}>
-                          {t.minQty}+ Pcs — ${t.price} / pc {t.minQty === tier.minQty ? "← Your Price" : ""}
-                        </p>
-                      ))}
+                      <p className="text-xs text-zinc-400">{p.moq} • White Label / Custom Logo Available</p>
+                      <p className="text-xs text-[#D4AF37] font-bold">Price: On Written Quotation Only</p>
+                      <p className="text-xs text-zinc-400">Higher quantity = Lower price. Final price depends on quantity, leather, design and logo — confirmed in writing before order.</p>
                     </div>
                     <div>
-                      <label className="text-xs uppercase text-zinc-400">Quantity</label>
-                      <input type="number" min={p.tiers[0].minQty} value={qty} onChange={(e) => setQtyMap((prev) => ({ ...prev, [p.name]: Number(e.target.value) || p.tiers[0].minQty }))} className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-3 py-2 text-sm focus:border-[#D4AF37] focus:outline-none" />
+                      <label className="text-xs uppercase text-zinc-400">Quantity ({p.unit})</label>
+                      <input type="number" min={Number(p.quantity)} value={qty} onChange={(e) => setQtyMap((prev) => ({ ...prev, [p.name]: Number(e.target.value) || Number(p.quantity) }))} className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-3 py-2 text-sm focus:border-[#D4AF37] focus:outline-none" />
                     </div>
-                    <p className="text-sm font-bold text-[#D4AF37]">Your Price: ${tier.price} / pc • Total: ${tier.price * qty}</p>
-                    <p className="text-xs text-zinc-400">50% Advance Now: ${Math.round(tier.price * qty * 0.5)} • 50% Before Dispatch: ${Math.round(tier.price * qty * 0.5)}</p>
-                    <a href={`/b2b?product=${encodeURIComponent(p.productType)}&qty=${qty}`} onClick={(e) => { e.preventDefault(); handleGetQuote(p); }} className="block text-center bg-[#D4AF37] text-black text-xs font-bold uppercase tracking-widest px-3 py-3 rounded hover:bg-[#E8C15A]">Pay 50% & Confirm Order →</a>
+                    <p className="text-xs text-zinc-400">Sample First • Bulk: 30-45 Working Days After Order Confirmation (Sample Approved)</p>
+                    <a href={`/b2b?product=${encodeURIComponent(p.productType)}&qty=${qty}`} onClick={(e) => { e.preventDefault(); handleGetQuote(p); }} className="block text-center bg-[#D4AF37] text-black text-xs font-bold uppercase tracking-widest px-3 py-3 rounded hover:bg-[#E8C15A]">Request Wholesale Quote →</a>
                   </div>
                 </div>
               );
             })}
           </div>
-          <p className="text-center text-xs text-zinc-500">Prices will be managed from Admin Panel. Sample Before Bulk • Bulk Production: 30-45 Days After Sample Approval • Full Tracking</p>
+          <p className="text-center text-xs text-zinc-500">Prices will be managed from Admin Panel / Written Quotation. Sample Before Bulk • Bulk Production: 30-45 Working Days After Order Confirmation (Sample Approved) • Full Tracking</p>
         </div>
       </main>
     );
@@ -373,7 +355,7 @@ function B2BPageInner() {
         )}
 
         {submitted && !generated && (
-          <div className="bg-zinc-950 border border-[#D4AF37]/40 rounded-xl p-8 text-center space-y-3"><p className="text-lg uppercase">Request Received</p><p className="text-xs text-zinc-300">Our team will share quote in 24 hours. {emailStatus === "sent" ? "Email + WhatsApp sent." : "Please press Send on WhatsApp."}</p><button onClick={handleReset} className="bg-[#D4AF37] text-black text-xs px-5 py-3 rounded">Submit Another</button></div>
+          <div className="bg-zinc-950 border border-[#D4AF37]/40 rounded-xl p-8 text-center space-y-3"><p className="text-lg uppercase">Request Received</p><p className="text-xs text-zinc-300">Our team will share quote in writing. {emailStatus === "sent" ? "Email + WhatsApp sent." : "Please press Send on WhatsApp."}</p><button onClick={handleReset} className="bg-[#D4AF37] text-black text-xs px-5 py-3 rounded">Submit Another</button></div>
         )}
 
         {showRequest && !submitted && (
@@ -401,7 +383,7 @@ function B2BPageInner() {
             <div className="space-y-2"><label className="text-xs uppercase text-zinc-300">Brand Logo Upload (Optional)</label><input type="file" accept="image/*" onChange={(e) => setLogoFile(e.target.files?.[0] || null)} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-400 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" />{logoFile && <p className="text-xs text-green-400">✅ {logoFile.name}</p>}</div>
             <div className="space-y-2"><label className="text-xs uppercase text-zinc-300">Project Specifications &amp; Message</label><textarea rows={4} placeholder="Mention sizing, finish, timeline..." value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded p-4 text-xs text-white focus:border-[#D4AF37] focus:outline-none" /></div>
             <button type="submit" className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-4 rounded hover:bg-[#E8C15A] transition-colors">Request Access — System Will Generate My ID / Password →</button>
-            <p className="text-center text-xs text-zinc-500">System will generate ID / Password automatically — you do not need to do anything manually. 50% Advance - 50% Before Dispatch • Bulk Production: 30-45 Days After Sample Approval</p>
+            <p className="text-center text-xs text-zinc-500">System will generate ID / Password automatically — you do not need to do anything manually. 50% Advance - 50% Before Dispatch • Bulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)</p>
           </form>
         )}
       </div>

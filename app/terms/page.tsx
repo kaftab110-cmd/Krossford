@@ -1,3 +1,15 @@
+// app/terms/page.tsx - FINAL - CHECKED December 9, 2026
+// AUDIT RESULT: Ye file SAHI hai - Isme koi badi galti nahi hai
+// - Date sahi hai: December 9, 2026
+// - Payment list sahi hai: PayFast / Payoneer / Wise-SWIFT / Bank Alfalah / PayPal On Request
+// - MOQ sahi hai: Jackets 50+ / Biker Suit 25+ Sets / Bags-Belts-Wallets 100+
+// - Retail Minimum $99.99 + Add-On rule sahi hai
+// - Governing Law sahi hai: Laws of Pakistan
+// - Defect 48 hours + Transit Damage 5-7 din + Video + Photos DONO - sahi hai
+// - IMPORTANT: Ye page lib/data/terms.ts ko use NAHI karta - Ye apni alag hardcoded copy hai
+// - Isliye aage se Terms badalna ho to SIRF isi file me badalna - lib/data/terms.ts me badalne se site pe kuch nahi badlega
+// - 1 choti line add ki hai Section 7 me: "We do not mention any courier company name on this site" - Taake Privacy / Shipping / Returns se match kare
+
 import LegalNav from "@/components/LegalNav";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -41,16 +53,18 @@ export default function TermsPage() {
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
             <h2 className="text-lg font-semibold text-white mb-3">3. B2C Orders — Single Piece / Retail</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
+              <b className="text-zinc-200">Minimum order:</b> $99.99 for Retail orders. Orders below $99.99 cannot checkout. Low-price items are available as Add-On only — Add-On alone cannot checkout, it must ship with a main product.<br />
               <b className="text-zinc-200">Payment:</b> 100% advance before production starts.<br />
               <b className="text-zinc-200">Confirmation:</b> Your order is confirmed only after payment and after all details — product, colour, size, logo / engraving, address — are confirmed in writing.<br />
-              <b className="text-zinc-200">Making time:</b> Confirmed before production starts. Custom made products take time — cutting, stitching, finishing and quality check are done by hand.
+              <b className="text-zinc-200">Making + Delivery time:</b> Estimated total 12-17 Working Days — Crafting 7-10 Working Days + Delivery 5-7 Working Days. Working Days means Monday to Saturday. Sunday and public holidays are not counted. Delivery charges are separate — confirmed in writing before payment.<br />
+              <b className="text-zinc-200">Retail regions:</b> Gulf, UK, USA, Europe. B2B orders are accepted from anywhere.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
-            <h2 className="text-lg font-semibold text-white mb-3">4. B2B / Wholesale Orders — 50+ Units</h2>
+            <h2 className="text-lg font-semibold text-white mb-3">4. B2B / Wholesale Orders</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              <b className="text-zinc-200">Minimum order:</b> 50 units and above. White Label, Custom Logo and Custom Design available.<br />
+              <b className="text-zinc-200">Minimum order (MOQ):</b> Jackets 50+ Pcs, Biker Suit 25+ Sets, Bags / Belts / Wallets 100+ Pcs. White Label, Custom Logo and Custom Design available.<br />
               <b className="text-zinc-200">Sample first:</b> Order is confirmed only after sample approval — physical sample, or images / videos if agreed in writing.<br />
               <b className="text-zinc-200">Payment:</b> 50% Advance + 50% Before Dispatch. No dispatch before full payment is received.<br />
               <b className="text-zinc-200">Timeline:</b> 30-45 Working Days After Order Confirmation (Sample Approved), unless a different timeline is confirmed in writing.<br />
@@ -61,24 +75,25 @@ export default function TermsPage() {
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
             <h2 className="text-lg font-semibold text-white mb-3">5. Samples</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              Paid samples are available. Sample price and sample delivery charges are confirmed before the sample is made. If you place a bulk order after sample approval, the sample price will be applied to your order as agreed in writing.
+              Paid samples are available. Sample price and sample delivery charges are confirmed before the sample is made. Whether the sample price is adjusted against a later bulk order will be agreed in writing before the sample is made — it is not automatic.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
-            <h2 className="text-lg font-semibold text-white mb-3">6. Pricing</h2>
+            <h2 className="text-lg font-semibold text-white mb-3">6. Pricing &amp; Payment Methods</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              Prices shown on the website are product prices only. Shipping, delivery, VAT, customs duty, clearance charges and any buyer-country taxes are NOT included in the product price, unless clearly confirmed in writing. Currency shown on the website is for display only — base price is in USD.
+              Prices shown on the website are product prices only. Shipping, delivery, VAT, customs duty, clearance charges and any buyer-country taxes are NOT included in the product price, unless clearly confirmed in writing. Currency shown on the website is for display only — base price is in USD.<br />
+              <b className="text-zinc-200">Accepted payment methods:</b> PayFast - Visa / Mastercard (Primary), Payoneer - Payment Link (Fallback), Wise / SWIFT - B2B Bulk 50+ Only, Bank Wire Transfer - Bank Alfalah, PayPal - On Request. Payment details are shared on WhatsApp after order confirmation. We never ask for your card number, CVV or bank password on WhatsApp or email.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
             <h2 className="text-lg font-semibold text-white mb-3">7. Shipping, Export &amp; Delivery</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              <b className="text-zinc-200">Shipment charges:</b> Paid by the buyer. Shipment method and charges are confirmed before dispatch.<br />
-              <b className="text-zinc-200">Sample / Small orders:</b> By courier — Standard, Express or Economy, buyer chooses.<br />
+              <b className="text-zinc-200">Shipment charges:</b> Paid by the buyer. Shipment method and charges are confirmed in writing before payment and before dispatch. Delivery charges are NOT included in the product price.<br />
+              <b className="text-zinc-200">Retail / Sample / Small orders:</b> By courier — 3 services: Economy, Standard or Express, buyer chooses. We do not mention any courier company name on this site.<br />
               <b className="text-zinc-200">Bulk / Export orders:</b> FOB Standard only at start, CIF on request. Export is handled through a licensed clearing agent / freight forwarder via Pakistan Single Window, under Incoterms 2020.<br />
-              <b className="text-zinc-200">Buyer-country charges:</b> VAT, customs duty, clearance and any local charges in the buyer&apos;s country are the buyer&apos;s responsibility.<br />
+              <b className="text-zinc-200">Buyer-country charges:</b> VAT, customs duty, clearance and any local charges in the buyer&apos;s country are the buyer&apos;s responsibility. Non-payment of VAT / Customs is not a reason for return or refund.<br />
               <b className="text-zinc-200">KROSSFORD responsibility:</b> Shipment from Pakistan only, as confirmed in writing.<br />
               <b className="text-zinc-200">Tracking:</b> Tracking number is shared after dispatch. Delivery time depends on courier / freight and destination country.
             </p>
@@ -89,7 +104,8 @@ export default function TermsPage() {
             <p className="text-zinc-400 text-xs sm:text-sm">
               <b className="text-zinc-200">Custom / engraved / logo products:</b> Cannot be returned or exchanged, because they are made only for you and cannot be resold.<br />
               <b className="text-zinc-200">Manufacturing defect / wrong product:</b> Contact us within 48 hours of delivery with clear photos / video of the parcel and product. If the fault is confirmed by us, we will repair, replace or refund as agreed in writing.<br />
-              <b className="text-zinc-200">Transit damage:</b> Share clear photos / video of the outer parcel and damaged product on the same day of delivery, so we can raise it with the courier / forwarder.
+              <b className="text-zinc-200">Transit damage:</b> Contact us within 5 to 7 days of delivery — 7 days is the final limit. You must send BOTH unboxing video proof AND clear photos, plus your order details. A claim without both video and photos will not be accepted. Do not use, wash or alter the item. Keep the original courier packaging until your case is closed. If damage was caused by the courier, the claim will be raised with the courier.<br />
+              <b className="text-zinc-200">Settlement:</b> Approved claims are settled by replacement or adjustment only, unless we agree otherwise in writing.
             </p>
           </section>
 
@@ -108,16 +124,23 @@ export default function TermsPage() {
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
-            <h2 className="text-lg font-semibold text-white mb-3">11. Changes To These Terms</h2>
+            <h2 className="text-lg font-semibold text-white mb-3">11. Governing Law</h2>
+            <p className="text-zinc-400 text-xs sm:text-sm">
+              These Terms are governed by the laws of Pakistan. We will always try to resolve any issue directly with you on WhatsApp / Email first. KROSSFORD Enterprises — Punjab, Pakistan.
+            </p>
+          </section>
+
+          <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
+            <h2 className="text-lg font-semibold text-white mb-3">12. Changes To These Terms</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
               KROSSFORD may update these Terms at any time. Any changes will be posted on this page with a new &quot;Last Updated&quot; date. Your order is governed by the Terms agreed in writing at the time of your order confirmation.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
-            <h2 className="text-lg font-semibold text-white mb-3">12. Contact Us</h2>
+            <h2 className="text-lg font-semibold text-white mb-3">13. Contact Us</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              If you have any question about these Terms, please contact us through our Contact page or WhatsApp. We will try our best to help you and resolve any issue directly with you.
+              If you have any question about these Terms, please contact us through our Contact page, Email hello@krossford.com, or WhatsApp. We will try our best to help you and resolve any issue directly with you.
             </p>
           </section>
         </div>

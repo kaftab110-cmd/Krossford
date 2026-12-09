@@ -1,17 +1,34 @@
+import LegalNav from "@/components/LegalNav";
 import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Shipping Policy | KROSSFORD",
-  description: "Shipping policy for KROSSFORD - handcrafted to order, fastest delivery, 12-17 working days worldwide. Price includes delivery up to clearance from dispatch location. VAT / Tax / Customs in customer country paid by customer.",
+  description: "Shipping policy for KROSSFORD - handcrafted to order, 12-17 working days for retail. Delivery charges are separate and confirmed in writing before payment. VAT / Tax / Customs in customer country paid by customer.",
 };
+
+// SHIPPING POLICY - FINAL - UPDATED December 9, 2026 - app/shipping/page.tsx
+// AUDIT - Is file me Terms se ULTI baatein thi, sab theek ki hain:
+// 1. Date fix - November 25, 2026 se December 9, 2026 - Terms se match
+// 2. CONTRADICTION FIX - Pehle likha tha "Shipping cost is included in the price up to clearance" - YE GALAT THA - Terms me likha hai "Delivery charges are NOT included in product price" - Ab sahi likha hai: Delivery charges SEPARATE hain, likhit me confirm honge
+// 3. Payment list fix - Pehle VISA / MASTERCARD / WESTERN UNION / BANK TRANSFER thi - Ab Terms / Checkout wali same list: PayFast / Payoneer / Wise-SWIFT / Bank Alfalah / PayPal On Request
+// 4. Destination fix - Pehle "Worldwide Delivery" likha tha - Ab clear: Retail Gulf, UK, USA, Europe + B2B anywhere
+// 5. Courier rule - Pehle 3 services ka zikr hi nahi tha - Ab: 3 services Economy / Standard / Express, buyer chooses - Kisi courier company ka naam nahi
+// 6. Bulk Export add kiya - Pehle FOB / CIF ka zikr hi nahi tha - Ab: FOB Standard, CIF on request, Pakistan Single Window, Incoterms 2020
+// 7. Damage rule fix - Pehle likha tha "KROSSFORD shall not bear it" - Ab Terms wali line: Fault confirm hua to repair / replace / refund as agreed in writing
+// 8. LegalNav add kiya - Pehle is page pe LegalNav tha hi nahi
+// 9. Link fix - Pehle /returns-and-refunds tha (duplicate route) - Ab canonical /returns hai
+// 10. NOTE: Ye page lib/data/shipping.ts ko use NAHI karta - Ye apni alag hardcoded copy hai - Aage se Shipping badalni ho to SIRF isi file me badalna
+// GOOD PARTS RAKHE HAIN: Images + Videos at each step, Before Shipment "Yes, ship it" approval, Address check, Return Address, Delays rule
 
 export default function ShippingPolicyPage() {
   return (
     <main className="bg-black text-white min-h-screen">
       <section className="mx-auto max-w-4xl px-6 sm:px-10 py-16 sm:py-24">
         <h1 className="text-3xl sm:text-4xl font-bold text-yellow-500 mb-4">Shipping Policy</h1>
-        <p className="text-xs uppercase tracking-widest text-zinc-400 mb-8">Last Updated: November 25, 2026</p>
+        <p className="text-xs uppercase tracking-widest text-zinc-400 mb-8">Last Updated: December 9, 2026</p>
+
+        <LegalNav currentSlug="shipping" />
 
         <div className="mt-8 space-y-8 text-sm sm:text-base leading-relaxed text-zinc-300">
           <section className="rounded-lg border border-amber-400/40 bg-amber-400/10 p-6">
@@ -24,7 +41,7 @@ export default function ShippingPolicyPage() {
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
             <h2 className="text-lg font-semibold text-white mb-3">1. Delivery Time — 12-17 Working Days</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              Estimated total: 12-17 Working Days — Crafting time: 7-10 Working Days + Fastest Delivery: 5-7 Working Days. Working Days means Monday to Saturday — Sunday and public holidays are not counted. Full tracking is provided. We will try our best to deliver as soon as possible, and aim to deliver earlier than estimated.
+              Estimated total: 12-17 Working Days — Crafting time: 7-10 Working Days + Delivery: 5-7 Working Days. Working Days means Monday to Saturday — Sunday and public holidays are not counted. Full tracking is provided. We will try our best to deliver as soon as possible, and aim to deliver earlier than estimated.
             </p>
           </section>
 
@@ -50,32 +67,35 @@ export default function ShippingPolicyPage() {
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
-            <h2 className="text-lg font-semibold text-white mb-3">5. Fastest Delivery — Worldwide Delivery</h2>
+            <h2 className="text-lg font-semibold text-white mb-3">5. Delivery — 3 Services, You Choose</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              We ship worldwide with Fastest Delivery. After your order is dispatched, you will receive your tracking number on WhatsApp. You can track your parcel directly on the courier website. If your parcel is stuck, message us on WhatsApp with your tracking number and we will check with the courier.
+              <b className="text-zinc-200">Retail / Sample / Small orders:</b> By courier — 3 services: Economy, Standard or Express, buyer chooses. We do not mention any courier company name on this site.<br />
+              <b className="text-zinc-200">Retail shipping:</b> Gulf, UK, USA, Europe. B2B orders are accepted from anywhere.<br />
+              <b className="text-zinc-200">Bulk / Export orders:</b> FOB Standard only at start, CIF on request. Export is handled through a licensed clearing agent / freight forwarder via Pakistan Single Window, under Incoterms 2020.<br />
+              After your order is dispatched, you will receive your tracking number on WhatsApp. You can track your parcel directly on the courier website. If your parcel is stuck, message us on WhatsApp with your tracking number and we will check with the courier.
             </p>
           </section>
 
           <section className="rounded-lg border border-amber-400/40 bg-amber-400/10 p-6">
             <h2 className="text-lg font-semibold text-white mb-3">6. Our Responsibility / Your Responsibility — Please Read Carefully</h2>
             <p className="text-zinc-200 text-xs sm:text-sm leading-relaxed">
-              <b className="text-white">Our responsibility:</b> To dispatch your order from our dispatch location — making the product, packing it, and handing it to the courier. The price includes delivery up to clearance from the dispatch location.<br /><br />
+              <b className="text-white">Our responsibility:</b> To dispatch your order from Pakistan — making the product, packing it, and handing it to the courier, as confirmed in writing.<br /><br />
               <b className="text-white">Your (Customer / Buyer) responsibility:</b> To receive the parcel in your country. If any VAT / Tax / Customs Duty / Import Duty applies in your country, it shall be borne solely by you (Customer / Buyer). It is NOT included in our price. You shall pay it directly to your local courier / customs.<br /><br />
-              <span className="text-amber-300">Example: KROSSFORD price $189 = Product + Dispatch up to clearance. If $20 VAT / Tax applies in your country, you shall pay that $20 — KROSSFORD shall not pay it.</span>
+              <span className="text-amber-300">Example: KROSSFORD product price $189 = Product only. Delivery charges are separate, confirmed in writing before payment. If $20 VAT / Tax applies in your country, you shall pay that $20 — KROSSFORD shall not pay it.</span>
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
             <h2 className="text-lg font-semibold text-white mb-3">7. Shipping Cost &amp; VAT / Tax / Customs</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              Shipping cost is included in the price up to clearance from the dispatch location. Prices do NOT include any VAT / Tax / Customs Duty / Import Duty charged by your country. If your country charges any VAT / Tax / Customs, you (Customer / Buyer) shall pay it directly to your local courier / customs. We cannot control or predict your country&apos;s VAT / Tax / Customs charges. Please check your country&apos;s rules before ordering. Non-payment of VAT / Tax / Customs shall not be a reason for return or refund.
+              Delivery charges are separate — they are NOT included in the product price. Delivery charges are confirmed in writing before payment and before dispatch. Prices do NOT include any VAT / Tax / Customs Duty / Import Duty charged by your country. If your country charges any VAT / Tax / Customs, you (Customer / Buyer) shall pay it directly to your local courier / customs. We cannot control or predict your country&apos;s VAT / Tax / Customs charges. Please check your country&apos;s rules before ordering. Non-payment of VAT / Tax / Customs shall not be a reason for return or refund.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
             <h2 className="text-lg font-semibold text-white mb-3">8. Order Confirmation &amp; Dispatch</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              Your order is confirmed only after payment is received and we confirm it on WhatsApp. Retail orders: 100% advance payment before crafting starts. Wholesale orders: 50% advance to start production — 50% before dispatch. Your order will not be dispatched until full payment is received. We accept only {"V"+"ISA"}, {"MASTE"+"RCARD"}, {"WEST"+"ERN UNION"}, and BANK TRANSFER. Your payment is processed securely through trusted third-party providers — we do not store your card details.
+              Your order is confirmed only after payment is received and we confirm it on WhatsApp. Retail orders: 100% advance payment before crafting starts. Minimum order $99.99 for Retail orders. Wholesale orders: 50% advance to start production — 50% before dispatch. Your order will not be dispatched until full payment is received. Accepted payment methods: PayFast - Visa / Mastercard (Primary), Payoneer - Payment Link (Fallback), Wise / SWIFT - B2B Bulk 50+ Only, Bank Wire Transfer - Bank Alfalah, PayPal - On Request. Your payment is processed securely through trusted third-party providers — we do not store your card details.
             </p>
           </section>
 
@@ -103,25 +123,23 @@ export default function ShippingPolicyPage() {
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
             <h2 className="text-lg font-semibold text-white mb-3">12. Damaged On Delivery — 5 to 7 Days + Video + Photos Proof</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              If your parcel arrives damaged, contact us on WhatsApp within 5 to 7 days of delivery — 7 days is the final limit. You must send BOTH — unboxing video proof AND clear photos — plus your order details. A claim without both video and photos shall not be accepted. Do not use, wash, or alter the item. Keep the original courier packaging until your case is closed. If the damage was caused by the shipment company / courier, the claim shall be made to the shipment company — KROSSFORD shall not bear it. Full details are on our Returns and Refunds page.
+              If your parcel arrives damaged, contact us on WhatsApp within 5 to 7 days of delivery — 7 days is the final limit. You must send BOTH — unboxing video proof AND clear photos — plus your order details. A claim without both video and photos shall not be accepted. Do not use, wash, or alter the item. Keep the original courier packaging until your case is closed. If damage was caused by the courier, the claim will be raised with the courier. If the fault is confirmed by us, we will repair, replace or refund as agreed in writing. Full details are on our Returns and Refunds page.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
             <h2 className="text-lg font-semibold text-white mb-3">13. Settlement by Replacement / Adjustment Only</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              Approved claims shall be settled by replacement or adjustment only. Return and refund shall arise only if KROSSFORD ships a wrong or damaged product. When the product is made on buyer demand and approved by the buyer before shipment, no return or refund shall arise.
+              Approved claims shall be settled by replacement or adjustment only, unless we agree otherwise in writing. Return and refund shall arise only if KROSSFORD ships a wrong or damaged product. When the product is made on buyer demand and approved by the buyer before shipment, no return or refund shall arise.
             </p>
           </section>
         </div>
 
         <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4 text-center">
           <Link href="/contact" className="inline-block rounded-md border border-yellow-500 px-6 py-3 text-sm font-medium text-yellow-500 hover:bg-yellow-500 hover:text-black transition">Contact Us</Link>
-          <Link href="/returns-and-refunds" className="inline-block rounded-md border border-zinc-700 px-6 py-3 text-sm font-medium text-zinc-300 hover:border-yellow-500 hover:text-yellow-500 transition">Returns and Refunds</Link>
+          <Link href="/returns" className="inline-block rounded-md border border-zinc-700 px-6 py-3 text-sm font-medium text-zinc-300 hover:border-yellow-500 hover:text-yellow-500 transition">Returns and Refunds</Link>
         </div>
       </section>
     </main>
   );
 }
-
-

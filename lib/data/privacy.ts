@@ -1,14 +1,14 @@
-// lib/data/privacy.ts - FINAL - ONE TIME ALL FIXES
-// 1. Date update - October 30, 2025 se November 12, 2026 kiya
-// 2. Cookies wali galat line HATA di - Pehle likha tha "cookies only to remember your cart" - Asal me Cart / Wishlist cookies se nahi, browser localStorage (krossford_cart + krossford_wishlist) se chalta hai - Ab sahi likh diya
-// 3. Bullets saaf kiye - Pehle bullets paragraphs ke andar "•" se likhe the, is liye page pe list sahi nahi banti thi - Ab bullets alag array me hain
-// 4. DHL + Hosting saaf likh diya - Order deliver karne ke liye DHL ko naam / address / phone jata hai, site Vercel pe host hai
-// 5. Payment list same rakhi - VISA / MASTERCARD / WESTERN UNION / BANK TRANSFER - Koi PayPal / Stripe nahi
+// lib/data/privacy.ts - FINAL - UPDATED December 9, 2026
+// 1. Date update - November 12, 2026 se December 9, 2026 kiya - Terms / Impressum se match karne ke liye
+// 2. Payment list fix - Terms / Checkout wali same list hai: PayFast Visa/Mastercard, Payoneer, Wise/SWIFT B2B Only, Bank Alfalah, PayPal On Request
+// 3. Region fix - Retail: Gulf, UK, USA, Europe + B2B anywhere
+// 4. Courier rule - 3 services ka mention hai: Economy / Standard / Express - Kisi courier company ka naam kahin nahi likha - DHL / FedEx / UPS ka naam Privacy me nahi hai, aur site pe kahin bhi nahi likhna
+// 5. Cart / Wishlist / Cookies wali sahi line rakhi hai - localStorage (krossford_cart + krossford_wishlist) - cookies se nahi chalta
 // 6. Tone same rakha - "Your Trust Is Our Craft" wala style rakha hua hai, legal wali boring language nahi ki
 
 export const privacyContent = {
   title: "Privacy Policy",
-  lastUpdated: "November 12, 2026",
+  lastUpdated: "December 9, 2026",
   sections: [
     {
       heading: "Your Trust Is Our Craft.",
@@ -24,7 +24,7 @@ export const privacyContent = {
       ],
       bullets: [
         "Your Name & Contact - So we can confirm your order and update you on WhatsApp / Email.",
-        "Your Shipping Address - So your bag reaches you safely, anywhere in the world.",
+        "Your Shipping Address - So your bag reaches you safely. Retail shipping: Gulf, UK, USA, Europe. B2B orders are accepted from anywhere.",
         "Your Order Details - Including your custom engraving or logo, so we make exactly what you asked for.",
         "For wholesale buyers, this may also include Company Name and business contact details for quotation and invoicing.",
       ],
@@ -32,8 +32,8 @@ export const privacyContent = {
     {
       heading: "2. Your Payment Is Always Safe",
       paragraphs: [
-        "When you pay, your payment details go directly to your chosen payment provider - VISA, MASTERCARD, WESTERN UNION, or BANK TRANSFER.",
-        "We never see, store, or save your card number, CVV, or bank details. Your money is protected by bank-level security.",
+        "When you pay, your payment details go directly to your chosen payment provider - PayFast - Visa / Mastercard (Primary), Payoneer - Payment Link (Fallback), Wise / SWIFT - B2B Bulk 50+ Only, Bank Wire Transfer - Bank Alfalah, PayPal - On Request.",
+        "We never see, store, or save your card number, CVV, or bank details. Payment details are handled only by your chosen payment provider. Please never send your card number, CVV or bank password to us on WhatsApp or email.",
         "For our B2B partners, we follow a fair and transparent system: 50% Advance to start production, 50% Before Dispatch. You always know where your money is. Retail orders are 100% advance payment.",
       ],
     },
@@ -41,7 +41,8 @@ export const privacyContent = {
       heading: "3. We Never Sell Your Data",
       paragraphs: [
         "This is our promise, in writing.",
-        "Your information is shared ONLY with the people who need it to deliver your order - like DHL Express for shipping, and your payment provider for payment. No one else. Not for ads. Not for money. Never.",
+        "Your information is shared ONLY with the people who need it to deliver your order - like your courier partner for shipping, and your payment provider for payment. No one else. Not for ads. Not for money. Never. We share only your name, address and phone number with the courier, so they can deliver to you.",
+        "For delivery, we offer 3 services - Economy, Standard and Express. You choose the service that suits you. Delivery charges are confirmed in writing before payment. We do not mention any courier company name on this site.",
         "Your custom logo designs and personal engravings are 100% yours. We will never reuse or share them without your permission.",
       ],
     },
@@ -67,7 +68,7 @@ export const privacyContent = {
     {
       heading: "Our Commitment",
       paragraphs: [
-        "100% Genuine Leather - Hide As Confirmed In Writing (Cow / Buffalo / Sheep / Goat / Camel) | Sample Before Bulk | Custom Logo Available",
+        "100% Genuine Leather - Leather Type Confirmed In Writing (Cow / Buffalo / Sheep / Goat / Camel) | Sample Before Bulk | Custom Logo Available",
         "If you ever feel your privacy was not respected, tell us directly. We will fix it. Because for KROSSFORD, a customer / buyer is not an order number - you are part of our story.",
         "Questions? hello@krossford.com - A real person will reply within 48 hours, not a robot.",
       ],

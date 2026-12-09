@@ -11,13 +11,16 @@ const contact = {
   waNumber: "923030006759",
   waDisplay: "+92303 0006759",
   phone: "+92303 0006759",
-  location: "Direct From KROSSFORD • Punjab, Pakistan • Ships Worldwide • Return Address Shared By Support After Confirmation",
+  // FIX December 9, 2026 - Pehle "Ships Worldwide" likha tha - YE GALAT THA - Terms ke mutabiq Retail: Gulf, UK, USA, Europe + B2B anywhere hai - Worldwide nahi
+  location: "Direct From KROSSFORD • Punjab, Pakistan • Retail: Gulf, UK, USA, Europe • B2B Orders Accepted From Anywhere • Return Address Shared By Support After Confirmation",
 };
 export default function ContactPage() {
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: "", email: "", message: "", company: "", orderType: "Sample Piece - B2B", quantity: "", phone: "", altPhone: "", country: "United States" });
+  // FIX December 9, 2026 - Pehle default country "United States" tha - Site ka default region UK hai - Ab default "United Kingdom" hai
+  // FIX December 9, 2026 - Pehle orderType me sirf B2B options the - Retail customer ke liye koi option hi nahi tha - Ab "Retail / Single Piece" option add kiya hai, taake Retail customer bhi enquiry bhej sake
+  const [form, setForm] = useState({ name: "", email: "", message: "", company: "", orderType: "Retail / Single Piece", quantity: "", phone: "", altPhone: "", country: "United Kingdom" });
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   useEffect(() => {
@@ -90,17 +93,19 @@ export default function ContactPage() {
         <div className="text-center space-y-2 min-w-0">
           <h1 className="text-xl sm:text-2xl md:text-3xl font-bold uppercase tracking-widest text-[#D4AF37] break-words leading-snug" style={{ fontFamily: "var(--font-brand)" }}>Contact Us</h1>
           <p className="text-xs text-zinc-400 uppercase tracking-widest break-words">Retail &amp; Wholesale Enquiries • Custom Made On Demand — Made As Per Buyer &amp; Customer Requirement.</p>
-          <p className="text-xs text-zinc-500 leading-relaxed max-w-2xl mx-auto mt-2 normal-case tracking-normal">Made from full-grain leather — vegetable-tanned, carefully cut and finished by KROSSFORD. Sample before bulk. Ships worldwide with full tracking.</p>
+          {/* FIX December 9, 2026 - Pehle "Ships worldwide with full tracking" likha tha - Ab Terms wali line hai: Retail Gulf, UK, USA, Europe + B2B anywhere */}
+          <p className="text-xs text-zinc-500 leading-relaxed max-w-2xl mx-auto mt-2 normal-case tracking-normal">Made from full-grain leather — vegetable-tanned, carefully cut and finished by KROSSFORD. Sample before bulk. Retail: Gulf, UK, USA, Europe • B2B orders accepted from anywhere • Full tracking.</p>
         </div>
         <div className="grid sm:grid-cols-2 gap-3 sm:gap-4 w-full min-w-0">
           <Link href="/b2b" className="border border-[#D4AF37]/50 rounded-lg p-4 sm:p-5 bg-[#D4AF37]/5 hover:border-[#D4AF37] transition-colors text-center min-w-0">
             <p className="text-xs font-bold text-[#D4AF37] uppercase tracking-widest break-words">I Want Bulk / Wholesale</p>
-            <p className="text-xs text-zinc-400 mt-1 break-words">Jacket 50 • Biker Suit 25 • Bags / Belts / Wallets 100</p>
+            <p className="text-xs text-zinc-400 mt-1 break-words">Jacket 50+ Pcs • Biker Suit 25+ Sets • Bags / Belts / Wallets 100+ Pcs</p>
             <p className="text-xs font-bold mt-2 underline break-words">Go To B2B Form →</p>
           </Link>
           <Link href="/shop" className="border border-zinc-800 rounded-lg p-4 sm:p-5 bg-zinc-900 hover:border-[#D4AF37] transition-colors text-center min-w-0">
             <p className="text-xs font-bold text-[#D4AF37] uppercase tracking-widest break-words">I Want To Buy Retail</p>
-            <p className="text-xs text-zinc-400 mt-1 break-words">Full-Grain Leather • Custom Made On Demand • Honest Price • Order As Many Pieces As You Want</p>
+            {/* FIX December 9, 2026 - Pehle "Order As Many Pieces As You Want" likha tha - Ye $99.99 Minimum se takrata tha - Ab Minimum $99.99 likha hai */}
+            <p className="text-xs text-zinc-400 mt-1 break-words">Full-Grain Leather • Custom Made On Demand • Honest Price • Minimum Order $99.99</p>
             <p className="text-xs font-bold mt-2 underline break-words">Go To Shop →</p>
           </Link>
         </div>
@@ -117,6 +122,7 @@ export default function ContactPage() {
             <PhoneInput country={form.country} value={form.altPhone} onChange={(v) => setForm({ ...form, altPhone: v })} label="Alternate / Contact Number (Optional)" placeholder="3001234567" required={false} name="altPhone" />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
               <select value={form.orderType} onChange={(e) => setForm({ ...form, orderType: e.target.value })} className="w-full min-w-0 bg-zinc-950 border border-zinc-800 rounded px-4 py-3 text-sm outline-none focus:border-[#D4AF37]">
+                <option>Retail / Single Piece</option>
                 <option>Sample Piece - B2B</option>
                 <option>Bulk Order - B2B</option>
                 <option>Sample Request</option>
@@ -152,7 +158,7 @@ export default function ContactPage() {
             </button>
             {submissionError && <p role="alert" className="text-xs text-red-400 text-center break-words">{submissionError}</p>}
             {sent && <p className="text-xs text-green-400 text-center break-words">Enquiry sent to our team. Thank you!</p>}
-            {sent && <button type="button" onClick={() => { setSent(false); setForm({ name: "", email: "", message: "", company: "", orderType: "Sample Piece - B2B", quantity: "", phone: "", altPhone: "", country: "United States" }); setFiles([]); setPreviews([]); }} className="w-full bg-zinc-950 text-[#D4AF37] py-3 rounded text-xs font-bold uppercase tracking-wider border border-[#D4AF37]/50 hover:bg-[#D4AF37] hover:text-black transition-colors">Send Another Enquiry</button>}
+            {sent && <button type="button" onClick={() => { setSent(false); setForm({ name: "", email: "", message: "", company: "", orderType: "Retail / Single Piece", quantity: "", phone: "", altPhone: "", country: "United Kingdom" }); setFiles([]); setPreviews([]); }} className="w-full bg-zinc-950 text-[#D4AF37] py-3 rounded text-xs font-bold uppercase tracking-wider border border-[#D4AF37]/50 hover:bg-[#D4AF37] hover:text-black transition-colors">Send Another Enquiry</button>}
           </form>
           <div className="space-y-4 w-full min-w-0">
             <h2 className="text-xl font-semibold text-white mb-4 break-words" style={{ fontFamily: "var(--font-brand)" }}>Direct Touchpoints</h2>
@@ -170,7 +176,8 @@ export default function ContactPage() {
             </div>
             <div className="block rounded-md border border-zinc-800 px-4 sm:px-5 py-4 bg-zinc-900 min-w-0">
               <span className="block text-xs text-zinc-400 uppercase break-words">Payment</span>
-              <span className="text-xs text-zinc-300 mt-1 block break-words">PAYFAST - 【entity-VISA¦canonical_name=VISA】 / MASTERCARD | PAYONEER | WISE / SWIFT | BANK ALFALAH | 【entity-PAYPAL¦canonical_name=PayPal】 - ON REQUEST</span>
+              {/* FIX December 9, 2026 - Pehle Wise / SWIFT pe "B2B Bulk 50+ Only" wali condition missing thi - Ab Terms wali poori list hai */}
+              <span className="text-xs text-zinc-300 mt-1 block break-words">PAYFAST - VISA / MASTERCARD (Primary) | PAYONEER - Payment Link (Fallback) | WISE / SWIFT - B2B Bulk 50+ Only | BANK ALFALAH | PAYPAL - ON REQUEST</span>
               <span className="text-xs text-zinc-400 mt-1 block break-words">Retail: 100% Advance • Wholesale: 50% Advance - 50% Before Dispatch • Sample Before Bulk • Custom Made On Demand</span>
               <span className="text-xs text-zinc-500 mt-2 block break-words"> PayPal (On Request): PayPal is not directly available in Pakistan. Contact us on WhatsApp / Email before payment. Payment will be processed via our authorized payment partner, and your order confirmation + invoice will be issued by KROSSFORD Enterprises.</span>
             </div>
