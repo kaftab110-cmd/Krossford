@@ -16,6 +16,7 @@
 // HOMEPAGE RULE: NO PRICE - Homepage pe sirf Image + Name + View Product - Price sirf Product Page pe
 // FIX - HOMEPAGE AUDIT 3: Sub-pill links me tooti class min-h- thi (2 jagah - ROW 1 + ROW 2 Bikers) -> min-h-10 kar di. Baaki sab MASTER FINAL pe sahi hai.
 // FIX - OUR STORY + BESPOKE IMAGES LIVE: 8 shiny .jpg images wired - Our Story: our-story-1-journal-shiny.jpg, our-story-2-messenger-shiny.jpg, our-story-3-belt-shiny.jpg, our-story-4-closeup-shiny.jpg - Bespoke: bespoke-1-duffle-shiny.jpg, bespoke-2-jacket-shiny.jpg, bespoke-3-open-messenger-shiny.jpg, bespoke-4-gift-box-shiny.jpg - Baaki kuch change nahi.
+// FIX - MOBILE VIEW 2026-12-08: ROW 1 + ROW 2 pills mobile pe kat rahi thi (whitespace-nowrap). Fix: mobile pe grid-cols-2, capsule w-full + whitespace-normal + break-words. Laptop/Tablet pe pehle jaisa flex hi rahega. Order / colours / click rule same.
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import ComboBanner from "@/components/ComboBanner";
@@ -70,11 +71,11 @@ const REAL_COMBOS = [
   { title: "Jacket + Gloves Set", desc: "Leather Jacket + Gloves", slug: "combo-jacket-gloves" },
   { title: "Belt + Wallet Set", desc: "Belt + Wallet", slug: "combo-belt-wallet" },
 ];
-const CAPSULE_BTN = "min-h-10 h-auto w-auto max-w-full shrink-0 inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-full bg-[#14110D] text-[#F5F1E8] hover:bg-[#C9A96A] hover:text-[#14110D] cursor-pointer whitespace-nowrap transition-colors";
+const CAPSULE_BTN = "min-h-10 h-auto w-full sm:w-auto min-w-0 inline-flex items-center justify-center gap-1.5 px-2 sm:px-4 py-2 rounded-full bg-[#14110D] text-[#F5F1E8] hover:bg-[#C9A96A] hover:text-[#14110D] cursor-pointer text-center whitespace-normal break-words leading-tight transition-colors";
 const CAPSULE_ACTIVE = "bg-[#C9A96A] text-[#14110D]";
 const CAPSULE_IDLE = "bg-[#14110D] text-[#F5F1E8]";
-const CAPSULE_BTN_LARGE = "min-h-10 h-auto w-auto max-w-full shrink-0 inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-full bg-[#14110D] text-[#F5F1E8] hover:bg-[#C9A96A] hover:text-[#14110D] cursor-pointer text-center transition-colors";
-const VIEW_BTN = "h-10 rounded-md bg-[#14110D] text-[#F5F1E8] hover:bg-[#C9A96A] hover:text-[#14110D] text-xs font-normal uppercase tracking-[0.12em] flex items-center justify-center w-full transition-colors";
+const CAPSULE_BTN_LARGE = "min-h-10 h-auto w-full sm:w-auto min-w-0 inline-flex items-center justify-center gap-1.5 px-2 sm:px-4 py-2 rounded-full bg-[#14110D] text-[#F5F1E8] hover:bg-[#C9A96A] hover:text-[#14110D] cursor-pointer text-center whitespace-normal break-words leading-tight transition-colors";
+const VIEW_BTN = "h-10 rounded-md bg-[#14110D] text-[#F5F1E8] hover:bg-[#C9A96A] hover:text-[#14110D] active:bg-[#C9A96A] active:text-[#14110D] text-xs font-normal uppercase tracking-[0.12em] flex items-center justify-center w-full transition-colors touch-manipulation relative z-10";
 export default function Home() {
   const [siteSettings, setSiteSettings] = useState<{ combo_live?: boolean; sale_live?: boolean; announcements_live?: boolean } | null>(null);
   const [slideIndex, setSlideIndex] = useState<Record<string, number>>({});
@@ -112,7 +113,7 @@ export default function Home() {
   return (
     <main className="bg-[#F5F1E8] text-[#14110D] min-h-screen w-full max-w-full overflow-x-clip relative box-border">
       <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 pt-6 pb-1 overflow-hidden min-w-0">
-        <div className="flex flex-wrap justify-center gap-2.5 min-w-0">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-2 sm:gap-2.5 min-w-0 w-full">
           {CATEGORY_GROUPS.map((c) => {
             const isOpen = openSection === c.key;
             return (<button key={c.name} onClick={() => toggleSection(c.key)} className={`${CAPSULE_BTN} ${isOpen ? CAPSULE_ACTIVE : CAPSULE_IDLE}`}><span className="text-xs shrink-0">{c.icon}</span><span className="font-normal text-xs uppercase tracking-[0.08em] sm:tracking-[0.12em]">{c.name}</span><span className="text-xs shrink-0">{isOpen ? "▲" : "▼"}</span></button>);
@@ -129,7 +130,7 @@ export default function Home() {
         )}
       </section>
       <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 pt-2 pb-1 overflow-hidden min-w-0">
-        <div className="flex flex-wrap justify-center gap-2.5 min-w-0">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap sm:justify-center gap-2 sm:gap-2.5 min-w-0 w-full">
           {LARGE_GROUPS.map((c) => {
             const isOpen = openSection === c.key;
             return (<button key={c.name} onClick={() => toggleSection(c.key)} className={`${CAPSULE_BTN_LARGE} ${isOpen ? CAPSULE_ACTIVE : CAPSULE_IDLE}`}><span className="text-xs shrink-0">{c.icon}</span><span className="font-normal text-xs uppercase tracking-[0.08em] sm:tracking-[0.12em] leading-snug">{c.name}</span><span className="text-xs shrink-0">{isOpen ? "▲" : "▼"}</span></button>);
