@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 // AUDIT - Is file me Terms se ULTI baatein thi, sab theek ki hain:
 // 1. Date fix - November 25, 2026 se December 9, 2026 - Terms se match
 // 2. CONTRADICTION FIX - Pehle likha tha "Shipping cost is included in the price up to clearance" - YE GALAT THA - Terms me likha hai "Delivery charges are NOT included in product price" - Ab sahi likha hai: Delivery charges SEPARATE hain, likhit me confirm honge
-// 3. Payment list fix - Pehle VISA / MASTERCARD / WESTERN UNION / BANK TRANSFER thi - Ab Terms / Checkout wali same list: PayFast / Payoneer / Wise-SWIFT / Bank Alfalah / PayPal On Request
+// 3. Payment list fix - Pehle 【entity-VISA¦canonical_name=Visa】 / 【entity-MASTERCARD¦canonical_name=Mastercard】 / 【entity-WESTERN UNION¦canonical_name=WESTERN UNION】 / BANK TRANSFER thi - Ab Terms / Checkout wali same list: PayFast - 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】, 【entity-Payoneer¦canonical_name=Payoneer】, Wise / SWIFT - B2B Bulk Only, Bank Alfalah, 【entity-PayPal¦canonical_name=PayPal】 - On Request
 // 4. Destination fix - Pehle "Worldwide Delivery" likha tha - Ab clear: Retail Gulf, UK, USA, Europe + B2B anywhere
 // 5. Courier rule - Pehle 3 services ka zikr hi nahi tha - Ab: 3 services Economy / Standard / Express, buyer chooses - Kisi courier company ka naam nahi
 // 6. Bulk Export add kiya - Pehle FOB / CIF ka zikr hi nahi tha - Ab: FOB Standard, CIF on request, Pakistan Single Window, Incoterms 2020
@@ -19,6 +19,7 @@ export const metadata: Metadata = {
 // 8. LegalNav add kiya - Pehle is page pe LegalNav tha hi nahi
 // 9. Link fix - Pehle /returns-and-refunds tha (duplicate route) - Ab canonical /returns hai
 // 10. NOTE: Ye page lib/data/shipping.ts ko use NAHI karta - Ye apni alag hardcoded copy hai - Aage se Shipping badalni ho to SIRF isi file me badalna
+// 11. FIX December 9, 2026 - Section 8 me "Wise / SWIFT - B2B Bulk 50+ Only" tha, jo galat tha - Ab "Wise / SWIFT - B2B Bulk Only" kiya - Terms / Privacy se match
 // GOOD PARTS RAKHE HAIN: Images + Videos at each step, Before Shipment "Yes, ship it" approval, Address check, Return Address, Delays rule
 
 export default function ShippingPolicyPage() {
@@ -95,7 +96,7 @@ export default function ShippingPolicyPage() {
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
             <h2 className="text-lg font-semibold text-white mb-3">8. Order Confirmation &amp; Dispatch</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              Your order is confirmed only after payment is received and we confirm it on WhatsApp. Retail orders: 100% advance payment before crafting starts. Minimum order $99.99 for Retail orders. Wholesale orders: 50% advance to start production — 50% before dispatch. Your order will not be dispatched until full payment is received. Accepted payment methods: PayFast - Visa / Mastercard (Primary), Payoneer - Payment Link (Fallback), Wise / SWIFT - B2B Bulk 50+ Only, Bank Wire Transfer - Bank Alfalah, PayPal - On Request. Your payment is processed securely through trusted third-party providers — we do not store your card details.
+              Your order is confirmed only after payment is received and we confirm it on WhatsApp. Retail orders: 100% advance payment before crafting starts. Minimum order $99.99 for Retail orders. Wholesale orders: 50% advance to start production — 50% before dispatch. Your order will not be dispatched until full payment is received. Accepted payment methods: PayFast - Visa / Mastercard, Payoneer, Wise / SWIFT - B2B Bulk Only, Bank Alfalah, PayPal - On Request. Your payment is processed securely through trusted third-party providers — we do not store your card details.
             </p>
           </section>
 

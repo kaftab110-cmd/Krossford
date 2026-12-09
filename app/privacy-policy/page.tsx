@@ -7,13 +7,14 @@ export const metadata: Metadata = {
   description: "Review the privacy practices, data collection categories, and customer rights for KROSSFORD Enterprises, operating from Punjab, Pakistan.",
 };
 
-// PRIVACY POLICY - FINAL - ONE TIME ALL FIXES - app/privacy-policy/page.tsx
+// PRIVACY POLICY - FINAL - ONE TIME ALL FIXES - app/privacy/page.tsx
 // 1. Ye sahi Privacy wali file hai - Returns wali nahi hai - Isko Returns se mix nahi karna
 // 2. Data lib/data/privacy se aata hai - Data yahan duplicate nahi kiya, taake 2 jagah alag alag policy na ho jaye
 // 3. Style fix - Pehle bg-black nahi tha, text-gray-700 tha jo dark site pe sahi nahi lagta tha - Ab site jaisa dark theme: bg-black + text-gray-300 + gold heading
 // 4. Bullets fix - Pehle bullets dikhte hi nahi the, sirf paragraphs the - Ab bullets bhi dikhenge
 // 5. Last Updated + Header border add kiya - Baaki Privacy pages jaisa
 // 6. FIX December 9, 2026 - Pehle yahan hardcoded "November 12, 2026" likha tha, jabke lib/data/privacy.ts me "December 9, 2026" hai - Ab hardcoded date hatayi, {privacyContent.lastUpdated} se aayegi, taake aage se date sirf 1 jagah badalni ho
+// 7. FIX - LegalNav slug "privacy-policy" se "privacy" kiya - Canonical route /privacy hai, taake LegalNav me Privacy sahi highlight ho
 // NOTE: Asal policy ka text lib/data/privacy.ts me hai - Wo file alag se check karenge, is file me text duplicate nahi karna
 
 export default function PrivacyPage() {

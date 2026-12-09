@@ -8,6 +8,8 @@ export interface LegalPage {
 // CANONICAL LEGAL PAGES ONLY - 2026-12-09 FIX
 // Rule: slug === href ka aakhri hissa hona chahiye. Agar slug "shipping" hai to href "/shipping" hoga, "/shipping-policy" nahi.
 // Is se pehle Shipping ka slug "shipping" tha lekin href "/shipping-policy" tha - isi liye 2 folders bane hue the aur live pe confusion thi.
+// FIX December 9, 2026 - Privacy ka canonical route "/privacy-policy" hi rakha hai, kyunki asal folder app/privacy-policy hai, app/privacy hai hi nahi. Folder ka naam badalne se 404 aayega, isliye legal.ts ko folder se match kiya hai.
+
 export const legalPages: LegalPage[] = [
   {
     title: "Terms & Conditions",

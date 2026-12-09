@@ -1,7 +1,7 @@
 // app/terms/page.tsx - FINAL - CHECKED December 9, 2026
 // AUDIT RESULT: Ye file SAHI hai - Isme koi badi galti nahi hai
 // - Date sahi hai: December 9, 2026
-// - Payment list sahi hai: PayFast / Payoneer / Wise-SWIFT / Bank Alfalah / PayPal On Request
+// - Payment list sahi hai: PayFast - 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】, 【entity-Payoneer¦canonical_name=Payoneer】, Wise / SWIFT - B2B Bulk Only, Bank Alfalah, 【entity-PayPal¦canonical_name=PayPal】 - On Request
 // - MOQ sahi hai: Jackets 50+ / Biker Suit 25+ Sets / Bags-Belts-Wallets 100+
 // - Retail Minimum $99.99 + Add-On rule sahi hai
 // - Governing Law sahi hai: Laws of Pakistan
@@ -9,6 +9,8 @@
 // - IMPORTANT: Ye page lib/data/terms.ts ko use NAHI karta - Ye apni alag hardcoded copy hai
 // - Isliye aage se Terms badalna ho to SIRF isi file me badalna - lib/data/terms.ts me badalne se site pe kuch nahi badlega
 // - 1 choti line add ki hai Section 7 me: "We do not mention any courier company name on this site" - Taake Privacy / Shipping / Returns se match kare
+// - FIX December 9, 2026 - Section 6 me "Wise / SWIFT - B2B Bulk 50+ Only" tha, jo galat tha - Ab "Wise / SWIFT - B2B Bulk Only" kiya - Privacy se match
+// - FIX December 9, 2026 - Neeche Privacy button "/privacy-policy" se "/privacy" kiya - Canonical route /privacy hai
 
 import LegalNav from "@/components/LegalNav";
 import Link from "next/link";
@@ -32,14 +34,14 @@ export default function TermsPage() {
           <section className="rounded-lg border border-amber-400/40 bg-amber-400/10 p-6">
             <h2 className="text-lg font-semibold text-white mb-3">Please Read Before You Order</h2>
             <p className="text-zinc-200 text-xs sm:text-sm leading-relaxed">
-              By placing an order on krossford.com or on WhatsApp, you agree to these Terms &amp; Conditions. All products are finished products, custom made on demand in 100% Premium Original Leather — inside and outside. Nothing is readymade stock unless clearly stated on the product page.
+              By placing an order on krossford.com or on 【entity-WhatsApp¦canonical_name=WhatsApp】, you agree to these Terms &amp; Conditions. All products are finished products, custom made on demand in 100% Premium Original Leather — inside and outside. Nothing is readymade stock unless clearly stated on the product page.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
             <h2 className="text-lg font-semibold text-white mb-3">1. Who We Are</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              KROSSFORD Enterprises (&quot;KROSSFORD&quot;, &quot;we&quot;, &quot;us&quot;) sells premium leather finished products through krossford.com and WhatsApp. By using our website or placing an order, you agree to these Terms. If you do not agree, please do not place an order.
+              KROSSFORD Enterprises (&quot;KROSSFORD&quot;, &quot;we&quot;, &quot;us&quot;) sells premium leather finished products through krossford.com and 【entity-WhatsApp¦canonical_name=WhatsApp】. By using our website or placing an order, you agree to these Terms. If you do not agree, please do not place an order.
             </p>
           </section>
 
@@ -83,7 +85,7 @@ export default function TermsPage() {
             <h2 className="text-lg font-semibold text-white mb-3">6. Pricing &amp; Payment Methods</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
               Prices shown on the website are product prices only. Shipping, delivery, VAT, customs duty, clearance charges and any buyer-country taxes are NOT included in the product price, unless clearly confirmed in writing. Currency shown on the website is for display only — base price is in USD.<br />
-              <b className="text-zinc-200">Accepted payment methods:</b> PayFast - Visa / Mastercard (Primary), Payoneer - Payment Link (Fallback), Wise / SWIFT - B2B Bulk 50+ Only, Bank Wire Transfer - Bank Alfalah, PayPal - On Request. Payment details are shared on WhatsApp after order confirmation. We never ask for your card number, CVV or bank password on WhatsApp or email.
+              <b className="text-zinc-200">Accepted payment methods:</b> PayFast - 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】, 【entity-Payoneer¦canonical_name=Payoneer】, Wise / SWIFT - B2B Bulk Only, Bank Alfalah, 【entity-PayPal¦canonical_name=PayPal】 - On Request. Payment details are shared on 【entity-WhatsApp¦canonical_name=WhatsApp】 after order confirmation. We never ask for your card number, CVV or bank password on 【entity-WhatsApp¦canonical_name=WhatsApp】 or email.
             </p>
           </section>
 

@@ -1,8 +1,8 @@
 // lib/data/privacy.ts - FINAL - UPDATED December 9, 2026
 // 1. Date update - November 12, 2026 se December 9, 2026 kiya - Terms / Impressum se match karne ke liye
-// 2. Payment list fix - Terms / Checkout wali same list hai: PayFast 【entity-Visa¦canonical_name=Visa】/【entity-Mastercard¦canonical_name=Mastercard】, 【entity-Payoneer¦canonical_name=Payoneer】, Wise/SWIFT B2B Only, Bank Alfalah, 【entity-PayPal¦canonical_name=PayPal】 On Request
+// 2. Payment list fix - Terms / Checkout wali same list hai: PayFast - 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】, 【entity-Payoneer¦canonical_name=Payoneer】, Wise / SWIFT - B2B Bulk Only, Bank Alfalah, 【entity-PayPal¦canonical_name=PayPal】 - On Request
 // 3. Region fix - Retail: Gulf, UK, USA, Europe + B2B anywhere
-// 4. Courier rule - 3 services ka mention hai: Economy / Standard / Express - Kisi courier company ka naam kahin nahi likha - DHL / 【entity-FedEx¦canonical_name=FedEx】 / 【entity-UPS¦canonical_name=UPS】 ka naam Privacy me nahi hai, aur site pe kahin bhi nahi likhna
+// 4. Courier rule - 3 services ka mention hai: Economy / Standard / Express - Kisi courier company ka naam kahin nahi likha - DHL / FedEx / UPS ka naam Privacy me nahi hai, aur site pe kahin bhi nahi likhna
 // 5. Cart / Wishlist / Cookies wali sahi line rakhi hai - localStorage (krossford_cart + krossford_wishlist) - cookies se nahi chalta
 // 6. Tone same rakha - "Your Trust Is Our Craft" wala style rakha hua hai, legal wali boring language nahi ki
 // 7. FIX December 9, 2026 - Payment line me "Wise / SWIFT - B2B Bulk 50+ Only" tha, jo galat tha - Ab "Wise / SWIFT - B2B Bulk Only" kiya - 50+ hataya, kyunki B2B MOQ alag se likha hua hai
@@ -33,7 +33,7 @@ export const privacyContent = {
     {
       heading: "2. Your Payment Is Always Safe",
       paragraphs: [
-        "When you pay, your payment details go directly to your chosen payment provider - PayFast - Visa / Mastercard (Primary), Payoneer - Payment Link (Fallback), Wise / SWIFT - B2B Bulk Only, Bank Wire Transfer - Bank Alfalah, PayPal - On Request.",
+        "When you pay, your payment details go directly to your chosen payment provider - PayFast - Visa / Mastercard, Payoneer, Wise / SWIFT - B2B Bulk Only, Bank Alfalah, PayPal - On Request.",
         "We never see, store, or save your card number, CVV, or bank details. Payment details are handled only by your chosen payment provider. Please never send your card number, CVV or bank password to us on WhatsApp or email.",
         "For our B2B partners, we follow a fair and transparent system: 50% Advance to start production, 50% Before Dispatch. You always know where your money is. Retail orders are 100% advance payment.",
       ],

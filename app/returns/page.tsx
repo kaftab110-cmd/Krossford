@@ -9,12 +9,13 @@ export const metadata: Metadata = {
 
 // RETURNS & REFUNDS - FINAL - UPDATED December 9, 2026 - app/returns/page.tsx
 // AUDIT - Is file me Terms se 3 badi CONTRADICTIONS thi:
-// 1. CASH REFUND - Pehle likha tha "No Cash Refunds - Under Any Circumstances - No cash shall be sent back by Bank Transfer, Western Union, or Card" - YE GALAT THA - Terms me likha hai "repair, replace OR REFUND as agreed in writing" - Ab Terms wali line hai: "Approved claims settled by replacement or adjustment only, UNLESS we agree otherwise in writing"
+// 1. CASH REFUND - Pehle likha tha "No Cash Refunds - Under Any Circumstances - No cash shall be sent back by Bank Transfer, 【entity-Western Union¦canonical_name=Western Union】, or Card" - YE GALAT THA - Terms me likha hai "repair, replace OR REFUND as agreed in writing" - Ab Terms wali line hai: "Approved claims settled by replacement or adjustment only, UNLESS we agree otherwise in writing"
 // 2. TIME LIMIT - Pehle likha tha "One Rule For All Claims - 5 to 7 Days" - YE GALAT THA - Terms me 2 alag limits hain: Manufacturing Defect / Wrong Product = 48 HOURS, Transit Damage = 5 to 7 Days - Ab dono alag-alag likhe hain
-// 3. WESTERN UNION + MOQ - Pehle "Western Union" aur "Wholesale (50+ units)" likha tha - Ab Western Union hataya, MOQ Terms wali hai: Jackets 50+ / Biker Suit 25+ Sets / Bags-Belts-Wallets 100+
+// 3. 【entity-WESTERN UNION¦canonical_name=Western Union】 + MOQ - Pehle "【entity-Western Union¦canonical_name=Western Union】" aur "Wholesale (50+ units)" likha tha - Ab 【entity-Western Union¦canonical_name=Western Union】 hataya, MOQ Terms wali hai: Jackets 50+ / Biker Suit 25+ Sets / Bags-Belts-Wallets 100+
 // 4. Date fix - November 25, 2026 se December 9, 2026
 // 5. Link + Slug fix - Pehle /shipping-policy aur slug "returns-and-refunds" tha (duplicate routes) - Ab canonical /shipping aur slug "returns" hai
 // 6. NOTE: Ye page lib/data/returns.ts ko use NAHI karta - Apni alag hardcoded copy hai - Aage se Returns badalna ho to SIRF isi file me badalna
+// 7. FIX December 9, 2026 - Section 3 me Roman Urdu wali line thi "ke liye 2 alag time limits hain - dono ko mix mat karna" - Ab English kiya - Customer-facing pages English-only hain
 // GOOD PARTS RAKHE HAIN: Change of Mind wala adjustment example, Step-by-Step claim process, Covered / Not Covered list, Return Address, B2B defective pieces only remake
 
 export default function ReturnsAndRefundsPage() {
@@ -51,7 +52,7 @@ export default function ReturnsAndRefundsPage() {
           <section className="rounded-lg border border-amber-400/40 bg-amber-400/10 p-6">
             <h2 className="text-lg font-semibold text-white mb-3">3. Two Different Time Limits — Please Read Carefully</h2>
             <p className="text-zinc-200 text-xs sm:text-sm leading-relaxed">
-              Manufacturing defect / wrong product and transit damage ke liye 2 alag time limits hain — dono ko mix mat karna:<br /><br />
+              There are 2 different time limits for manufacturing defect / wrong product and transit damage — please do not mix them:<br /><br />
               → <b className="text-white">Manufacturing Defect / Wrong Product:</b> Contact us within <b className="text-white">48 hours</b> of delivery with clear photos / video of the parcel and product.<br />
               → <b className="text-white">Transit Damage:</b> Contact us within <b className="text-white">5 to 7 days</b> of delivery — 7 days is the final limit.<br />
               → <b className="text-white">Proof — BOTH Required:</b> Unboxing VIDEO proof AND clear PHOTOS. A claim with only video or only photos shall not be accepted. If the parcel looks damaged from outside, open it in front of the courier and record video.<br />
