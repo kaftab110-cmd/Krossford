@@ -2,7 +2,8 @@
 // FILE: page.tsx - KROSSFORD FINAL - UPDATED 2026-12-09
 // FIX 2026-12-09: 1) Retail button "Shop Retail - 1 Piece" -> "Shop Retail - $99.99 Minimum" - 1 Piece likhne se $99.99 rule se takrata tha. 2) B2B Payment "Written confirmation on WhatsApp" -> "Written confirmation" - Email se bhi ho sakti hai. 3) "Lifetime Craftsmanship Promise" hataya -> "Quality Checked Before Dispatch" - Lifetime waada nahi karna. 4) Duplicate touchStartX line hatayi - Build fail ho raha tha. Baaki sab same.
 // FIX 2026-12-09: Combo Deals section ko Why Shop With Us ke BAAD kiya - Locked order: Why Shop -> Combo -> Trust Boxes. Pehle ulta tha.
-// FIX 2026-12-09: LEATHER TYPES .webp -> .jpg - JPG only rule. 5 images: cow / buffalo / sheep / goat / camel. Baaki sab same.
+// FIX 2026-12-09: LEATHER TYPES .jpg -> .webp WAPAS - Disk pe files .webp hain, .jpg karne se 5 ke 5 broken ho gaye the. Rule: code ka extension hamesha disk wali file se match hoga.
+// FIX 2026-12-09: Best Sellers slider D1 + D2 - getTop8Images ab sirf Design 1 nahi, saare designs ki images lega (max 8), taake D2 bhi slider me aaye.
 "use client";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -14,13 +15,13 @@ const BEST = products.filter((p) => String((p as any).badge || "").toUpperCase()
 const REST = products.filter((p) => !BEST.includes(p));
 const ALL_SORTED = [...BEST, ...REST];
 const TOP8 = ALL_SORTED.slice(0, 8).map((p) => ({ slug: p.slug, name: p.name, tag: (p as any).badge ?? "", image: p.image ?? "" }));
-const getTop8Images = (slug: string, fallback: string): string[] => { const found = findProductBySlug(slug); if (!found) return [fallback].filter(Boolean); const designs = getProductDesigns(found); const first = designs?.[0]?.images?.length ? designs[0].images : []; if (first.length) return [...new Set(first.filter(Boolean))]; const all = [fallback, found?.image, ...(found?.gallery || [])].filter((x): x is string => Boolean(x)); return [...new Set(all)]; };
+const getTop8Images = (slug: string, fallback: string): string[] => { const found = findProductBySlug(slug); if (!found) return [fallback].filter(Boolean); const designs = getProductDesigns(found); const allDesignImages = (designs || []).flatMap((d: any) => d?.images || []).filter(Boolean); if (allDesignImages.length) return [...new Set(allDesignImages)].slice(0, 8); const all = [fallback, found?.image, ...(found?.gallery || [])].filter((x): x is string => Boolean(x)); return [...new Set(all)]; };
 const LEATHER_TYPES = [
-  { name: "Cow Leather", img: "/images/leather-cow.jpg", colors: "Brown • Black • Tan • Natural", slug: "cow-leather" },
-  { name: "Buffalo Leather", img: "/images/leather-buffalo.jpg", colors: "Brown • Black • Tan • Natural", slug: "buffalo-leather" },
-  { name: "Sheep Leather", img: "/images/leather-sheep.jpg", colors: "Brown • Black • Tan • Natural", slug: "sheep-leather" },
-  { name: "Goat Leather", img: "/images/leather-goat.jpg", colors: "Brown • Black • Tan • Natural", slug: "goat-leather" },
-  { name: "Camel Leather", img: "/images/leather-camel.jpg", colors: "Brown • Black • Tan • Natural", slug: "camel-leather" },
+  { name: "Cow Leather", img: "/images/leather-cow.webp", colors: "Brown • Black • Tan • Natural", slug: "cow-leather" },
+  { name: "Buffalo Leather", img: "/images/leather-buffalo.webp", colors: "Brown • Black • Tan • Natural", slug: "buffalo-leather" },
+  { name: "Sheep Leather", img: "/images/leather-sheep.webp", colors: "Brown • Black • Tan • Natural", slug: "sheep-leather" },
+  { name: "Goat Leather", img: "/images/leather-goat.webp", colors: "Brown • Black • Tan • Natural", slug: "goat-leather" },
+  { name: "Camel Leather", img: "/images/leather-camel.webp", colors: "Brown • Black • Tan • Natural", slug: "camel-leather" },
 ];
 const GROUP_META: Record<string, { key: string; icon: string; title: string; viewAll: string }> = {
   "Leather Accessories": { key: "accessories", icon: "✦", title: "Leather Accessories — Choose Your Accessory", viewAll: "View All Accessories →" },
