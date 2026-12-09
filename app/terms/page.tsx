@@ -3,128 +3,128 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | KROSSFORD Enterprises",
-  description: "Privacy Policy for KROSSFORD Enterprises - how we collect, use, and protect your personal information. We never sell or rent your personal information.",
+  title: "Terms & Conditions | KROSSFORD Enterprises",
+  description: "Terms & Conditions for KROSSFORD Enterprises - orders, payments, custom made products, samples, B2B wholesale, shipping, returns and export terms.",
 };
 
-export default function PrivacyPolicyPage() {
+export default function TermsPage() {
   return (
     <main className="bg-black text-white min-h-screen">
       <section className="mx-auto max-w-4xl px-6 sm:px-10 py-16 sm:py-24">
-        <h1 className="text-3xl sm:text-4xl font-bold text-yellow-500 mb-4">Privacy Policy</h1>
-        <p className="text-xs uppercase tracking-widest text-zinc-400 mb-8">Last Updated: November 25, 2026</p>
+        <h1 className="text-3xl sm:text-4xl font-bold text-yellow-500 mb-4">Terms &amp; Conditions</h1>
+        <p className="text-xs uppercase tracking-widest text-zinc-400 mb-8">Last Updated: December 9, 2026</p>
 
-        <LegalNav currentSlug="privacy-policy" />
+        <LegalNav currentSlug="terms" />
 
         <div className="mt-8 space-y-8 text-sm sm:text-base leading-relaxed text-zinc-300">
           <section className="rounded-lg border border-amber-400/40 bg-amber-400/10 p-6">
-            <h2 className="text-lg font-semibold text-white mb-3">Our Promise — Your Information Is Safe With Us</h2>
+            <h2 className="text-lg font-semibold text-white mb-3">Please Read Before You Order</h2>
             <p className="text-zinc-200 text-xs sm:text-sm leading-relaxed">
-              We never sell or rent your personal information. We collect only what we need to make and deliver your order — nothing extra. Your payment is processed securely through trusted third-party providers — we do not store your card details.
+              By placing an order on krossford.com or on WhatsApp, you agree to these Terms &amp; Conditions. All products are finished products, custom made on demand in 100% Premium Original Leather — inside and outside. Nothing is readymade stock unless clearly stated on the product page.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
             <h2 className="text-lg font-semibold text-white mb-3">1. Who We Are</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              This Privacy Policy explains how KROSSFORD Enterprises (&quot;KROSSFORD&quot;, &quot;we&quot;, &quot;us&quot;) collects, uses, and protects your personal information when you visit krossford.com, place an order on our website, or contact us on WhatsApp. By using our website or placing an order, you agree to this Privacy Policy. If you do not agree, please do not use our website or place an order.
+              KROSSFORD Enterprises (&quot;KROSSFORD&quot;, &quot;we&quot;, &quot;us&quot;) sells premium leather finished products through krossford.com and WhatsApp. By using our website or placing an order, you agree to these Terms. If you do not agree, please do not place an order.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
-            <h2 className="text-lg font-semibold text-white mb-3">2. What Information We Collect</h2>
+            <h2 className="text-lg font-semibold text-white mb-3">2. Products — Custom Made On Demand</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              We collect only the information we need to process your order and serve you better:<br /><br />
-              <b className="text-zinc-200">Contact details:</b> Your full name, email address, and phone number / WhatsApp number.<br />
-              <b className="text-zinc-200">Shipping details:</b> Your full delivery address — street, city, postcode, and country.<br />
-              <b className="text-zinc-200">Order details:</b> The product, size, colour, quantity, and price you ordered.<br />
-              <b className="text-zinc-200">Custom / engraving details:</b> Any custom design, logo, text, initials, or engraving you send us for your product.<br />
-              <b className="text-zinc-200">Messages:</b> Messages you send us on WhatsApp, email, or our Contact page about your order.<br />
-              We do NOT collect your card number, CVV, or bank password. Payment details are handled only by the trusted payment provider.
+              All products are made according to your confirmed order — product, colour, size, logo, engraving, text and quantity. Leather is a natural material, so slight variation in grain, shade and texture is normal and is not a defect. Product images are sample proof — your product is made in the same design, colour and material as confirmed before production.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
-            <h2 className="text-lg font-semibold text-white mb-3">3. How We Use Your Information</h2>
+            <h2 className="text-lg font-semibold text-white mb-3">3. B2C Orders — Single Piece / Retail</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              We use your information only for these purposes:<br /><br />
-              <b className="text-zinc-200">1. To process your order</b> — to make your product, pack it, and ship it to you.<br />
-              <b className="text-zinc-200">2. To provide customer support</b> — to answer your questions and solve any issue with your order.<br />
-              <b className="text-zinc-200">3. To improve our website</b> — to understand what our customers like, so we can make our website and products better.<br />
-              <b className="text-zinc-200">4. To communicate with you</b> — to send you order updates, cutting / making / packing / shipment images and videos, tracking details, and delivery updates.<br />
-              We will never use your information for any other purpose without your permission.
+              <b className="text-zinc-200">Payment:</b> 100% advance before production starts.<br />
+              <b className="text-zinc-200">Confirmation:</b> Your order is confirmed only after payment and after all details — product, colour, size, logo / engraving, address — are confirmed in writing.<br />
+              <b className="text-zinc-200">Making time:</b> Confirmed before production starts. Custom made products take time — cutting, stitching, finishing and quality check are done by hand.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
-            <h2 className="text-lg font-semibold text-white mb-3">4. Payment — We Do Not Store Your Card Details</h2>
+            <h2 className="text-lg font-semibold text-white mb-3">4. B2B / Wholesale Orders — 50+ Units</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              Your payment is processed securely through trusted third-party payment providers. We do not see, collect, or store your card number, CVV, or bank password. When you pay, you are paying through that trusted provider&apos;s secure system — not through our website. Please never send your card number, CVV, or bank password to us on WhatsApp or email.
+              <b className="text-zinc-200">Minimum order:</b> 50 units and above. White Label, Custom Logo and Custom Design available.<br />
+              <b className="text-zinc-200">Sample first:</b> Order is confirmed only after sample approval — physical sample, or images / videos if agreed in writing.<br />
+              <b className="text-zinc-200">Payment:</b> 50% Advance + 50% Before Dispatch. No dispatch before full payment is received.<br />
+              <b className="text-zinc-200">Timeline:</b> 30-45 Working Days After Order Confirmation (Sample Approved), unless a different timeline is confirmed in writing.<br />
+              <b className="text-zinc-200">B2B orders:</b> Accepted from anywhere. All B2B terms must be confirmed in writing before dispatch.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
-            <h2 className="text-lg font-semibold text-white mb-3">5. Who We Share Your Information With</h2>
+            <h2 className="text-lg font-semibold text-white mb-3">5. Samples</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              We never sell or rent your personal information to anyone.<br /><br />
-              We share your information ONLY when it is necessary to fulfil your order or follow the law:<br /><br />
-              <b className="text-zinc-200">Payment providers</b> — to process your payment securely.<br />
-              <b className="text-zinc-200">Shipping / courier partners</b> — to deliver your parcel — we share only your name, address, and phone number, so the courier can deliver to you.<br />
-              <b className="text-zinc-200">Legal requirement</b> — if the law requires us to share information, we will do so only as required by law.<br />
-              We never share your custom logo, engraving, or personal design with anyone except the team making your product.
+              Paid samples are available. Sample price and sample delivery charges are confirmed before the sample is made. If you place a bulk order after sample approval, the sample price will be applied to your order as agreed in writing.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
-            <h2 className="text-lg font-semibold text-white mb-3">6. How We Protect Your Information</h2>
+            <h2 className="text-lg font-semibold text-white mb-3">6. Pricing</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              We take reasonable steps to protect your personal information from loss, misuse, or unauthorised access. Only the KROSSFORD team members who need your information to make, pack, ship, or support your order can access it. No method of transmission over the internet is 100% secure, but we do our best to keep your information safe.
+              Prices shown on the website are product prices only. Shipping, delivery, VAT, customs duty, clearance charges and any buyer-country taxes are NOT included in the product price, unless clearly confirmed in writing. Currency shown on the website is for display only — base price is in USD.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
-            <h2 className="text-lg font-semibold text-white mb-3">7. Cookies</h2>
+            <h2 className="text-lg font-semibold text-white mb-3">7. Shipping, Export &amp; Delivery</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              Our website may use cookies to improve your browsing experience — for example, to remember your preferences and to understand how visitors use our website. Cookies do not give us access to your personal files. You can disable cookies through your browser settings at any time. If you disable cookies, some parts of our website may not work as smoothly.
+              <b className="text-zinc-200">Shipment charges:</b> Paid by the buyer. Shipment method and charges are confirmed before dispatch.<br />
+              <b className="text-zinc-200">Sample / Small orders:</b> By courier — Standard, Express or Economy, buyer chooses.<br />
+              <b className="text-zinc-200">Bulk / Export orders:</b> FOB Standard only at start, CIF on request. Export is handled through a licensed clearing agent / freight forwarder via Pakistan Single Window, under Incoterms 2020.<br />
+              <b className="text-zinc-200">Buyer-country charges:</b> VAT, customs duty, clearance and any local charges in the buyer&apos;s country are the buyer&apos;s responsibility.<br />
+              <b className="text-zinc-200">KROSSFORD responsibility:</b> Shipment from Pakistan only, as confirmed in writing.<br />
+              <b className="text-zinc-200">Tracking:</b> Tracking number is shared after dispatch. Delivery time depends on courier / freight and destination country.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
-            <h2 className="text-lg font-semibold text-white mb-3">8. Your Rights — Access, Update, or Delete</h2>
+            <h2 className="text-lg font-semibold text-white mb-3">8. Returns, Exchange &amp; Damage</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              You have the right to ask us:<br /><br />
-              <b className="text-zinc-200">What information</b> we hold about you.<br />
-              <b className="text-zinc-200">To update or correct</b> your information — for example, if your address or phone number changes.<br />
-              <b className="text-zinc-200">To delete</b> your personal information — we will delete it, except where we must keep it for legal or order records.<br />
-              To make any of these requests, contact us through our Contact page or WhatsApp. We will respond as soon as possible.
+              <b className="text-zinc-200">Custom / engraved / logo products:</b> Cannot be returned or exchanged, because they are made only for you and cannot be resold.<br />
+              <b className="text-zinc-200">Manufacturing defect / wrong product:</b> Contact us within 48 hours of delivery with clear photos / video of the parcel and product. If the fault is confirmed by us, we will repair, replace or refund as agreed in writing.<br />
+              <b className="text-zinc-200">Transit damage:</b> Share clear photos / video of the outer parcel and damaged product on the same day of delivery, so we can raise it with the courier / forwarder.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
-            <h2 className="text-lg font-semibold text-white mb-3">9. Children&apos;s Privacy</h2>
+            <h2 className="text-lg font-semibold text-white mb-3">9. Cancellations</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              Our website and products are intended for adults (18 years and older). We do not knowingly collect personal information from children under 18. If you believe a child has shared personal information with us, please contact us and we will delete it.
+              You can cancel before production starts. Once production has started, the order cannot be cancelled, because the product is already being made for you. B2B advance payment is adjusted as per the written agreement for that order.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
-            <h2 className="text-lg font-semibold text-white mb-3">10. Changes To This Policy</h2>
+            <h2 className="text-lg font-semibold text-white mb-3">10. Intellectual Property — Your Logo / Design</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              KROSSFORD may update this Privacy Policy at any time. Any changes will be posted on this page with a new &quot;Last Updated&quot; date. We recommend checking this page from time to time. If you continue to use our website after changes are posted, you agree to the updated policy.
+              If you send us your logo, design, brand name or artwork, you confirm that you own it or have the right to use it. You are responsible for your design. We will use your logo / design only to make your ordered product, and will not share it with anyone except the team making your product.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
-            <h2 className="text-lg font-semibold text-white mb-3">11. Contact Us</h2>
+            <h2 className="text-lg font-semibold text-white mb-3">11. Changes To These Terms</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              If you have any question about this Privacy Policy, or if you wish to access, update, or delete your personal information, please contact us through our Contact page or WhatsApp. We will try our best to help you and resolve any issue directly with you.
+              KROSSFORD may update these Terms at any time. Any changes will be posted on this page with a new &quot;Last Updated&quot; date. Your order is governed by the Terms agreed in writing at the time of your order confirmation.
+            </p>
+          </section>
+
+          <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
+            <h2 className="text-lg font-semibold text-white mb-3">12. Contact Us</h2>
+            <p className="text-zinc-400 text-xs sm:text-sm">
+              If you have any question about these Terms, please contact us through our Contact page or WhatsApp. We will try our best to help you and resolve any issue directly with you.
             </p>
           </section>
         </div>
 
         <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4 text-center">
           <Link href="/contact" className="inline-block rounded-md border border-yellow-500 px-6 py-3 text-sm font-medium text-yellow-500 hover:bg-yellow-500 hover:text-black transition">Contact Us</Link>
-          <Link href="/terms" className="inline-block rounded-md border border-zinc-700 px-6 py-3 text-sm font-medium text-zinc-300 hover:border-yellow-500 hover:text-yellow-500 transition">Terms and Conditions</Link>
+          <Link href="/privacy-policy" className="inline-block rounded-md border border-zinc-700 px-6 py-3 text-sm font-medium text-zinc-300 hover:border-yellow-500 hover:text-yellow-500 transition">Privacy Policy</Link>
         </div>
       </section>
     </main>
