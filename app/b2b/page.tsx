@@ -1,9 +1,11 @@
 // FOLDER: app/b2b
-// FILE: page.tsx - KROSSFORD B2B / WHOLESALE - TRUST-FIRST + AUTO-APPROVE + HUMAN VERIFY - UPDATED 2026-12-09
+// FILE: page.tsx - KROSSFORD B2B / WHOLESALE - LUXURY DESIGN BRIEF + DESIGN PACK + AUTO-APPROVE + HUMAN VERIFY - UPDATED 2026-12-09
 // FLOW: Signup + Human Verify -> AUTO-APPROVED (Google Sheet) -> Login with Email + Password. No Buyer ID.
+// PROFESSIONAL FLOW (Luxury Manufacturers): Design Brief + Design Pack -> Written Quotation -> Spec Confirmation -> Sample Approval -> Written Confirmation -> Bulk
 // HUMAN VERIFY: 3 Layer - 1) "I'm not a robot" checkbox 2) Simple Maths (new every time) 3) Hidden Honeypot (only robots fill it)
 // SPAM PROTECTION: Robot form will not reach Sheet. Fake buyer can be Blocked later by Admin.
 // LOCKED: No guessed prices - Price only on Written Quotation. Order only after Written Quotation + Sample Approval + Written Confirmation. B2B login is enquiry/quotation only, never payment/order confirmation. No fake reviews, no fake certificates, no "guaranteed / lifetime / 24/7 / cheapest".
+// DESIGN FILES: Files are NOT stored on the website. Buyer sends Design Pack files on WhatsApp / Email with Enquiry Reference. File names are recorded in Sheet + Email for tracking.
 // ENGLISH ONLY: No Roman Urdu on customer-facing UI. All headings use high-contrast white / light grey - no invisible text on black.
 "use client";
 
@@ -29,6 +31,12 @@ async function callB2BApi(data: Record<string, string>) {
   return res.json();
 }
 
+function makeEnquiryRef() {
+  const y = new Date().getFullYear();
+  const n = Math.floor(1000 + Math.random() * 9000);
+  return `KF-${y}-${n}`;
+}
+
 const B2B_PRODUCTS = [
   { name: "Leather Jacket - Biker / Bomber", img: "/images/biker-jacket.jpg", desc: "Full-Grain / Sheep Leather. Custom Logo, Sizes XS-3XL.", moq: "MOQ: 50+ Pcs", tag: "BEST FOR B2B", productType: "Leather Jacket", quantity: "50", unit: "Pcs" },
   { name: "Leather Biker Suit - 2 Piece", img: "/images/biker-suit.jpg", desc: "CE Protection Ready. Custom Fit, Team / Brand Orders.", moq: "MOQ: 25+ Sets", tag: "HIGH MARGIN", productType: "Biker Suit", quantity: "25", unit: "Sets" },
@@ -36,10 +44,10 @@ const B2B_PRODUCTS = [
 ];
 
 const TRUST_STEPS = [
-  { no: "1", title: "Enquiry", desc: "Send your design, logo, colour and quantity. We will share a Written Quotation — price, MOQ and timeline, all in writing.", tag: "No payment here" },
-  { no: "2", title: "Sample First", desc: "A paid sample is made first. Check photos / video or approve the physical sample. Bulk moves forward only after the sample is approved.", tag: "Sample Approved = Green Signal" },
-  { no: "3", title: "Written Confirmation", desc: "After sample approval, Written Confirmation is shared. Only then is 50% Advance due. No order starts on verbal discussion.", tag: "50% Advance + 50% Before Dispatch" },
-  { no: "4", title: "Production + QC", desc: "30-45 Working Days After Order Confirmation (Sample Approved). Before dispatch, you receive production + QC photos / video.", tag: "No dispatch without your approval" },
+  { no: "1", title: "Design Brief + Design Pack", desc: "Send your Design Brief + Logo Artwork + Reference Photos / Tech Pack. We will review and share a Written Quotation — price, MOQ and timeline, all in writing.", tag: "No payment here" },
+  { no: "2", title: "Spec Confirmation", desc: "We confirm leather, colour, dimensions, hardware, lining, logo placement and packaging in writing. Nothing moves forward on guesswork.", tag: "Written Spec = Locked Spec" },
+  { no: "3", title: "Sample First", desc: "A paid sample is made first. Check photos / video or approve the physical sample. Bulk moves forward only after the sample is approved.", tag: "Sample Approved = Green Signal" },
+  { no: "4", title: "Written Confirmation + Production", desc: "After sample approval, Written Confirmation is shared. Only then is 50% Advance due. Production: 30-45 Working Days After Order Confirmation (Sample Approved).", tag: "50% Advance + 50% Before Dispatch" },
 ];
 const BEFORE_BULK = [
   { title: "Written Quotation", desc: "Price, MOQ, material, colour, timeline — all in writing. No guessed price." },
@@ -65,8 +73,11 @@ function makeMaths() {
 function B2BPageInner() {
   const searchParams = useSearchParams();
   const [submitted, setSubmitted] = useState(false);
+  const [enquiryRef, setEnquiryRef] = useState("");
   const [emailStatus, setEmailStatus] = useState<"idle" | "sent" | "failed">("idle");
-  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoFiles, setLogoFiles] = useState<File[]>([]);
+  const [refFiles, setRefFiles] = useState<File[]>([]);
+  const [techPackFile, setTechPackFile] = useState<File | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
 
   const [buyer, setBuyer] = useState<any>(null);
@@ -112,6 +123,10 @@ function B2BPageInner() {
   const [formData, setFormData] = useState({
     yourName: "", companyName: "", businessEmail: "", password: "", phone: "", altPhone: "",
     country: "United Kingdom", quantity: "100", productType: "Leather Jacket", otherProduct: "", whiteLabel: "Yes", message: "",
+    // --- LUXURY DESIGN BRIEF ---
+    leatherType: "Full-Grain Cow Leather", colour: "Black", dimensions: "", hardware: "Gold - Zipper / Buckle",
+    lining: "Satin - Black", logoPlacement: "Chest - Left", logoSize: "Small - Gold", packaging: "Gift Box + Dust Bag",
+    qtyBreakdown: "", targetDate: "", techPackStatus: "No Tech Pack - Please Make It For Me",
   });
 
   useEffect(() => {
@@ -137,7 +152,7 @@ function B2BPageInner() {
       if (color) msgParts.push(`Colour: ${color}`);
       if (design) msgParts.push(design);
       const prefillMsg = msgParts.join(" - ");
-      return { ...prev, productType, otherProduct, quantity: qty || prev.quantity, message: prefillMsg ? (prev.message ? prev.message : `From Product Page - ${prefillMsg}. Please share wholesale quote.`) : prev.message };
+      return { ...prev, productType, otherProduct, quantity: qty || prev.quantity, colour: color || prev.colour, message: prefillMsg ? (prev.message ? prev.message : `From Product Page - ${prefillMsg}. Please share wholesale quote.`) : prev.message };
     });
   }, [searchParams]);
 
@@ -200,6 +215,13 @@ function B2BPageInner() {
     return formData.productType;
   };
 
+  const buildDesignBrief = (ref: string) => {
+    const logoNames = logoFiles.length ? logoFiles.map((f) => f.name).join(", ") : "Not uploaded";
+    const refNames = refFiles.length ? refFiles.map((f) => f.name).join(", ") : "Not uploaded";
+    const techName = techPackFile ? techPackFile.name : "Not uploaded";
+    return `ENQUIRY REFERENCE: ${ref}\n\n--- DESIGN BRIEF ---\nProduct: ${getFinalProduct()}\nLeather Type: ${formData.leatherType}\nColour: ${formData.colour}\nDimensions / Size Run: ${formData.dimensions || "Not given - Standard Size"}\nHardware: ${formData.hardware}\nLining: ${formData.lining}\nLogo Placement: ${formData.logoPlacement}\nLogo Size / Colour: ${formData.logoSize}\nPackaging: ${formData.packaging}\nQuantity: ${formData.quantity}\nQuantity Breakdown (Colour / Size): ${formData.qtyBreakdown || "Not given"}\nTarget Delivery Date: ${formData.targetDate || "Not given"}\nTech Pack: ${formData.techPackStatus}\nWhite Label: ${formData.whiteLabel}\n\n--- DESIGN PACK FILES (Names Only - Files To Be Sent On WhatsApp / Email With Reference) ---\nLogo Artwork Files: ${logoNames}\nReference Photo / Sketch Files: ${refNames}\nTech Pack / Spec Sheet File: ${techName}\n\n--- MESSAGE ---\n${formData.message || "Not given"}`;
+  };
+
   // --- SIGNUP + HUMAN VERIFY + AUTO-APPROVE ---
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -220,6 +242,10 @@ function B2BPageInner() {
     if (Date.now() - formStartTime < 3000) { setVerifyError("Please wait a moment and try again."); return; }
 
     const finalProduct = getFinalProduct();
+    const ref = makeEnquiryRef();
+    setEnquiryRef(ref);
+    const brief = buildDesignBrief(ref);
+
     try {
       const r = await callB2BApi({
         action: "signup",
@@ -232,7 +258,7 @@ function B2BPageInner() {
         product: finalProduct,
         quantity: formData.quantity,
         whiteLabel: formData.whiteLabel,
-        message: `${formData.message || ""} | Alt Phone: ${formData.altPhone || "Not given"} | Logo: ${logoFile ? logoFile.name : "Not uploaded"}`,
+        message: `${brief} | Alt Phone: ${formData.altPhone || "Not given"}`,
       });
       if (!r.ok) { alert(r.error || "Signup failed. Please try again."); return; }
     } catch (err) {
@@ -253,8 +279,8 @@ function B2BPageInner() {
             source: "b2b-enquiry", enquiryType: "B2B", customerName: formData.yourName, yourName: formData.yourName,
             company: formData.companyName, email: formData.businessEmail, contact: formData.phone, phone: formData.phone,
             altPhone: formData.altPhone, country: formData.country, product: finalProduct, quantity: String(qtyNum), total: 0,
-            message: `B2B Signup - AUTO-APPROVED (Google Sheet)\n\nName: ${formData.yourName}\nCompany: ${formData.companyName}\nEmail: ${formData.businessEmail}\nPhone: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\nProduct: ${finalProduct}\nQuantity: ${formData.quantity}\nWhite Label: ${formData.whiteLabel}\nLogo: ${logoFile ? logoFile.name : "Not uploaded"}\n\nMessage:\n${formData.message || "Not given"}`,
-            items: [{ title: finalProduct, quantity: qtyNum, notes: `White Label: ${formData.whiteLabel} | ${formData.message || ""}` }],
+            message: `B2B Signup - AUTO-APPROVED (Google Sheet)\nEnquiry Reference: ${ref}\n\nName: ${formData.yourName}\nCompany: ${formData.companyName}\nEmail: ${formData.businessEmail}\nPhone: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\n\n${brief}`,
+            items: [{ title: finalProduct, quantity: qtyNum, notes: `Ref: ${ref} | White Label: ${formData.whiteLabel} | ${formData.message || ""}` }],
             paymentTerms: "Wholesale: 50% Advance, 50% Before Dispatch",
             shippingMethod: "FOB Standard, CIF on request - Incoterms 2020",
           },
@@ -264,20 +290,23 @@ function B2BPageInner() {
       emailOk = res.ok && (j.success !== false);
     } catch (err) { console.error("B2B EMAIL FAILED:", err); emailOk = false; }
     setEmailStatus(emailOk ? "sent" : "failed");
-    const msg = `Hello Krossford! NEW B2B SIGNUP - AUTO-APPROVED\n\nName: ${formData.yourName}\nCompany: ${formData.companyName}\nEmail: ${formData.businessEmail}\nPhone / WhatsApp: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\n\nProduct Type: ${finalProduct}\nEstimated Quantity: ${formData.quantity}\nWhite Label Needed: ${formData.whiteLabel}\nBrand Logo File: ${logoFile ? logoFile.name : "Not uploaded"}\n\nMessage:\n${formData.message || "Not given"}\n\nPlease share Wholesale Quote in writing.\nPayment Terms: 50% Advance - 50% Before Dispatch\nSample First - Order confirmed only after Sample Approval\nBulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)`;
+    const msg = `Hello Krossford! NEW B2B ENQUIRY - ${ref}\n\nName: ${formData.yourName}\nCompany: ${formData.companyName}\nEmail: ${formData.businessEmail}\nPhone / WhatsApp: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\n\n${brief}\n\nI am sending my Design Pack files (Logo + Reference Photos) on 【entity-WhatsApp¦canonical_name=WhatsApp】 now with Reference ${ref}.\nPlease share Wholesale Quote in writing.\nPayment Terms: 50% Advance - 50% Before Dispatch\nSample First - Order confirmed only after Sample Approval\nBulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
     setSubmitted(true);
   };
 
   const handleReset = () => {
     setSubmitted(false);
+    setEnquiryRef("");
     setEmailStatus("idle");
-    setLogoFile(null);
+    setLogoFiles([]);
+    setRefFiles([]);
+    setTechPackFile(null);
     setHumanChecked(false);
     setMaths(makeMaths());
     setMathsAnswer("");
     setVerifyError("");
-    setFormData({ yourName: "", companyName: "", businessEmail: "", password: "", phone: "", altPhone: "", country: "United Kingdom", quantity: "100", productType: "Leather Jacket", otherProduct: "", whiteLabel: "Yes", message: "" });
+    setFormData({ yourName: "", companyName: "", businessEmail: "", password: "", phone: "", altPhone: "", country: "United Kingdom", quantity: "100", productType: "Leather Jacket", otherProduct: "", whiteLabel: "Yes", message: "", leatherType: "Full-Grain Cow Leather", colour: "Black", dimensions: "", hardware: "Gold - Zipper / Buckle", lining: "Satin - Black", logoPlacement: "Chest - Left", logoSize: "Small - Gold", packaging: "Gift Box + Dust Bag", qtyBreakdown: "", targetDate: "", techPackStatus: "No Tech Pack - Please Make It For Me" });
   };
 
   if (isAdminView) {
@@ -437,6 +466,8 @@ function B2BPageInner() {
           <div className="bg-green-500/10 border border-green-500/40 rounded-xl p-6 text-center space-y-3 max-w-md mx-auto">
             <p className="text-lg font-bold text-green-300">✅ Account Created — Auto-Approved!</p>
             <p className="text-sm text-zinc-100 leading-relaxed">Your account is created and approved. Now login above with your Email + Password.</p>
+            {enquiryRef && <p className="text-sm font-bold text-[#D4AF37]">Your Enquiry Reference: {enquiryRef}</p>}
+            <p className="text-xs text-zinc-300 leading-relaxed">Next Step: Send your Design Pack files (Logo + Reference Photos) on WhatsApp now with this Reference Number. Your files are not stored on the website.</p>
             <p className="text-xs text-zinc-300">Status: {emailStatus === "sent" ? "Email + WhatsApp sent." : "Please press Send on WhatsApp."}</p>
             <button onClick={handleReset} className="bg-[#D4AF37] text-black text-xs px-5 py-3 rounded">Create Another</button>
           </div>
@@ -467,8 +498,49 @@ function B2BPageInner() {
               </div>
               <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">White Label Needed?</label><div className="flex items-center gap-6 pt-3 text-sm text-white"><label className="flex items-center gap-2 cursor-pointer"><input type="radio" name="whiteLabel" value="Yes" checked={formData.whiteLabel === "Yes"} onChange={(e) => setFormData({ ...formData, whiteLabel: e.target.value })} className="accent-[#D4AF37]" /><span>Yes</span></label><label className="flex items-center gap-2 cursor-pointer"><input type="radio" name="whiteLabel" value="No" checked={formData.whiteLabel === "No"} onChange={(e) => setFormData({ ...formData, whiteLabel: e.target.value })} className="accent-[#D4AF37]" /><span>No</span></label></div></div>
             </div>
-            <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Brand Logo Upload (Optional)</label><input type="file" accept="image/*" onChange={(e) => setLogoFile(e.target.files?.[0] || null)} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-300 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" />{logoFile && <p className="text-xs text-green-400">✅ {logoFile.name}</p>}</div>
-            <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Project Specifications &amp; Message</label><textarea rows={4} placeholder="Mention sizing, finish, timeline..." value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded p-4 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+
+            {/* --- LUXURY DESIGN BRIEF --- */}
+            <div className="border-t border-zinc-800 pt-6 space-y-6">
+              <div className="text-center space-y-1">
+                <h4 className="text-base uppercase tracking-widest text-white">Design Brief — Tell Us Exactly What To Make</h4>
+                <p className="text-xs text-zinc-300">Luxury manufacturers work from a written brief, not from guesswork. Fill this once — your quotation will be accurate.</p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Leather Type</label><select value={formData.leatherType} onChange={(e) => setFormData({ ...formData, leatherType: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Full-Grain Cow Leather</option><option>Sheep Leather</option><option>Goat Leather</option><option>Suede Leather</option><option>Buffalo Leather</option><option>Not Sure - Recommend Me</option></select></div>
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Colour</label><select value={formData.colour} onChange={(e) => setFormData({ ...formData, colour: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Black</option><option>Brown</option><option>Tan / Cognac</option><option>Burgundy</option><option>Navy</option><option>Custom Colour - Mention In Message</option></select></div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Dimensions / Size Run</label><input type="text" placeholder="e.g. Jacket: XS-3XL / Wallet: 11 x 9 cm" value={formData.dimensions} onChange={(e) => setFormData({ ...formData, dimensions: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Hardware</label><select value={formData.hardware} onChange={(e) => setFormData({ ...formData, hardware: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Gold - Zipper / Buckle</option><option>Silver - Zipper / Buckle</option><option>Gunmetal / Black - Zipper / Buckle</option><option>Antique Brass</option><option>No Hardware</option></select></div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Lining</label><select value={formData.lining} onChange={(e) => setFormData({ ...formData, lining: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Satin - Black</option><option>Satin - Custom Colour</option><option>Cotton - Black</option><option>Cotton - Custom Colour</option><option>No Lining</option></select></div>
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Logo Placement</label><select value={formData.logoPlacement} onChange={(e) => setFormData({ ...formData, logoPlacement: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Chest - Left</option><option>Chest - Right</option><option>Back - Centre</option><option>Inside Label</option><option>Belt Buckle</option><option>Wallet - Front Corner</option><option>Bag - Front Centre</option><option>No Logo - Plain</option></select></div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Logo Size / Colour</label><select value={formData.logoSize} onChange={(e) => setFormData({ ...formData, logoSize: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Small - Gold</option><option>Small - Silver</option><option>Small - Black / Debossed</option><option>Medium - Gold</option><option>Medium - Silver</option><option>Large - Gold</option><option>As Per Artwork</option></select></div>
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Packaging</label><select value={formData.packaging} onChange={(e) => setFormData({ ...formData, packaging: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Gift Box + Dust Bag</option><option>Gift Box Only</option><option>Dust Bag Only</option><option>Polybag Only</option><option>Custom Packaging - Mention In Message</option></select></div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Quantity Breakdown (Colour / Size)</label><input type="text" placeholder="e.g. Black 60, Brown 40 / M 30, L 40, XL 30" value={formData.qtyBreakdown} onChange={(e) => setFormData({ ...formData, qtyBreakdown: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Target Delivery Date (Optional)</label><input type="date" value={formData.targetDate} onChange={(e) => setFormData({ ...formData, targetDate: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+              </div>
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Tech Pack Status</label><select value={formData.techPackStatus} onChange={(e) => setFormData({ ...formData, techPackStatus: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>No Tech Pack - Please Make It For Me</option><option>I Have A Tech Pack - Uploading Below</option><option>I Have Reference Photos Only</option><option>I Have Sketch Only</option></select></div>
+            </div>
+
+            {/* --- DESIGN PACK - 3 UPLOADS --- */}
+            <div className="border-t border-zinc-800 pt-6 space-y-6">
+              <div className="text-center space-y-1">
+                <h4 className="text-base uppercase tracking-widest text-white">Design Pack — Upload Your Files</h4>
+                <p className="text-xs text-zinc-300">Your design, logo and tech pack will not be shared with any other buyer. Files are used only for your quotation and sample.</p>
+              </div>
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">1. Logo Artwork (Optional)</label><input type="file" accept=".ai,.eps,.svg,.pdf,.png,.jpg,.jpeg" multiple onChange={(e) => setLogoFiles(Array.from(e.target.files || []))} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-300 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" /><p className="text-xs text-zinc-400">Preferred: Vector - AI / EPS / SVG / PDF. JPG / PNG also accepted. Max 5 files.</p>{logoFiles.length > 0 && <p className="text-xs text-green-400">✅ {logoFiles.map((f) => f.name).join(", ")}</p>}</div>
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">2. Reference Photo / Sketch (Optional)</label><input type="file" accept="image/*,.pdf" multiple onChange={(e) => setRefFiles(Array.from(e.target.files || []).slice(0, 5))} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-300 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" /><p className="text-xs text-zinc-400">Front / Back / Inside / Detail photos. Max 5 files. If no tech pack, these photos are enough.</p>{refFiles.length > 0 && <p className="text-xs text-green-400">✅ {refFiles.map((f) => f.name).join(", ")}</p>}</div>
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">3. Tech Pack / Spec Sheet (Optional)</label><input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onChange={(e) => setTechPackFile(e.target.files?.[0] || null)} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-300 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" /><p className="text-xs text-zinc-400">If you have a tech pack, upload it here. If not, leave empty — we will make it for you.</p>{techPackFile && <p className="text-xs text-green-400">✅ {techPackFile.name}</p>}</div>
+              <p className="text-xs text-zinc-400 text-center leading-relaxed">Important: Files are not stored on the website. After submit, please send your Design Pack files on WhatsApp with your Enquiry Reference Number — that is how luxury manufacturers receive artwork securely.</p>
+            </div>
+
+            <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Project Specifications &amp; Message</label><textarea rows={4} placeholder="Mention anything not covered above — special stitching, embossing, extra pockets, labels..." value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded p-4 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
 
             <div style={{ position: "absolute", left: "-9999px", height: 1, overflow: "hidden" }} aria-hidden="true">
               <label>Website</label>
@@ -490,7 +562,7 @@ function B2BPageInner() {
               {verifyError && <p className="text-xs text-red-400">{verifyError}</p>}
             </div>
 
-            <button type="submit" className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-4 rounded hover:bg-[#E8C15A] transition-colors">Create B2B Account → Auto-Approved</button>
+            <button type="submit" className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-4 rounded hover:bg-[#E8C15A] transition-colors">Submit Design Brief → Auto-Approved</button>
             <p className="text-center text-xs text-zinc-400">Your account will be Auto-Approved, then you can login with your Email + Password. 50% Advance - 50% Before Dispatch • Bulk: 30-45 Working Days After Order Confirmation (Sample Approved)</p>
           </form>
         )}
