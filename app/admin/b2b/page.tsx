@@ -1,6 +1,6 @@
 // FOLDER: app/admin/b2b
 // FILE: page.tsx - KROSSFORD ADMIN - B2B BUYERS ONLY - GOOGLE SHEET SYSTEM - UPDATED 2026-12-11
-// FIX 2026-12-11: localStorage hata diya - Ab Admin bhi wohi Google Sheet dekhega jo Public B2B dekhta hai. Buyer Sheet me aayega to Admin me dikhega. Block / Approve Sheet me hoga.
+// FIX 2026-12-11: Refresh button lagaya - naya Buyer aaye to dobara Code daale baghair list refresh hogi. Pending ka 4th card lagaya - Pending sabse important hai.
 // LOCKED: No Buyer ID - Login Email + Password se hai. Password kabhi nahi dikhega. Price sirf Written Quotation. B2C / Retail yahan nahi hoga.
 "use client";
 import { useState } from "react";
@@ -29,6 +29,7 @@ export default function AdminB2B() {
   const [search, setSearch] = useState("");
   const [adminError, setAdminError] = useState("");
   const [adminLoading, setAdminLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [copied, setCopied] = useState("");
 
   const loadBuyers = async (code: string) => {
@@ -49,6 +50,14 @@ export default function AdminB2B() {
     setAdminLoading(false);
   };
 
+  // FIX 2026-12-11: Refresh - Code dobara daale baghair Sheet se nayi list laao
+  const handleRefresh = async () => {
+    setAdminError("");
+    setRefreshing(true);
+    await loadBuyers(adminCode.trim());
+    setRefreshing(false);
+  };
+
   const updateStatus = async (email: string, status: "approved" | "blocked") => {
     try {
       const r = await callB2BApi({ action: "setStatus", adminCode: adminCode.trim(), email, status });
@@ -65,7 +74,7 @@ export default function AdminB2B() {
     } catch {}
   };
 
-  const filtered = buyers.filter((b) => `${b.name} ${b.company} ${b.email} ${b.country} ${b.product}`.toLowerCase().includes(search.toLowerCase()));
+  const filtered = buyers.filter((b) => `${b.name} ${b.company} ${b.email} ${b.phone} ${b.country} ${b.product}`.toLowerCase().includes(search.toLowerCase()));
   const activeCount = buyers.filter((b) => b.status === "approved").length;
   const blockedCount = buyers.filter((b) => b.status === "blocked").length;
   const pendingCount = buyers.filter((b) => b.status === "pending").length;
@@ -102,12 +111,12 @@ export default function AdminB2B() {
         <h1 className="font-serif tracking-[0.25em] font-bold text-amber-400 uppercase text-center text-2xl">B2B Wholesale - Buyers</h1>
         <p className="text-center text-xs text-zinc-400">Sirf Bulk Buyers — Retail Customer Yahan Nahi Hoga • Price on Written Quotation Only • 50% Advance - 50% Before Dispatch</p>
 
-        <div className="grid grid-cols-3 gap-4 text-center">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
           <div className="bg-zinc-900 border border-zinc-800 rounded p-4"><p className="text-2xl font-bold text-amber-400">{buyers.length}</p><p className="text-xs text-zinc-400 uppercase tracking-widest mt-1">Total B2B Buyers</p></div>
           <div className="bg-zinc-900 border border-zinc-800 rounded p-4"><p className="text-2xl font-bold text-green-400">{activeCount}</p><p className="text-xs text-zinc-400 uppercase tracking-widest mt-1">Approved</p></div>
+          <div className="bg-zinc-900 border border-zinc-800 rounded p-4"><p className="text-2xl font-bold text-yellow-300">{pendingCount}</p><p className="text-xs text-zinc-400 uppercase tracking-widest mt-1">Pending</p></div>
           <div className="bg-zinc-900 border border-zinc-800 rounded p-4"><p className="text-2xl font-bold text-red-400">{blockedCount}</p><p className="text-xs text-zinc-400 uppercase tracking-widest mt-1">Blocked</p></div>
         </div>
-        {pendingCount > 0 && <p className="text-center text-xs text-yellow-300">Pending: {pendingCount} — Ye buyer abhi approve nahi hue.</p>}
         {adminError && <p className="text-center text-xs text-red-400">{adminError}</p>}
 
         {/* B2B PRICING — NO FIXED PRICE — ONLY WRITTEN QUOTATION */}
@@ -127,7 +136,10 @@ export default function AdminB2B() {
           <p className="text-xs text-zinc-400">3. B2B Login sirf Enquiry / Quotation ke liye hai — Payment / Order Confirmation nahi hai.</p>
         </div>
 
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search - Name / Company / Email..." className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm outline-none focus:border-amber-400 placeholder:text-zinc-500" />
+        <div className="flex flex-col sm:flex-row gap-3">
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search - Name / Company / Email / Phone..." className="flex-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm outline-none focus:border-amber-400 placeholder:text-zinc-500" />
+          <button onClick={handleRefresh} disabled={refreshing} className="bg-amber-400 text-black text-xs font-bold uppercase tracking-widest px-5 py-3 rounded hover:bg-amber-300 disabled:opacity-60 shrink-0">{refreshing ? "Refreshing..." : "↻ Refresh List"}</button>
+        </div>
 
         <div className="bg-zinc-900 border border-zinc-800 rounded p-4">
           <p className="text-sm font-bold">Total B2B Buyers: {buyers.length} — From Google Sheet</p>

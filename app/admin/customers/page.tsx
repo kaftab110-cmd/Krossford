@@ -1,7 +1,6 @@
 // FOLDER: app/admin/customers
 // FILE: page.tsx - KROSSFORD ADMIN - RETAIL CUSTOMERS ONLY - UPDATED 2026-12-11
-// FIX 2026-12-11: B2B filter lagaya - B2B buyer ab Retail Customer / VIP me nahi aayega. Ye sirf Retail Customers ke liye hai. B2B sirf app/admin/b2b me dikhega.
-// FIX 2026-12-11 (2): channel + Channel: B2B check add kiya - purani B2B entries bhi ab Retail se nikal jayengi.
+// FIX 2026-12-11: 1) "Design Brief" wala broad check hataya - Retail Custom bhi Design Brief bhej sakta hai. 2) Refresh button lagaya.
 // LOCKED: Retail only. B2B price / quotation yahan nahi hoga.
 "use client";
 
@@ -69,6 +68,7 @@ function getTotalVal(o: Lead): string {
 }
 
 // B2B ko pehchano - Ye Retail Customers me nahi aayega
+// NOTE: "Design Brief" yahan nahi hai - Retail Custom bhi Design Brief bhej sakta hai
 function isB2B(o: Lead): boolean {
   const src = String(o.source || "").toLowerCase();
   const et = String((o as any).enquiryType || (o as any).enquiry_type || "").toLowerCase();
@@ -78,7 +78,7 @@ function isB2B(o: Lead): boolean {
   if (src.includes("b2b")) return true;
   if (et === "b2b") return true;
   if (msg.includes("channel: b2b")) return true;
-  if (msg.includes("b2b signup") || msg.includes("b2b enquiry") || msg.includes("new b2b enquiry") || msg.includes("design brief")) return true;
+  if (msg.includes("b2b signup") || msg.includes("b2b enquiry") || msg.includes("new b2b enquiry")) return true;
   return false;
 }
 
@@ -87,8 +87,10 @@ export default function AdminCustomersCRM() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("All");
   const [search, setSearch] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
+  const loadCustomers = () => {
+    setLoading(true);
     fetch("/api/lead", { cache: "no-store" })
       .then((r) => r.json())
       .then((data: unknown) => {
@@ -144,12 +146,18 @@ export default function AdminCustomersCRM() {
         }).sort((a, b) => b.total_spent - a.total_spent);
         setCustomers(list);
         setLoading(false);
+        setRefreshing(false);
       })
       .catch(() => {
         setCustomers([]);
         setLoading(false);
+        setRefreshing(false);
       });
-  }, []);
+  };
+
+  useEffect(() => { loadCustomers(); }, []);
+
+  const handleRefresh = () => { setRefreshing(true); loadCustomers(); };
 
   const filtered = customers.filter((c) => {
     const s = search.toLowerCase();
@@ -196,6 +204,7 @@ export default function AdminCustomersCRM() {
             {["All", "New", "Repeat", "VIP"].map((f) => (
               <button key={f} onClick={() => setFilter(f)} className={`px-3 py-1.5 rounded text-xs font-bold uppercase ${filter === f ? "bg-amber-400 text-black" : "bg-zinc-950 text-zinc-400 border border-zinc-800"}`}>{f}</button>
             ))}
+            <button onClick={handleRefresh} disabled={refreshing} className="px-3 py-1.5 rounded text-xs font-bold uppercase bg-amber-400 text-black disabled:opacity-60">{refreshing ? "Refreshing..." : "↻ Refresh"}</button>
           </div>
         </div>
 

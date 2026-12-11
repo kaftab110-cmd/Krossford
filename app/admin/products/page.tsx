@@ -9,6 +9,7 @@ type Product = { id: number; name: string; price: number; category: string; subC
 // FIX - ADMIN AUDIT: Dikhega / Filter / List wali Category ab resolveMainCategory se aayegi - Sub pehle, Category baad me. Edit Full dabate hi purani Category (Bags/Apparel/Sets) nayi Main me convert ho jayegi, taake Save dabate hi purani wapas save na ho.
 // FIX - ADMIN AUDIT 2: getMain / getAlso ab poora product (naam samet) bhejenge - Sub khaali wale Biker Gloves ka Main naam se Bikers niklega. Tooti classes text- -> text-xs kar di.
 // FIX - ADMIN PRICE SYSTEM: Final Prices yahin se manage hongi. Price yahan se save karte hi Supabase me save hogi aur sab customers ko nayi price dikhegi. shop.ts wali price sirf Default / Fallback hai. Price 0 ya khaali save nahi hogi.
+// FIX 2026-12-11: Refresh button lagaya - Supabase se nayi list dobara aayegi.
 const CATEGORIES = [...MAIN_CATEGORIES] as string[];
 const slugify = (s: string) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const getMain = (p: Product | any): string => resolveMainCategory(p as any) || p?.category || "";
@@ -28,12 +29,14 @@ export default function AdminProducts() {
   const [editCategory, setEditCategory] = useState(""); const [editSubCategory, setEditSubCategory] = useState(""); const [editAlsoShowIn, setEditAlsoShowIn] = useState(""); const [editImage, setEditImage] = useState(""); const [editDescription, setEditDescription] = useState("");
   const [editForHer, setEditForHer] = useState(false); const [editForHim, setEditForHim] = useState(false);
   const [msg, setMsg] = useState(""); const [saving, setSaving] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   // PRICE ONLY - Sirf price badalne ke liye, poora Edit khole bina
   const [priceOnlyId, setPriceOnlyId] = useState<number | null>(null);
   const [priceOnlyValue, setPriceOnlyValue] = useState("");
   const [savingPriceId, setSavingPriceId] = useState<number | null>(null);
-  const load = async () => { setLoading(true); try { const res = await fetch("/api/products?all=true"); const j = await res.json() as { products?: Product[] }; setProducts(j.products || []); } catch { setProducts([]); } setLoading(false); };
+  const load = async () => { setLoading(true); try { const res = await fetch("/api/products?all=true"); const j = await res.json() as { products?: Product[] }; setProducts(j.products || []); } catch { setProducts([]); } setLoading(false); setRefreshing(false); };
   useEffect(() => { load(); }, []);
+  const handleRefresh = () => { setMsg(""); setRefreshing(true); load(); };
   const onNameChange = (v: string) => { setName(v); if (!slugTouched) setSlug(slugify(v)); };
   const onCategoryChange = (v: string) => { setCategory(v); setSubCategory(""); setAlsoShowIn(""); };
   const onEditCategoryChange = (v: string) => { setEditCategory(v); setEditSubCategory(""); setEditAlsoShowIn(""); };
@@ -133,7 +136,7 @@ export default function AdminProducts() {
           <div className="flex flex-col md:flex-row gap-3"><label className="flex-1 bg-zinc-950 border border-zinc-800 px-3 py-2 rounded text-xs cursor-pointer text-zinc-400">{uploading ? "Uploading photo..." : image ? `✅ Photo: ${image.split("/").pop()}` : "📷 Device se Photo Upload karo (click karo)"}<input type="file" accept="image/*" className="hidden" onChange={(e) => onImageFile(e.target.files?.[0] || null)} /></label><input value={image} onChange={(e) => setImage(e.target.value)} placeholder="Ya Image Link paste karo - https://..." className="flex-1 bg-zinc-950 border border-zinc-800 px-3 py-2 rounded text-xs outline-none focus:border-amber-400" /></div>
           <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description - chhota sa (optional)" className="w-full bg-zinc-900 border border-zinc-800 px-3 py-2 rounded text-xs outline-none focus:border-amber-400" />
         </form>
-        <div className="flex flex-col md:flex-row gap-3"><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search product... Naam / Category / Sub-Category" className="flex-1 bg-zinc-900 border border-zinc-800 px-3 py-2 rounded text-xs outline-none focus:border-amber-400 placeholder:text-zinc-500" /><div className="flex gap-2 flex-wrap">{["All", ...CATEGORIES].map((f) => (<button key={f} type="button" onClick={() => setCatFilter(f)} className={catFilter === f ? "px-3 py-1.5 rounded text-xs font-bold border bg-amber-400 text-black border-amber-400" : "px-3 py-1.5 rounded text-xs font-bold border bg-zinc-900 border-zinc-700 text-zinc-300"}>{f}</button>))}</div></div>
+        <div className="flex flex-col md:flex-row gap-3"><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search product... Naam / Category / Sub-Category" className="flex-1 bg-zinc-900 border border-zinc-800 px-3 py-2 rounded text-xs outline-none focus:border-amber-400 placeholder:text-zinc-500" /><button onClick={handleRefresh} disabled={refreshing} className="bg-amber-400 text-black px-4 py-2 rounded text-xs font-bold uppercase disabled:opacity-60 shrink-0">{refreshing ? "Refreshing..." : "↻ Refresh"}</button><div className="flex gap-2 flex-wrap">{["All", ...CATEGORIES].map((f) => (<button key={f} type="button" onClick={() => setCatFilter(f)} className={catFilter === f ? "px-3 py-1.5 rounded text-xs font-bold border bg-amber-400 text-black border-amber-400" : "px-3 py-1.5 rounded text-xs font-bold border bg-zinc-900 border-zinc-700 text-zinc-300"}>{f}</button>))}</div></div>
         {loading ? (<div className="bg-zinc-900 border border-zinc-800 p-6 rounded text-center text-xs text-zinc-400">Loading products from Supabase...</div>) : filtered.length === 0 ? (<div className="bg-zinc-900 border border-zinc-800 p-6 rounded text-center text-xs text-zinc-400">No products yet - Upar se add karo.</div>) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{filtered.map((p) => (
             <div key={p.id} className="bg-zinc-900 border border-zinc-800 p-4 rounded space-y-2 text-xs">

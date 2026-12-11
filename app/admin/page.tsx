@@ -4,11 +4,22 @@ import { useEffect, useState } from "react";
 import AdminPagesControl from "@/components/AdminPagesControl";
 
 type PRow = { id?: number; name?: string; price?: number; salePrice?: number; discount?: number; compareAt?: number; originalPrice?: number; description?: string };
-type Order = { id?: number | string; order_id?: string; name?: string; email?: string; phone?: string; whatsapp?: string; country?: string; total?: string; amount?: string; subtotal?: string; lead_status?: string; status?: string; created_at?: string; message?: string };
+type Order = { id?: number | string; order_id?: string; name?: string; email?: string; phone?: string; whatsapp?: string; country?: string; total?: string; amount?: string; subtotal?: string; lead_status?: string; status?: string; created_at?: string; message?: string; source?: string; enquiryType?: string; channel?: string };
 
 function clean(v: unknown): string { const s = String(v === null || v === undefined ? "" : v).trim(); if (s.toUpperCase() === "EMPTY" || s.toUpperCase() === "NULL" || s === "-") return ""; return s; }
 function fieldFromMessage(msg: string, label: string): string { const key = label + ":"; const idx = msg.indexOf(key); if (idx < 0) return ""; const rest = msg.slice(idx + key.length); const line = rest.split("\n")[0] || ""; return clean(line.trim()); }
 function getTotalVal(o: Order): string { const direct = clean(o.total || o.amount); if (direct) return direct; const msg = o.message ? o.message : ""; return fieldFromMessage(msg, "Total"); }
+// FIX 2026-12-11: B2B lead ko Retail stats se nikaalo - source / enquiryType / channel / message me se koi bhi B2B ho to wo Retail nahi hai
+function isB2BLead(o: Order): boolean {
+  const src = String((o as any).source || "").toLowerCase();
+  const type = String((o as any).enquiryType || (o as any).enquiry_type || "").toLowerCase();
+  const ch = String((o as any).channel || "").toLowerCase();
+  const msg = String(o.message || "").toLowerCase();
+  if (type === "b2b" || ch === "b2b" || src.includes("b2b")) return true;
+  if (msg.includes("channel: b2b")) return true;
+  if (msg.includes("b2b signup") || msg.includes("b2b enquiry") || msg.includes("new b2b enquiry")) return true;
+  return false;
+}
 
 // ============ B2C — SIRF RETAIL — ISME B2B KI KOI BAAT NAHI ============
 const B2C_CARDS = [
@@ -35,6 +46,7 @@ export default function AdminDashboard() {
   const [priceWarnings, setPriceWarnings] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [showGuide, setShowGuide] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   // B2C Calculator — Sirf B2C me hai, B2B me nahi hai
   const [calcOriginal, setCalcOriginal] = useState<string>("");
   const [calcDiscount, setCalcDiscount] = useState<string>("");
@@ -44,21 +56,27 @@ export default function AdminDashboard() {
   const calcSale = calcOrigNum > 0 && calcDiscNum >= 0 && calcDiscNum <= 100 ? Math.round(calcOrigNum * (1 - calcDiscNum / 100)) : 0;
   const calcSaving = calcOrigNum > 0 && calcSale > 0 ? calcOrigNum - calcSale : 0;
 
-  useEffect(() => {
-    fetch("/api/lead", { cache: "no-store" }).then((r) => r.json()).then((d) => { if (Array.isArray(d)) setOrders(d as Order[]); else if (d && d.leads) setOrders(d.leads as Order[]); else setOrders([]); setLoading(false); }).catch(() => { setOrders([]); setLoading(false); });
+  const loadDashboard = () => {
+    setLoading(true);
+    fetch("/api/lead", { cache: "no-store" }).then((r) => r.json()).then((d) => { if (Array.isArray(d)) setOrders(d as Order[]); else if (d && d.leads) setOrders(d.leads as Order[]); else setOrders([]); setLoading(false); setRefreshing(false); }).catch(() => { setOrders([]); setLoading(false); setRefreshing(false); });
     fetch("/api/products?all=true", { cache: "no-store" }).then((r) => r.json()).then((d) => { const list = (d.products || []) as PRow[]; const warns: string[] = []; const byName = new Map<string, number>(); list.forEach((pr) => { const nm = String(pr.name || "").trim().toLowerCase(); if (!nm) return; if (byName.has(nm) && byName.get(nm) !== Number(pr.price)) warns.push(`⚠ SAME NAAM - 2 PRICE: "${pr.name}" ek jagah $${byName.get(nm)} aur doosri jagah $${pr.price} hai - ek hi price rakho.`); else byName.set(nm, Number(pr.price)); }); list.forEach((pr) => { const orig = Number(pr.originalPrice || pr.compareAt || pr.price || 0); const disc = Number(pr.discount || 0); const sale = Number(pr.salePrice || 0); if (orig > 0 && disc > 40) warns.push(`⚠ DISCOUNT ZYADA: "${pr.name}" pe ${disc}% OFF hai - 40% se upar nahi jana.`); if (orig > 0 && disc > 0 && sale > 0) { const correct = Math.round(orig * (1 - disc / 100)); if (Math.abs(sale - correct) > 1) warns.push(`⚠ PRICE GALTI: "${pr.name}" - ${disc}% OFF pe sahi Sale $${correct} banta hai, likha $${sale} hai.`); if (sale >= orig) warns.push(`⚠ SALE GALTI: "${pr.name}" - Sale ($${sale}) Original ($${orig}) se kam hona chahiye.`); } if (String(pr.description || "").toUpperCase().includes("DHL")) warns.push(`⚠ COURIER NAAM: "${pr.name}" ki description me 【entity-DHL¦canonical_name=DHL】 likha hai - Fastest Delivery likho.`); }); setPriceWarnings([...new Set(warns)]); }).catch(() => {});
-  }, []);
+  };
 
-  const totalOrders = orders.length; let totalRevenue = 0; orders.forEach((o) => { const tv = getTotalVal(o); const n = Number(tv.replace(/[^0-9.]/g, "")); if (Number.isFinite(n)) totalRevenue = totalRevenue + n; });
-  const customerSet = new Set<string>(); orders.forEach((o) => { const key = (clean(o.email) || clean(o.whatsapp || o.phone) || "").toLowerCase(); if (key) customerSet.add(key); }); const totalCustomers = customerSet.size;
-  let newOrders = 0; orders.forEach((o) => { const s = clean(o.lead_status || o.status) || "New"; if (s.toLowerCase() === "new") newOrders = newOrders + 1; });
-  const todayStr = new Date().toDateString(); let todayOrders = 0; orders.forEach((o) => { if (o.created_at && new Date(o.created_at).toDateString() === todayStr) todayOrders = todayOrders + 1; });
+  useEffect(() => { loadDashboard(); }, []);
+  const handleRefresh = () => { setRefreshing(true); loadDashboard(); };
+
+  // FIX 2026-12-11: Saare Stats + Recent Orders sirf B2C leads se - B2B leads yahan se nikaal diye
+  const b2cOrders = orders.filter((o) => !isB2BLead(o));
+  const totalOrders = b2cOrders.length; let totalRevenue = 0; b2cOrders.forEach((o) => { const tv = getTotalVal(o); const n = Number(tv.replace(/[^0-9.]/g, "")); if (Number.isFinite(n)) totalRevenue = totalRevenue + n; });
+  const customerSet = new Set<string>(); b2cOrders.forEach((o) => { const key = (clean(o.email) || clean(o.whatsapp || o.phone) || "").toLowerCase(); if (key) customerSet.add(key); }); const totalCustomers = customerSet.size;
+  let newOrders = 0; b2cOrders.forEach((o) => { const s = clean(o.lead_status || o.status) || "New"; if (s.toLowerCase() === "new") newOrders = newOrders + 1; });
+  const todayStr = new Date().toDateString(); let todayOrders = 0; b2cOrders.forEach((o) => { if (o.created_at && new Date(o.created_at).toDateString() === todayStr) todayOrders = todayOrders + 1; });
 
   const cards = mode === "B2C" ? B2C_CARDS : B2B_CARDS;
 
   return (
     <div className="min-h-screen bg-zinc-950 text-white p-6"><div className="max-w-6xl mx-auto space-y-6">
-      <div className="flex justify-between items-center border-b border-zinc-800 pb-4"><Link href="/" className="bg-zinc-900 border border-zinc-700 px-3 py-1.5 rounded text-xs font-bold hover:border-amber-400">← Back to Website</Link><span className="text-xs text-zinc-400">Dashboard</span></div>
+      <div className="flex justify-between items-center border-b border-zinc-800 pb-4"><Link href="/" className="bg-zinc-900 border border-zinc-700 px-3 py-1.5 rounded text-xs font-bold hover:border-amber-400">← Back to Website</Link><div className="flex gap-2 items-center"><button onClick={handleRefresh} disabled={refreshing} className="bg-amber-400 text-black px-3 py-1.5 rounded text-xs font-bold uppercase disabled:opacity-60">{refreshing ? "Refreshing..." : "↻ Refresh"}</button><span className="text-xs text-zinc-400">Dashboard</span></div></div>
       <h1 className="font-serif tracking-[0.25em] font-bold text-amber-400 uppercase text-center text-2xl">KROSSFORD Admin Dashboard</h1>
 
       {/* MODE SWITCH — B2C ALAG / B2B ALAG */}
@@ -108,7 +126,7 @@ export default function AdminDashboard() {
       <AdminPagesControl />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{cards.map((c) => (<Link key={c.title} href={c.href} className="bg-zinc-900 border border-zinc-800 p-5 rounded space-y-2 hover:border-amber-400 block"><h3 className="text-sm font-bold text-white">{c.title}</h3><p className="text-xs text-zinc-400">{c.desc}</p><p className="text-xs text-amber-400/90 leading-relaxed">{c.guide}</p><p className="text-amber-400 font-bold uppercase text-xs">Open {c.title} -&gt;</p></Link>))}</div>
 
-      {mode === "B2C" && (<div className="bg-zinc-900 border border-zinc-800 rounded p-4 space-y-3"><div className="flex justify-between items-center"><h3 className="text-sm font-bold text-white">Recent Retail Orders - Last 5</h3><Link href="/admin/orders" className="text-xs text-amber-400 font-bold">View All -&gt;</Link></div>{loading ? (<p className="text-xs text-zinc-500">Loading...</p>) : orders.length === 0 ? (<p className="text-xs text-zinc-500">Abhi koi retail order nahi hai.</p>) : (orders.slice(0, 5).map((o, i) => (<div key={String(o.id || o.order_id || i)} className="flex justify-between gap-2 border-b border-zinc-800 pb-2 last:border-0 text-xs"><div><p className="font-bold text-white">{clean(o.name) || "New Order"} <span className="text-amber-400 font-bold ml-1">{clean(o.order_id)}</span></p><p className="text-zinc-500">{clean(o.email) || ""} | {o.created_at ? new Date(o.created_at).toLocaleString() : ""}</p></div><div className="text-right shrink-0"><p className="font-bold text-amber-400">{getTotalVal(o) || "-"}</p><p className="text-zinc-500">{clean(o.lead_status || o.status) || "New"}</p></div></div>)))}</div>)}
+      {mode === "B2C" && (<div className="bg-zinc-900 border border-zinc-800 rounded p-4 space-y-3"><div className="flex justify-between items-center"><h3 className="text-sm font-bold text-white">Recent Retail Orders - Last 5</h3><Link href="/admin/orders" className="text-xs text-amber-400 font-bold">View All -&gt;</Link></div>{loading ? (<p className="text-xs text-zinc-500">Loading...</p>) : b2cOrders.length === 0 ? (<p className="text-xs text-zinc-500">Abhi koi retail order nahi hai.</p>) : (b2cOrders.slice(0, 5).map((o, i) => (<div key={String(o.id || o.order_id || i)} className="flex justify-between gap-2 border-b border-zinc-800 pb-2 last:border-0 text-xs"><div><p className="font-bold text-white">{clean(o.name) || "New Order"} <span className="text-amber-400 font-bold ml-1">{clean(o.order_id)}</span></p><p className="text-zinc-500">{clean(o.email) || ""} | {o.created_at ? new Date(o.created_at).toLocaleString() : ""}</p></div><div className="text-right shrink-0"><p className="font-bold text-amber-400">{getTotalVal(o) || "-"}</p><p className="text-zinc-500">{clean(o.lead_status || o.status) || "New"}</p></div></div>)))}</div>)}
     </div></div>
   );
 }

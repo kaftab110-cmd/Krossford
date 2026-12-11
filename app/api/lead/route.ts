@@ -1,7 +1,7 @@
 // FOLDER: app/api/lead
 // FILE: route.ts - KROSSFORD LEAD API - UPDATED 2026-12-11
-// FIX 2026-12-11: channel + enquiryType alag column me save hoga - B2B / B2C alag karne ke liye. Orders / Customers filter ab is column se B2B ko nikaal dega. Message me bhi Channel: B2B likha rahega.
-// LOCKED: B2C = Retail Order, B2B = Enquiry only. B2B price kabhi public nahi.
+// FIX 2026-12-11: B2B me Total / Subtotal / Shipping / Item Price kabhi $ me nahi jayega - B2B hamesha "On Written Quotation" rahega. B2C pe koi farq nahi.
+// LOCKED: B2C = Retail Order ($ Total), B2B = Enquiry only (On Written Quotation). B2B price kabhi public nahi.
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 type Item = { name: string; image: string; color: string; size: string; qty: number; price: number; customization: string };
@@ -72,19 +72,25 @@ export async function POST(req: Request) {
     const items: Item[] = rawItems.map((raw) => { const it = asRecord(raw); const nm = getStr(it.name || it.title || it.product) || "Product"; const qty = getNum(it.quantity || it.qty, 1) || 1; return { name: nm, image: getStr(it.image || it.img || it.imageUrl || it.image_url), color: getStr(it.color || it.colorName || it.colour), size: getStr(it.size), qty, price: getNum(it.unitPrice ?? it.unitPriceUsd ?? it.price, 0), customization: getStr(it.customization || (it as any).hideType || hideType) }; });
     const totalQty = items.reduce((s: number, i: Item) => s + (i.qty || 1), 0) || getNum(p.quantity, 1) || 1;
     const subtotalClean = getStr(p.subtotal ?? p.subTotal ?? "").replace(/[^0-9.]/g, "");
-    const subtotal = getNum(subtotalClean, 0) || items.reduce((s: number, i: Item) => s + i.price * (i.qty || 1), 0);
+    let subtotal = getNum(subtotalClean, 0) || items.reduce((s: number, i: Item) => s + i.price * (i.qty || 1), 0);
     let shipping = getNum(p.shipping ?? p.shippingCharge ?? p.shippingCost ?? p.delivery ?? p.deliveryCharge ?? p.deliveryCost, 0);
     if (!shipping) shipping = moneyFromMessage(incomingMessage, ["Shipping", "Delivery", "Shipping Charge", "Delivery Charge"]);
     const grandClean = getStr(p.grandTotal ?? p.grand_total ?? p.totalAmount ?? p.totalUsd ?? "").replace(/[^0-9.]/g, "");
     let grandTotal = getNum(grandClean, 0); if (!grandTotal) grandTotal = subtotal + shipping; if (!grandTotal) grandTotal = subtotal;
-    const total = `$${grandTotal.toFixed(2)}`;
+    // LOCKED B2B: B2B me koi $ price nahi - sirf On Written Quotation
+    const isB2B = channel === "B2B";
+    if (isB2B) { subtotal = 0; shipping = 0; grandTotal = 0; }
+    const total = isB2B ? "On Written Quotation" : `$${grandTotal.toFixed(2)}`;
+    const subtotalStr = isB2B ? "On Written Quotation" : `$${subtotal.toFixed(2)}`;
+    const shippingStr = isB2B ? "On Written Quotation" : `$${shipping.toFixed(2)}`;
+    const priceStr = (v: number) => isB2B ? "On Written Quotation" : `$${v}`;
     const productName = cleanStr(p.product) || (items.length === 1 ? items[0].name : items.length > 1 ? `${items[0].name} + ${items.length - 1} more` : "Order");
     const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.krossford.com").replace(/\/$/, "");
     const toFullImage = (raw: string): string => { if (!raw) return ""; const u = raw.trim(); if (u.startsWith("http")) return encodeURI(u); if (u.startsWith("//")) return encodeURI(`https:${u}`); if (u.startsWith("/")) return encodeURI(`${site}${u}`); return encodeURI(`${site}/${u}`); };
-    const itemsWithImages: Item[] = items.map((i: Item) => ({ ...i, image: toFullImage(i.image) }));
+    const itemsWithImages: Item[] = items.map((i: Item) => ({ ...i, image: toFullImage(i.image), price: isB2B ? 0 : i.price }));
     const itemsString = JSON.stringify(itemsWithImages);
     const company = cleanStr(p.company || body.company);
-    const message = [`Channel: ${channel} - ${action === "proceed_order" ? "Proceed to Order" : "Enquiry"}`, sourcePage ? `Source Page: ${sourcePage}` : "", company ? `Company: ${company}` : "", `Name: ${name}`, `Email: ${email}`, `Phone / WhatsApp: ${contact}`, address ? `Address: ${address}` : "", city ? `City: ${city}` : "", country ? `Country: ${country}` : "", zip ? `ZIP: ${zip}` : "", `Product: ${productName}`, `Quantity: ${totalQty}`, hideType ? `Hide Type: ${hideType}` : "", paymentTerms ? `Payment Terms: ${paymentTerms}` : "", shippingMethod ? `Shipping Method: ${shippingMethod}` : "", `Subtotal: $${subtotal.toFixed(2)}`, `Shipping: $${shipping.toFixed(2)}`, `Total: ${total}`, notes ? `Notes: ${notes}` : "", incomingMessage ? `--- Checkout Details ---\n${incomingMessage}` : "", `Items: ${itemsString}`].filter(Boolean).join("\n");
+    const message = [`Channel: ${channel} - ${action === "proceed_order" ? "Proceed to Order" : "Enquiry"}`, sourcePage ? `Source Page: ${sourcePage}` : "", company ? `Company: ${company}` : "", `Name: ${name}`, `Email: ${email}`, `Phone / WhatsApp: ${contact}`, address ? `Address: ${address}` : "", city ? `City: ${city}` : "", country ? `Country: ${country}` : "", zip ? `ZIP: ${zip}` : "", `Product: ${productName}`, `Quantity: ${totalQty}`, hideType ? `Hide Type: ${hideType}` : "", paymentTerms ? `Payment Terms: ${paymentTerms}` : "", shippingMethod ? `Shipping Method: ${shippingMethod}` : "", `Subtotal: ${subtotalStr}`, `Shipping: ${shippingStr}`, `Total: ${total}`, notes ? `Notes: ${notes}` : "", incomingMessage ? `--- Checkout Details ---\n${incomingMessage}` : "", `Items: ${itemsString}`].filter(Boolean).join("\n");
     try {
       const supabaseDupe = getSupabase();
       const twoMinAgo = new Date(Date.now() - 2 * 60 * 1000).toISOString();
@@ -97,17 +103,17 @@ export async function POST(req: Request) {
       orderId = makeOrderId();
       // FIX: channel + enquiryType alag se save - taake Admin Orders/Customers filter 100% pakka ho
       const finalSource = sourcePage || (channel === "B2B" ? "b2b-enquiry" : "b2c-checkout");
-      const fullRow = { order_id: orderId, name, email, phone: contact, whatsapp: contact, country, product: productName, quantity: String(totalQty), total, amount: total, subtotal: `$${subtotal.toFixed(2)}`, shipping: `$${shipping.toFixed(2)}`, delivery_charges: `$${shipping.toFixed(2)}`, total_quantity: totalQty, total_orders: 1, lead_status: "New", status: "new", source: finalSource, channel: channel, enquiryType: channel, enquiry_type: channel, message, items: itemsWithImages };
+      const fullRow = { order_id: orderId, name, email, phone: contact, whatsapp: contact, country, product: productName, quantity: String(totalQty), total, amount: total, subtotal: subtotalStr, shipping: shippingStr, delivery_charges: shippingStr, total_quantity: totalQty, total_orders: 1, lead_status: "New", status: "new", source: finalSource, channel: channel, enquiryType: channel, enquiry_type: channel, message, items: itemsWithImages };
       const { error } = await supabase.from("leads").insert([fullRow]);
       if (error) { console.error("FULL INSERT FAILED, trying minimal:", error.message); const { error: minErr } = await supabase.from("leads").insert([{ order_id: orderId, name, email, phone: contact, whatsapp: contact, message, channel: channel, enquiryType: channel }]); if (minErr) console.error("MINIMAL INSERT FAILED:", minErr.message); }
     } catch (e: unknown) { console.error("SUPABASE FAILED, order still ok:", errMsg(e)); }
     try {
       const nodemailer = (await import("nodemailer")).default;
       const transporter = nodemailer.createTransport({ host: process.env.SMTP_HOST, port: Number(process.env.SMTP_PORT || 465), secure: process.env.SMTP_SECURE === "true", auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD } });
-      const itemsHtml = itemsWithImages.map((i: Item) => `<div style="display:flex;gap:12px;border:1px solid #eee;padding:10px;border-radius:10px;margin-bottom:10px;">${i.image ? `<img src="${i.image}" width="120" height="120" alt="${i.name}" style="object-fit:cover;border-radius:8px;display:block;" />` : ""}<div><b>${i.name}</b><br/>Color: ${i.color || "-"} | Size: ${i.size || "-"} | Qty: ${i.qty}<br/>Price: $${i.price}${i.customization ? `<br/>Custom: ${i.customization}` : ""}</div></div>`).join("");
+      const itemsHtml = itemsWithImages.map((i: Item) => `<div style="display:flex;gap:12px;border:1px solid #eee;padding:10px;border-radius:10px;margin-bottom:10px;">${i.image ? `<img src="${i.image}" width="120" height="120" alt="${i.name}" style="object-fit:cover;border-radius:8px;display:block;" />` : ""}<div><b>${i.name}</b><br/>Color: ${i.color || "-"} | Size: ${i.size || "-"} | Qty: ${i.qty}<br/>Price: ${priceStr(i.price)}${i.customization ? `<br/>Custom: ${i.customization}` : ""}</div></div>`).join("");
       const toEmail = process.env.KROSSFORD_BACKUP_EMAIL || "sales@krossford.com";
       const subject = `[${channel} - ${action === "proceed_order" ? "ORDER" : "ENQUIRY"}] New ${channel} ${action === "proceed_order" ? "Order" : "Enquiry"} ${orderId} - ${name}`;
-      await transporter.sendMail({ from: process.env.SMTP_FROM, to: toEmail, subject, html: `<h2>New ${channel} ${action === "proceed_order" ? "Order" : "Enquiry"} ${orderId}</h2><p><b>Channel:</b> ${channel} | <b>Type:</b> ${action === "proceed_order" ? "Proceed to Order" : "Enquiry"}<br/><b>Source:</b> ${sourcePage || "-"}<br/><b>Company:</b> ${company || "-"}<br/><b>Name:</b> ${name}<br/><b>Email:</b> ${email}<br/><b>Phone / WhatsApp:</b> ${contact}<br/><b>Country:</b> ${country}<br/><b>Hide Type:</b> ${hideType || "-"}<br/><b>Payment Terms:</b> ${paymentTerms || "-"}<br/><b>Shipping:</b> ${shippingMethod}<br/><b>Subtotal:</b> $${subtotal.toFixed(2)}<br/><b>Shipping:</b> $${shipping.toFixed(2)}<br/><b>Total:</b> ${total}</p>${itemsHtml}<p>${incomingMessage.replace(/\n/g, "<br/>")}</p>` });
+      await transporter.sendMail({ from: process.env.SMTP_FROM, to: toEmail, subject, html: `<h2>New ${channel} ${action === "proceed_order" ? "Order" : "Enquiry"} ${orderId}</h2><p><b>Channel:</b> ${channel} | <b>Type:</b> ${action === "proceed_order" ? "Proceed to Order" : "Enquiry"}<br/><b>Source:</b> ${sourcePage || "-"}<br/><b>Company:</b> ${company || "-"}<br/><b>Name:</b> ${name}<br/><b>Email:</b> ${email}<br/><b>Phone / WhatsApp:</b> ${contact}<br/><b>Country:</b> ${country}<br/><b>Hide Type:</b> ${hideType || "-"}<br/><b>Payment Terms:</b> ${paymentTerms || "-"}<br/><b>Shipping:</b> ${shippingMethod}<br/><b>Subtotal:</b> ${subtotalStr}<br/><b>Shipping:</b> ${shippingStr}<br/><b>Total:</b> ${total}</p>${itemsHtml}<p>${incomingMessage.replace(/\n/g, "<br/>")}</p>` });
       emailSent = true;
     } catch (e: unknown) { console.error("EMAIL FAILED, order still ok:", errMsg(e)); emailSent = false; }
     return NextResponse.json({ ok: true, success: true, orderId, emailSent, message: "Order received" });

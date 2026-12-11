@@ -1,7 +1,6 @@
 // FOLDER: app/admin/orders
 // FILE: page.tsx - KROSSFORD ADMIN - RETAIL ORDERS ONLY - UPDATED 2026-12-11
-// FIX 2026-12-11: B2B filter lagaya - B2B enquiry / B2B signup ab yahan nahi dikhega. Ye sirf Retail Orders ke liye hai. B2B sirf app/admin/b2b me dikhega.
-// FIX 2026-12-11 (2): channel + Channel: B2B check add kiya - purani B2B entries bhi ab Retail se nikal jayengi.
+// FIX 2026-12-11: 1) "Design Brief" wala broad check hataya - Retail Custom order bhi Design Brief bhej sakta hai, wo gayab nahi hoga. B2B ki pehchan sirf channel / source / enquiryType / B2B Signup se hogi. 2) Mark Cancelled button lagaya. 3) Refresh button lagaya.
 // LOCKED: Retail only. B2B price / B2B quotation yahan nahi hoga.
 "use client";
 
@@ -111,6 +110,7 @@ function getSubtotalVal(o: Order, totalVal: string, dc: string): string {
 }
 
 // B2B ko pehchano - Ye Retail Orders me nahi aayega
+// NOTE: "Design Brief" yahan nahi hai - Retail Custom bhi Design Brief bhej sakta hai
 function isB2B(o: Order): boolean {
   const src = String(o.source || "").toLowerCase();
   const et = String((o as any).enquiryType || (o as any).enquiry_type || "").toLowerCase();
@@ -120,7 +120,7 @@ function isB2B(o: Order): boolean {
   if (src.includes("b2b")) return true;
   if (et === "b2b") return true;
   if (msg.includes("channel: b2b")) return true;
-  if (msg.includes("b2b signup") || msg.includes("b2b enquiry") || msg.includes("new b2b enquiry") || msg.includes("design brief")) return true;
+  if (msg.includes("b2b signup") || msg.includes("b2b enquiry") || msg.includes("new b2b enquiry")) return true;
   return false;
 }
 
@@ -132,8 +132,9 @@ export default function AdminOrders() {
   const [statusFilter, setStatusFilter] = useState("All");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [statusMap, setStatusMap] = useState<Record<string, string>>({});
+  const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
+  const loadOrders = () => {
     setLoading(true);
     fetch("/api/lead", { cache: "no-store" })
       .then((r) => r.json())
@@ -144,13 +145,19 @@ export default function AdminOrders() {
         // SIRF RETAIL - B2B nikaal do
         setOrders(list.filter((o) => !isB2B(o)));
         setLoading(false);
+        setRefreshing(false);
       })
       .catch(() => {
         setError("Orders load nahi hue. Dobara try karo.");
         setOrders([]);
         setLoading(false);
+        setRefreshing(false);
       });
-  }, []);
+  };
+
+  useEffect(() => { loadOrders(); }, []);
+
+  const handleRefresh = () => { setError(""); setRefreshing(true); loadOrders(); };
 
   function getStatus(o: Order): string {
     const key = String(o.id || o.order_id || "");
@@ -218,7 +225,10 @@ export default function AdminOrders() {
         {error ? <p className="text-red-400 text-xs">{error}</p> : null}
         {!loading && orders.length === 0 ? <p className="text-zinc-500 text-xs">Abhi koi retail order nahi hai. B2B enquiry yahan nahi aayegi.</p> : null}
 
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by Order ID / Name / Email / Phone..." className="w-full bg-zinc-900 border border-zinc-800 rounded px-3 py-3 text-sm outline-none focus:border-amber-400 placeholder:text-zinc-500" />
+        <div className="flex flex-col sm:flex-row gap-3">
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by Order ID / Name / Email / Phone..." className="flex-1 bg-zinc-900 border border-zinc-800 rounded px-3 py-3 text-sm outline-none focus:border-amber-400 placeholder:text-zinc-500" />
+          <button onClick={handleRefresh} disabled={refreshing} className="bg-amber-400 text-black text-xs font-bold uppercase tracking-widest px-5 py-3 rounded hover:bg-amber-300 disabled:opacity-60 shrink-0">{refreshing ? "Refreshing..." : "↻ Refresh"}</button>
+        </div>
 
         <div className="flex flex-wrap gap-2">
           {["All", "New", "Confirmed", "Shipped", "Delivered", "Cancelled"].map((s) => (
@@ -261,7 +271,7 @@ export default function AdminOrders() {
                   {o.product ? <p className="text-zinc-300">Products: {o.product}</p> : null}
                   <div className="flex flex-wrap gap-2 pt-1">
                     <button onClick={() => setSelectedId(isOpen ? null : String(o.id || o.order_id || ""))} className="bg-zinc-950 border border-zinc-700 px-3 py-2 rounded text-xs font-bold hover:border-amber-400">{isOpen ? "Hide Detail" : "View Detail"}</button>
-                    {["Confirmed", "Shipped", "Delivered"].map((s) => (
+                    {["Confirmed", "Shipped", "Delivered", "Cancelled"].map((s) => (
                       <button key={s} onClick={() => changeStatus(o, s)} className={status === s ? "px-3 py-2 rounded text-xs font-bold border bg-green-500 text-white border-green-500" : "px-3 py-2 rounded text-xs font-bold border bg-zinc-950 border-zinc-700 hover:border-amber-400"}>Mark {s}</button>
                     ))}
                   </div>
