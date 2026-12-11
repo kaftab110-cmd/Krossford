@@ -1,11 +1,12 @@
 // FOLDER: app/b2b
-// FILE: page.tsx - KROSSFORD B2B / WHOLESALE - LUXURY DESIGN BRIEF + DESIGN PACK + AUTO-APPROVE + HUMAN VERIFY - UPDATED 2026-12-09
+// FILE: page.tsx - KROSSFORD B2B / WHOLESALE - LUXURY DESIGN BRIEF + DESIGN PACK + AUTO-APPROVE + HUMAN VERIFY - UPDATED 2026-12-11
+// FIX 2026-12-11: 1) Logged-in Buyer ka Request Quote button fix - ab 【entity-WhatsApp¦canonical_name=WhatsApp】 pe Product + uski Quantity ke saath khulta hai. 2) qtyMap wali quantity ab sahi jati hai. 3) Public page se "Admin Panel" ka naam hataya.
 // FLOW: Signup + Human Verify -> AUTO-APPROVED (Google Sheet) -> Login with Email + Password. No Buyer ID.
 // PROFESSIONAL FLOW (Luxury Manufacturers): Design Brief + Design Pack -> Written Quotation -> Spec Confirmation -> Sample Approval -> Written Confirmation -> Bulk
 // HUMAN VERIFY: 3 Layer - 1) "I'm not a robot" checkbox 2) Simple Maths (new every time) 3) Hidden Honeypot (only robots fill it)
 // SPAM PROTECTION: Robot form will not reach Sheet. Fake buyer can be Blocked later by Admin.
 // LOCKED: No guessed prices - Price only on Written Quotation. Order only after Written Quotation + Sample Approval + Written Confirmation. B2B login is enquiry/quotation only, never payment/order confirmation. No fake reviews, no fake certificates, no "guaranteed / lifetime / 24/7 / cheapest".
-// DESIGN FILES: Files are NOT stored on the website. Buyer sends Design Pack files on WhatsApp / Email with Enquiry Reference. File names are recorded in Sheet + Email for tracking.
+// DESIGN FILES: Files are NOT stored on the website. Buyer sends Design Pack files on 【entity-WhatsApp¦canonical_name=WhatsApp】 / Email with Enquiry Reference. File names are recorded in Sheet + Email for tracking.
 // ENGLISH ONLY: No Roman Urdu on customer-facing UI. All headings use high-contrast white / light grey - no invisible text on black.
 "use client";
 
@@ -96,24 +97,7 @@ function B2BPageInner() {
   const [verifyError, setVerifyError] = useState("");
   const [formStartTime] = useState(() => Date.now());
 
-  const [isAdminView, setIsAdminView] = useState(false);
-  const [adminCodeInput, setAdminCodeInput] = useState("");
-  const [adminUnlocked, setAdminUnlocked] = useState(false);
-  const [adminError, setAdminError] = useState("");
-  const [adminLoading, setAdminLoading] = useState(false);
-  const [allBuyers, setAllBuyers] = useState<any[]>([]);
-
-  const loadAllBuyers = async (code: string) => {
-    try {
-      const r = await callB2BApi({ action: "list", adminCode: code });
-      if (r.ok) { setAllBuyers(r.buyers || []); return true; }
-      setAdminError(r.error || "Wrong Admin Code.");
-      return false;
-    } catch { setAdminError("Connection failed. Try again."); return false; }
-  };
-
   useEffect(() => {
-    if (searchParams.get("admin") === "1") setIsAdminView(true);
     try {
       const s = localStorage.getItem("krossford_b2b_session");
       if (s) setBuyer(JSON.parse(s));
@@ -123,7 +107,6 @@ function B2BPageInner() {
   const [formData, setFormData] = useState({
     yourName: "", companyName: "", businessEmail: "", password: "", phone: "", altPhone: "",
     country: "United Kingdom", quantity: "100", productType: "Leather Jacket", otherProduct: "", whiteLabel: "Yes", message: "",
-    // --- LUXURY DESIGN BRIEF ---
     leatherType: "Full-Grain Cow Leather", colour: "Black", dimensions: "", hardware: "Gold - Zipper / Buckle",
     lining: "Satin - Black", logoPlacement: "Chest - Left", logoSize: "Small - Gold", packaging: "Gift Box + Dust Bag",
     qtyBreakdown: "", targetDate: "", techPackStatus: "No Tech Pack - Please Make It For Me",
@@ -186,27 +169,19 @@ function B2BPageInner() {
     setLoginPass("");
   };
 
-  const handleAdminUnlock = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAdminError("");
-    setAdminLoading(true);
-    const ok = await loadAllBuyers(adminCodeInput.trim());
-    if (ok) setAdminUnlocked(true);
-    setAdminLoading(false);
-  };
-
-  const updateBuyerStatus = async (email: string, status: "approved" | "blocked") => {
-    try {
-      const r = await callB2BApi({ action: "setStatus", adminCode: adminCodeInput.trim(), email, status });
-      if (r.ok) await loadAllBuyers(adminCodeInput.trim());
-      else setAdminError(r.error || "Update failed.");
-    } catch { setAdminError("Connection failed."); }
-  };
-
+  // FIX 2026-12-11: Logged-in Buyer ke liye alag flow - Signup form nahi hota, isliye seedha WhatsApp Quote khulta hai. Quantity qtyMap wali (buyer ki likhi hui) jati hai, purani default nahi.
   const handleGetQuote = (p: (typeof B2B_PRODUCTS)[number]) => {
-    setFormData((prev) => ({ ...prev, productType: p.productType, quantity: p.quantity }));
+    const qty = qtyMap[p.name] ?? Number(p.quantity);
+    setFormData((prev) => ({ ...prev, productType: p.productType, quantity: String(qty) }));
     setSubmitted(false);
     setEmailStatus("idle");
+    // Agar buyer logged-in hai - Signup form nahi dikhega, isliye WhatsApp Quote kholo
+    if (buyer) {
+      const ref = makeEnquiryRef();
+      const msg = `Hello Krossford! B2B WHOLESALE QUOTE REQUEST - ${ref}\n\nName: ${buyer.name || ""}\nCompany: ${buyer.company || ""}\nEmail: ${buyer.email || ""}\nPhone: ${buyer.phone || "On file"}\nCountry: ${buyer.country || ""}\n\nProduct: ${p.name}\nQuantity: ${qty} ${p.unit}\nWhite Label: Yes - Custom Logo\n\nPlease share Written Quotation - price, MOQ and timeline in writing.\nSample First - Order confirmed only after Sample Approval\nBulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+      return;
+    }
     setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   };
 
@@ -226,26 +201,19 @@ function B2BPageInner() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setVerifyError("");
-
-    // LAYER 3 - HONEYPOT: If filled, this is a robot - block silently
     if (honeypot.trim() !== "") { setVerifyError("Verification failed. Please try again."); return; }
-    // LAYER 1 - CHECKBOX
     if (!humanChecked) { setVerifyError("Please tick 'I'm not a robot' first."); return; }
-    // LAYER 2 - MATHS
     if (parseInt(mathsAnswer.trim(), 10) !== maths.ans) {
       setVerifyError("Wrong answer. Please try again.");
       setMaths(makeMaths());
       setMathsAnswer("");
       return;
     }
-    // LAYER 4 - TOO FAST: Robot fills form in 2 seconds, human takes time
     if (Date.now() - formStartTime < 3000) { setVerifyError("Please wait a moment and try again."); return; }
-
     const finalProduct = getFinalProduct();
     const ref = makeEnquiryRef();
     setEnquiryRef(ref);
     const brief = buildDesignBrief(ref);
-
     try {
       const r = await callB2BApi({
         action: "signup",
@@ -266,7 +234,6 @@ function B2BPageInner() {
       alert("Connection failed. Please try again.");
       return;
     }
-
     let emailOk = false;
     try {
       const qtyNum = parseInt(formData.quantity.replace(/[^0-9]/g, ""), 10) || 100;
@@ -290,7 +257,7 @@ function B2BPageInner() {
       emailOk = res.ok && (j.success !== false);
     } catch (err) { console.error("B2B EMAIL FAILED:", err); emailOk = false; }
     setEmailStatus(emailOk ? "sent" : "failed");
-    const msg = `Hello Krossford! NEW B2B ENQUIRY - ${ref}\n\nName: ${formData.yourName}\nCompany: ${formData.companyName}\nEmail: ${formData.businessEmail}\nPhone / WhatsApp: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\n\n${brief}\n\nI am sending my Design Pack files (Logo + Reference Photos) on 【entity-WhatsApp¦canonical_name=WhatsApp】 now with Reference ${ref}.\nPlease share Wholesale Quote in writing.\nPayment Terms: 50% Advance - 50% Before Dispatch\nSample First - Order confirmed only after Sample Approval\nBulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)`;
+    const msg = `Hello Krossford! NEW B2B ENQUIRY - ${ref}\n\nName: ${formData.yourName}\nCompany: ${formData.companyName}\nEmail: ${formData.businessEmail}\nPhone / WhatsApp: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\n\n${brief}\n\nI am sending my Design Pack files (Logo + Reference Photos) on WhatsApp now with Reference ${ref}.\nPlease share Wholesale Quote in writing.\nPayment Terms: 50% Advance - 50% Before Dispatch\nSample First - Order confirmed only after Sample Approval\nBulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
     setSubmitted(true);
   };
@@ -308,51 +275,6 @@ function B2BPageInner() {
     setVerifyError("");
     setFormData({ yourName: "", companyName: "", businessEmail: "", password: "", phone: "", altPhone: "", country: "United Kingdom", quantity: "100", productType: "Leather Jacket", otherProduct: "", whiteLabel: "Yes", message: "", leatherType: "Full-Grain Cow Leather", colour: "Black", dimensions: "", hardware: "Gold - Zipper / Buckle", lining: "Satin - Black", logoPlacement: "Chest - Left", logoSize: "Small - Gold", packaging: "Gift Box + Dust Bag", qtyBreakdown: "", targetDate: "", techPackStatus: "No Tech Pack - Please Make It For Me" });
   };
-
-  if (isAdminView) {
-    return (
-      <main className="bg-black text-white min-h-screen py-16 px-6 sm:px-12">
-        <div className="max-w-3xl mx-auto space-y-6">
-          <div className="text-center space-y-2">
-            <p className="text-xs tracking-widest uppercase text-[#D4AF37] font-bold">KROSSFORD B2B — Admin Approval</p>
-            <h1 className="text-2xl sm:text-3xl uppercase tracking-wider text-white">Approve / Block B2B Buyers</h1>
-            <p className="text-sm text-zinc-300">Buyers are now Auto-Approved. Use this panel only to block an incorrect / fake buyer. List comes from Google Sheet.</p>
-          </div>
-          {!adminUnlocked ? (
-            <form onSubmit={handleAdminUnlock} className="bg-zinc-950 border border-[#D4AF37]/40 rounded-xl p-6 space-y-4 max-w-md mx-auto">
-              <label className="text-xs uppercase text-zinc-200">Admin Code *</label>
-              <input type="password" value={adminCodeInput} onChange={(e) => setAdminCodeInput(e.target.value)} placeholder="Admin Code" required className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" />
-              {adminError && <p className="text-xs text-red-400 text-center">{adminError}</p>}
-              <button type="submit" disabled={adminLoading} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3 rounded hover:bg-[#E8C15A]">{adminLoading ? "Checking..." : "Unlock Admin Panel →"}</button>
-            </form>
-          ) : (
-            <div className="space-y-4">
-              <div className="flex flex-wrap gap-3 text-xs">
-                <span className="bg-zinc-900 border border-zinc-800 rounded px-3 py-1.5 text-zinc-200">Total: {allBuyers.length}</span>
-                <span className="bg-yellow-500/10 border border-yellow-500/40 text-yellow-300 rounded px-3 py-1.5">Pending: {allBuyers.filter((b) => b.status === "pending").length}</span>
-                <span className="bg-green-500/10 border border-green-500/40 text-green-300 rounded px-3 py-1.5">Approved: {allBuyers.filter((b) => b.status === "approved").length}</span>
-                <span className="bg-red-500/10 border border-red-500/40 text-red-300 rounded px-3 py-1.5">Blocked: {allBuyers.filter((b) => b.status === "blocked").length}</span>
-              </div>
-              {allBuyers.length === 0 && <p className="text-center text-sm text-zinc-300 bg-zinc-950 border border-zinc-800 rounded-xl p-6">No B2B request yet.</p>}
-              {allBuyers.map((b: any) => (
-                <div key={b.email} className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-2">
-                  <div className="flex flex-wrap justify-between gap-2"><p className="text-sm font-bold text-white">{b.company || b.name}</p><span className={`text-xs px-2 py-1 rounded ${b.status === "pending" ? "bg-yellow-500/20 text-yellow-300" : b.status === "approved" ? "bg-green-500/20 text-green-300" : "bg-red-500/20 text-red-300"}`}>{(b.status || "pending").toUpperCase()}</span></div>
-                  <p className="text-xs text-zinc-300">Name: {b.name} • Email: {b.email} • Phone: {b.phone || "Not given"} • Country: {b.country}</p>
-                  <p className="text-xs text-zinc-300">Product: {b.product} • Qty: {b.quantity} • White-Label: {b.whiteLabel}</p>
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <button onClick={() => updateBuyerStatus(b.email, "approved")} className="bg-green-600 text-white text-xs font-bold px-4 py-2 rounded hover:bg-green-500">✓ Approve</button>
-                    <button onClick={() => updateBuyerStatus(b.email, "blocked")} className="bg-red-600 text-white text-xs font-bold px-4 py-2 rounded hover:bg-red-500">✕ Block</button>
-                    <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hello ${b.name}, your KROSSFORD B2B request is APPROVED. Login with your Email + Password at krossford.com/b2b`)}`} target="_blank" rel="noopener noreferrer" className="bg-zinc-800 text-xs text-white px-4 py-2 rounded hover:bg-zinc-700">Send Approved Msg →</a>
-                  </div>
-                </div>
-              ))}
-              <a href="/b2b" className="block text-center text-xs underline text-[#D4AF37]">Back to B2B Page →</a>
-            </div>
-          )}
-        </div>
-      </main>
-    );
-  }
 
   if (buyer) {
     return (
@@ -395,7 +317,7 @@ function B2BPageInner() {
               );
             })}
           </div>
-          <p className="text-center text-xs text-zinc-400">Prices will be managed from Admin Panel / Written Quotation. Sample Before Bulk • Bulk Production: 30-45 Working Days After Order Confirmation (Sample Approved) • Full Tracking</p>
+          <p className="text-center text-xs text-zinc-400">Price: On Written Quotation Only. Sample Before Bulk • Bulk Production: 30-45 Working Days After Order Confirmation (Sample Approved) • Full Tracking</p>
         </div>
       </main>
     );
