@@ -1,60 +1,95 @@
+// FOLDER: app/admin/b2b
+// FILE: page.tsx - KROSSFORD ADMIN - B2B BUYERS ONLY - GOOGLE SHEET SYSTEM - UPDATED 2026-12-11
+// FIX 2026-12-11: localStorage hata diya - Ab Admin bhi wohi Google Sheet dekhega jo Public B2B dekhta hai. Buyer Sheet me aayega to Admin me dikhega. Block / Approve Sheet me hoga.
+// LOCKED: No Buyer ID - Login Email + Password se hai. Password kabhi nahi dikhega. Price sirf Written Quotation. B2C / Retail yahan nahi hoga.
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 
-type Buyer = { buyerId: string; password: string; name?: string; company?: string; email?: string; phone?: string; country?: string; createdAt?: number; blocked?: boolean };
+// GOOGLE SHEET API - CENTRAL B2B SYSTEM - Public B2B wali same URL - Do not change
+const B2B_API_URL =
+  "https://script.google.com/macros/s/AKfycbzdx1auaXUlX77jiIMueMOIWch0b15fAzflgHrS7Ol9eMMpPOCdVpAUa1qPeZ4QdbIC/exec";
+
+async function callB2BApi(data: Record<string, string>) {
+  const body = new URLSearchParams(data);
+  const res = await fetch(B2B_API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: body.toString(),
+  });
+  return res.json();
+}
+
+type Buyer = { name?: string; company?: string; email?: string; phone?: string; country?: string; product?: string; quantity?: string; whiteLabel?: string; status?: string; createdAt?: string | number };
 
 export default function AdminB2B() {
+  const [adminCode, setAdminCode] = useState("");
+  const [unlocked, setUnlocked] = useState(false);
   const [buyers, setBuyers] = useState<Buyer[]>([]);
   const [search, setSearch] = useState("");
+  const [adminError, setAdminError] = useState("");
+  const [adminLoading, setAdminLoading] = useState(false);
   const [copied, setCopied] = useState("");
 
-  const load = () => {
-    try { setBuyers(JSON.parse(localStorage.getItem("krossford_b2b_buyers") || "[]")); }
-    catch { setBuyers([]); }
-  };
-  useEffect(() => { load(); }, []);
-
-  const save = (list: Buyer[]) => {
-    setBuyers(list);
-    localStorage.setItem("krossford_b2b_buyers", JSON.stringify(list));
-  };
-
-  const clearSessionIfBlocked = (id: string, blocked: boolean) => {
-    if (!blocked) return;
+  const loadBuyers = async (code: string) => {
     try {
-      const sess = JSON.parse(localStorage.getItem("krossford_b2b_session") || "null");
-      if (sess && sess.buyerId === id) localStorage.removeItem("krossford_b2b_session");
-    } catch {}
+      const r = await callB2BApi({ action: "list", adminCode: code });
+      if (r.ok) { setBuyers(r.buyers || []); return true; }
+      setAdminError(r.error || "Wrong Admin Code.");
+      return false;
+    } catch { setAdminError("Connection failed. Try again."); return false; }
   };
 
-  const toggleBlock = (id: string) => {
-    const target = buyers.find((b) => b.buyerId === id);
-    const nextBlocked = !target?.blocked;
-    save(buyers.map((b) => b.buyerId === id ? { ...b, blocked: nextBlocked } : b));
-    clearSessionIfBlocked(id, nextBlocked);
+  const handleUnlock = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAdminError("");
+    setAdminLoading(true);
+    const ok = await loadBuyers(adminCode.trim());
+    if (ok) setUnlocked(true);
+    setAdminLoading(false);
   };
 
-  const deleteBuyer = (id: string) => {
-    if (!confirm(`Delete buyer ${id}? This cannot be undone.`)) return;
-    save(buyers.filter((b) => b.buyerId !== id));
+  const updateStatus = async (email: string, status: "approved" | "blocked") => {
     try {
-      const sess = JSON.parse(localStorage.getItem("krossford_b2b_session") || "null");
-      if (sess && sess.buyerId === id) localStorage.removeItem("krossford_b2b_session");
-    } catch {}
+      const r = await callB2BApi({ action: "setStatus", adminCode: adminCode.trim(), email, status });
+      if (r.ok) await loadBuyers(adminCode.trim());
+      else setAdminError(r.error || "Update failed.");
+    } catch { setAdminError("Connection failed."); }
   };
 
-  const copyBuyerId = async (b: Buyer) => {
+  const copyEmail = async (b: Buyer) => {
     try {
-      await navigator.clipboard.writeText(`Buyer ID: ${b.buyerId}`);
-      setCopied(b.buyerId);
+      await navigator.clipboard.writeText(b.email || "");
+      setCopied(b.email || "");
       setTimeout(() => setCopied(""), 2000);
     } catch {}
   };
 
-  const filtered = buyers.filter((b) => `${b.buyerId} ${b.name} ${b.company} ${b.email} ${b.country}`.toLowerCase().includes(search.toLowerCase()));
-  const activeCount = buyers.filter((b) => !b.blocked).length;
-  const blockedCount = buyers.filter((b) => b.blocked).length;
+  const filtered = buyers.filter((b) => `${b.name} ${b.company} ${b.email} ${b.country} ${b.product}`.toLowerCase().includes(search.toLowerCase()));
+  const activeCount = buyers.filter((b) => b.status === "approved").length;
+  const blockedCount = buyers.filter((b) => b.status === "blocked").length;
+  const pendingCount = buyers.filter((b) => b.status === "pending").length;
+
+  if (!unlocked) {
+    return (
+      <div className="min-h-screen bg-zinc-950 text-white p-6">
+        <div className="max-w-md mx-auto space-y-6 pt-10">
+          <div className="text-center space-y-2">
+            <p className="text-xs tracking-widest uppercase text-amber-400 font-bold">KROSSFORD Admin — B2B Buyers</p>
+            <h1 className="text-2xl uppercase tracking-wider">Approve / Block B2B Buyers</h1>
+            <p className="text-sm text-zinc-400">Buyers are Auto-Approved. Use this panel only to block an incorrect / fake buyer. List comes from Google Sheet.</p>
+          </div>
+          <form onSubmit={handleUnlock} className="bg-zinc-900 border border-amber-400/40 rounded-xl p-6 space-y-4">
+            <label className="text-xs uppercase text-zinc-300">Admin Code *</label>
+            <input type="password" value={adminCode} onChange={(e) => setAdminCode(e.target.value)} placeholder="Admin Code" required className="w-full bg-zinc-950 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-amber-400 focus:outline-none" />
+            {adminError && <p className="text-xs text-red-400 text-center">{adminError}</p>}
+            <button type="submit" disabled={adminLoading} className="w-full bg-amber-400 text-black font-bold text-xs uppercase tracking-widest py-3 rounded hover:bg-amber-300">{adminLoading ? "Checking..." : "Unlock Admin Panel →"}</button>
+          </form>
+          <Link href="/admin" className="block text-center text-xs underline text-amber-400">← Back to Dashboard</Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-zinc-950 text-white p-6">
@@ -69,9 +104,11 @@ export default function AdminB2B() {
 
         <div className="grid grid-cols-3 gap-4 text-center">
           <div className="bg-zinc-900 border border-zinc-800 rounded p-4"><p className="text-2xl font-bold text-amber-400">{buyers.length}</p><p className="text-xs text-zinc-400 uppercase tracking-widest mt-1">Total B2B Buyers</p></div>
-          <div className="bg-zinc-900 border border-zinc-800 rounded p-4"><p className="text-2xl font-bold text-green-400">{activeCount}</p><p className="text-xs text-zinc-400 uppercase tracking-widest mt-1">Active</p></div>
+          <div className="bg-zinc-900 border border-zinc-800 rounded p-4"><p className="text-2xl font-bold text-green-400">{activeCount}</p><p className="text-xs text-zinc-400 uppercase tracking-widest mt-1">Approved</p></div>
           <div className="bg-zinc-900 border border-zinc-800 rounded p-4"><p className="text-2xl font-bold text-red-400">{blockedCount}</p><p className="text-xs text-zinc-400 uppercase tracking-widest mt-1">Blocked</p></div>
         </div>
+        {pendingCount > 0 && <p className="text-center text-xs text-yellow-300">Pending: {pendingCount} — Ye buyer abhi approve nahi hue.</p>}
+        {adminError && <p className="text-center text-xs text-red-400">{adminError}</p>}
 
         {/* B2B PRICING — NO FIXED PRICE — ONLY WRITTEN QUOTATION */}
         <div className="bg-zinc-900 border border-amber-400/40 rounded p-4 space-y-2">
@@ -90,28 +127,29 @@ export default function AdminB2B() {
           <p className="text-xs text-zinc-400">3. B2B Login sirf Enquiry / Quotation ke liye hai — Payment / Order Confirmation nahi hai.</p>
         </div>
 
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search - Buyer ID / Name / Company / Email..." className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm outline-none focus:border-amber-400 placeholder:text-zinc-500" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search - Name / Company / Email..." className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm outline-none focus:border-amber-400 placeholder:text-zinc-500" />
 
         <div className="bg-zinc-900 border border-zinc-800 rounded p-4">
-          <p className="text-sm font-bold">Total B2B Buyers: {buyers.length}</p>
+          <p className="text-sm font-bold">Total B2B Buyers: {buyers.length} — From Google Sheet</p>
           {filtered.length === 0 ? (
-            <p className="text-xs text-zinc-500 mt-3">No B2B buyer yet. When a buyer submits Request Access, their Buyer ID will appear here automatically.</p>
+            <p className="text-xs text-zinc-500 mt-3">No B2B buyer yet. Jab buyer Public B2B pe signup karega, wo yahan Sheet se aa jayega.</p>
           ) : (
             <div className="space-y-3 mt-4">
               {filtered.map((b) => (
-                <div key={b.buyerId} className="border border-zinc-800 rounded p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+                <div key={b.email} className="border border-zinc-800 rounded p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-amber-400 break-words">{b.buyerId} {b.blocked && <span className="text-xs bg-red-600 text-white px-2 py-0.5 rounded ml-1">BLOCKED</span>}</p>
+                    <p className="text-sm font-bold text-amber-400 break-words">{b.company || b.name} {b.status === "blocked" && <span className="text-xs bg-red-600 text-white px-2 py-0.5 rounded ml-1">BLOCKED</span>} {b.status === "pending" && <span className="text-xs bg-yellow-600 text-white px-2 py-0.5 rounded ml-1">PENDING</span>}</p>
                     <p className="text-xs text-zinc-300 mt-1 break-words">{b.name || ""} {b.company ? `• ${b.company}` : ""}</p>
                     <p className="text-xs text-zinc-500 break-words">{b.email || ""} {b.phone ? `• ${b.phone}` : ""} {b.country ? `• ${b.country}` : ""}</p>
-                    <p className="text-xs text-zinc-500 mt-1">Joined: {b.createdAt ? new Date(b.createdAt).toLocaleDateString() : "-"} • Status: {b.blocked ? "Blocked" : "Active"}</p>
+                    <p className="text-xs text-zinc-500 mt-1">Product: {b.product || "-"} • Qty: {b.quantity || "-"} • White Label: {b.whiteLabel || "-"}</p>
+                    <p className="text-xs text-zinc-500 mt-1">Status: {(b.status || "pending").toUpperCase()}</p>
                     <p className="text-xs text-zinc-500 mt-1">Password: •••••••• — Password yahan nahi dikhega — Facebook / Gmail jaisa system hai.</p>
                   </div>
                   <div className="flex gap-2 shrink-0 flex-wrap">
-                    <button onClick={() => copyBuyerId(b)} className="bg-zinc-800 border border-zinc-700 text-xs font-bold px-3 py-2 rounded hover:border-amber-400">{copied === b.buyerId ? "Copied ✓" : "Copy Buyer ID"}</button>
+                    <button onClick={() => copyEmail(b)} className="bg-zinc-800 border border-zinc-700 text-xs font-bold px-3 py-2 rounded hover:border-amber-400">{copied === b.email ? "Copied ✓" : "Copy Email"}</button>
                     <button disabled title="Password Reset — Coming Soon — Auto Email 60 Min" className="bg-zinc-800 border border-zinc-700 text-zinc-500 text-xs font-bold px-3 py-2 rounded cursor-not-allowed">Reset — Coming Soon</button>
-                    <button onClick={() => toggleBlock(b.buyerId)} className={`text-xs font-bold px-3 py-2 rounded border ${b.blocked ? "border-green-500 text-green-400" : "border-red-500 text-red-400"}`}>{b.blocked ? "Unblock" : "Block"}</button>
-                    <button onClick={() => deleteBuyer(b.buyerId)} className="text-xs font-bold px-3 py-2 rounded border border-zinc-700 text-zinc-400 hover:border-red-500 hover:text-red-400">Delete</button>
+                    <button onClick={() => b.email && updateStatus(b.email, "approved")} className="text-xs font-bold px-3 py-2 rounded border border-green-500 text-green-400">✓ Approve</button>
+                    <button onClick={() => b.email && updateStatus(b.email, "blocked")} className="text-xs font-bold px-3 py-2 rounded border border-red-500 text-red-400">✕ Block</button>
                   </div>
                 </div>
               ))}
@@ -119,7 +157,7 @@ export default function AdminB2B() {
           )}
         </div>
 
-        <p className="text-center text-xs text-zinc-500">B2B Buyers are stored in this browser&apos;s localStorage — Supabase saving will be added later when payment gateway work starts. Password Reset — Note me hai — Baad me Auto Email 60 Min wala system aayega.</p>
+        <p className="text-center text-xs text-zinc-500">B2B Buyers Google Sheet me save hain — Public B2B aur Admin B2B dono wohi Sheet dekhte hain. Password Reset — Note me hai — Baad me Auto Email 60 Min wala system aayega.</p>
       </div>
     </div>
   );
