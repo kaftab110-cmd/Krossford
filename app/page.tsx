@@ -1,5 +1,6 @@
 // FOLDER: app
 // FILE: page.tsx - KROSSFORD FINAL - UPDATED 2026-12-11
+// FIX 2026-12-11 (2): Build fail theek kiya - prev[slug] -> prev[p.slug] - Line 64 wali galti. Baaki sab same.
 // FIX 2026-12-11: Sirf 1 lafz add kiya - "Premium Full-Grain Leather Goods" -> "Premium Full-Grain Leather Goods & Apparel" - KROSSFORD wale section me. Baaki sab same. Appeal nahi, Apparel likha hai.
 // FIX 2026-12-09: 1) Retail button "Shop Retail - 1 Piece" -> "Shop Retail - $99.99 Minimum" - 1 Piece likhne se $99.99 rule se takrata tha. 2) B2B Payment "Written confirmation on WhatsApp" -> "Written confirmation" - Email se bhi ho sakti hai. 3) "Lifetime Craftsmanship Promise" hataya -> "Quality Checked Before Dispatch" - Lifetime waada nahi karna. 4) Duplicate touchStartX line hatayi - Build fail ho raha tha. Baaki sab same.
 // FIX 2026-12-09: Combo Deals section ko Why Shop With Us ke BAAD kiya - Locked order: Why Shop -> Combo -> Trust Boxes. Pehle ulta tha.
@@ -61,7 +62,7 @@ export default function Home() {
   const pausedUntil = useRef<Record<string, number>>({});
   const touchStartX = useRef<number | null>(null);
   useEffect(() => { async function loadSettings() { try { const res = await fetch("/api/site-settings", { cache: "no-store" }); const data = await res.json(); setSiteSettings(data); } catch { setSiteSettings({ combo_live: false, sale_live: false, announcements_live: false }); } } loadSettings(); }, []);
-  useEffect(() => { const t = setInterval(() => { const now = Date.now(); setSlideIndex((prev) => { const next = { ...prev }; let changed = false; TOP8.forEach((p) => { const total = getTop8Images(p.slug, p.image).length; if (total <= 1) return; if ((pausedUntil.current[p.slug] || 0) > now) return; next[p.slug] = ((prev[slug] ?? 0) + 1) % total; changed = true; }); return changed ? next : prev; }); }, 4000); return () => clearInterval(t); }, []);
+  useEffect(() => { const t = setInterval(() => { const now = Date.now(); setSlideIndex((prev) => { const next = { ...prev }; let changed = false; TOP8.forEach((p) => { const total = getTop8Images(p.slug, p.image).length; if (total <= 1) return; if ((pausedUntil.current[p.slug] || 0) > now) return; next[p.slug] = ((prev[p.slug] ?? 0) + 1) % total; changed = true; }); return changed ? next : prev; }); }, 4000); return () => clearInterval(t); }, []);
   const manualGo = (slug: string, total: number, dir: 1 | -1) => { pausedUntil.current[slug] = Date.now() + 8000; setSlideIndex((prev) => ({ ...prev, [slug]: (((prev[slug] ?? 0) + dir + total) % total) })); };
   const goToIndex = (slug: string, idx: number) => { pausedUntil.current[slug] = Date.now() + 8000; setSlideIndex((prev) => ({ ...prev, [slug]: idx })); };
   const toggleSection = (key: string) => setOpenSection((v) => (v === key ? null : key));
