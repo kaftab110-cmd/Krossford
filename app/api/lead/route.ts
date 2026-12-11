@@ -1,3 +1,7 @@
+// FOLDER: app/api/lead
+// FILE: route.ts - KROSSFORD LEAD API - UPDATED 2026-12-11
+// FIX 2026-12-11: channel + enquiryType alag column me save hoga - B2B / B2C alag karne ke liye. Orders / Customers filter ab is column se B2B ko nikaal dega. Message me bhi Channel: B2B likha rahega.
+// LOCKED: B2C = Retail Order, B2B = Enquiry only. B2B price kabhi public nahi.
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 type Item = { name: string; image: string; color: string; size: string; qty: number; price: number; customization: string };
@@ -9,7 +13,6 @@ function errMsg(e: unknown): string { if (e instanceof Error) return e.message; 
 function fieldFromMessage(msg: string, label: string): string { const key = label + ":"; const idx = msg.indexOf(key); if (idx < 0) return ""; const rest = msg.slice(idx + key.length); const line = rest.split("\n")[0] || ""; return cleanStr(line.trim()); }
 function moneyFromMessage(msg: string, labels: string[]): number { for (let li = 0; li < labels.length; li++) { const label = labels[li]; const key = label + ":"; const idx = msg.toLowerCase().indexOf(key.toLowerCase()); if (idx < 0) continue; const rest = msg.slice(idx + key.length).trim(); const m = rest.match(/([0-9]+(?:\.[0-9]+)?)/); if (m) return getNum(m[1], 0); } return 0; }
 function getSupabase() { return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL as string, process.env.SUPABASE_SERVICE_ROLE_KEY as string); }
-// UNIQUE ORDER ID - count pe bharosa nahi, timestamp + random se kabhi duplicate nahi banega
 function makeOrderId(): string { const t = Date.now().toString().slice(-7); const r = Math.floor(10 + Math.random() * 90); return `KF-007${t}${r}`; }
 export async function GET() {
   try { const supabase = getSupabase(); const { data, error } = await supabase.from("leads").select("*").order("created_at", { ascending: false }).limit(200); if (error) return NextResponse.json({ leads: [], error: error.message }); return NextResponse.json(data || []); }
@@ -82,7 +85,6 @@ export async function POST(req: Request) {
     const itemsString = JSON.stringify(itemsWithImages);
     const company = cleanStr(p.company || body.company);
     const message = [`Channel: ${channel} - ${action === "proceed_order" ? "Proceed to Order" : "Enquiry"}`, sourcePage ? `Source Page: ${sourcePage}` : "", company ? `Company: ${company}` : "", `Name: ${name}`, `Email: ${email}`, `Phone / WhatsApp: ${contact}`, address ? `Address: ${address}` : "", city ? `City: ${city}` : "", country ? `Country: ${country}` : "", zip ? `ZIP: ${zip}` : "", `Product: ${productName}`, `Quantity: ${totalQty}`, hideType ? `Hide Type: ${hideType}` : "", paymentTerms ? `Payment Terms: ${paymentTerms}` : "", shippingMethod ? `Shipping Method: ${shippingMethod}` : "", `Subtotal: $${subtotal.toFixed(2)}`, `Shipping: $${shipping.toFixed(2)}`, `Total: ${total}`, notes ? `Notes: ${notes}` : "", incomingMessage ? `--- Checkout Details ---\n${incomingMessage}` : "", `Items: ${itemsString}`].filter(Boolean).join("\n");
-    // IDEMPOTENCY - Agar isi email + isi message ka order pichhle 2 min me aa chuka hai to dobara insert + dobara email MAT bhejo, purana Order ID wapas bhejo
     try {
       const supabaseDupe = getSupabase();
       const twoMinAgo = new Date(Date.now() - 2 * 60 * 1000).toISOString();
@@ -93,9 +95,11 @@ export async function POST(req: Request) {
     try {
       const supabase = getSupabase();
       orderId = makeOrderId();
-      const fullRow = { order_id: orderId, name, email, phone: contact, whatsapp: contact, country, product: productName, quantity: String(totalQty), total, amount: total, subtotal: `$${subtotal.toFixed(2)}`, shipping: `$${shipping.toFixed(2)}`, delivery_charges: `$${shipping.toFixed(2)}`, total_quantity: totalQty, total_orders: 1, lead_status: "New", status: "new", source: sourcePage || (hasLead ? "b2c-checkout" : channel === "B2B" ? "b2b-enquiry" : "website"), message, items: itemsWithImages };
+      // FIX: channel + enquiryType alag se save - taake Admin Orders/Customers filter 100% pakka ho
+      const finalSource = sourcePage || (channel === "B2B" ? "b2b-enquiry" : "b2c-checkout");
+      const fullRow = { order_id: orderId, name, email, phone: contact, whatsapp: contact, country, product: productName, quantity: String(totalQty), total, amount: total, subtotal: `$${subtotal.toFixed(2)}`, shipping: `$${shipping.toFixed(2)}`, delivery_charges: `$${shipping.toFixed(2)}`, total_quantity: totalQty, total_orders: 1, lead_status: "New", status: "new", source: finalSource, channel: channel, enquiryType: channel, enquiry_type: channel, message, items: itemsWithImages };
       const { error } = await supabase.from("leads").insert([fullRow]);
-      if (error) { console.error("FULL INSERT FAILED, trying minimal:", error.message); const { error: minErr } = await supabase.from("leads").insert([{ order_id: orderId, name, email, phone: contact, whatsapp: contact, message }]); if (minErr) console.error("MINIMAL INSERT FAILED:", minErr.message); }
+      if (error) { console.error("FULL INSERT FAILED, trying minimal:", error.message); const { error: minErr } = await supabase.from("leads").insert([{ order_id: orderId, name, email, phone: contact, whatsapp: contact, message, channel: channel, enquiryType: channel }]); if (minErr) console.error("MINIMAL INSERT FAILED:", minErr.message); }
     } catch (e: unknown) { console.error("SUPABASE FAILED, order still ok:", errMsg(e)); }
     try {
       const nodemailer = (await import("nodemailer")).default;

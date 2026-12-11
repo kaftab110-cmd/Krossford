@@ -1,6 +1,7 @@
 // FOLDER: app/shop
-// FILE: page.tsx - KROSSFORD FINAL - UPDATED 2026-12-09
-// FIX 2026-12-09: Bulk line: "After Sample Approval" -> "After Order Confirmation (Sample Approved)". Retail line full: 12-17 = Crafting 7-10 + Delivery 5-7, Monday to Saturday. Retail delivery Gulf/UK/USA/Europe.
+// FILE: page.tsx - KROSSFORD FINAL - UPDATED 2026-12-11
+// FIX 2026-12-11: B2B lines hatayi - Shop Retail page hai. Bulk / B2B sample wali lines yahan nahi hongi. Wo sirf B2B page me hongi. Retail line full: 12-17 = Crafting 7-10 + Delivery 5-7, Monday to Saturday. Retail delivery Gulf/UK/USA/Europe.
+// LOCKED: Retail only. B2B detail yahan nahi hoga. Price website pe nahi dikhegi - sirf Written Quotation pe.
 "use client";
 import { useState, useEffect, useMemo, useRef, Suspense } from "react";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import { products, MAIN_CATEGORIES, getProductsByCategory, getProductsByMainCate
 export const dynamic = "force-dynamic";
 const WISHLIST_KEY = "krossford_wishlist";
 const DISPLAY_CATEGORIES = ["All", "For Her", "For Him", ...MAIN_CATEGORIES] as string[];
-const LEGACY_TO_MAIN: Record<string, string> = { "Bags": "Handbags", "Handbag": "Handbags", "Apparel": "Leather Jackets", "Jackets": "Leather Jackets", "Jacket": "Leather Jackets", "Accessories": "Leather Accessories", "Card Holders": "Wallets", "Travel & Office": "Luggage & Travel", "Custom & Gifts": "Gift Sets", "Sets": "Gift Sets" };
+const LEGACY_TO_MAIN: Record<string, string> = { "Bags": "Handbags", "Handbag": "Handbags", "Apparel": "Leather Jackets", "Jackets": "Leather Jackets", "Jacket": "Leather Jackets", "Accessories": "Leather Accessories", "Card Holders": "Wallets", "Travel & Office": "Leather Accessories", "Custom & Gifts": "Leather Accessories", "Sets": "Gift Sets" };
 const normalizeDisplayCategory = (cat: string): string => { const c = String(cat || "All").trim(); if (!c || c === "All") return "All"; if (c === "For Her" || c === "for-her" || c === "for her") return "For Her"; if (c === "For Him" || c === "for-him" || c === "for him") return "For Him"; const fromSlug = getCategoryFromSlug(c); if (fromSlug) return fromSlug; if ((MAIN_CATEGORIES as readonly string[]).includes(c)) return c; if (LEGACY_TO_MAIN[c]) return LEGACY_TO_MAIN[c]; const resolved = resolveCategory(c); if (LEGACY_TO_MAIN[resolved]) return LEGACY_TO_MAIN[resolved]; return c; };
 const displayLabel = (cat: string): string => cat;
 const cardCategory = (p: any): string => resolveMainCategory(p) || normalizeDisplayCategory(p.category) || p.category || "";
@@ -39,7 +40,7 @@ function ShopPageInner() {
   return (
     <main className="bg-[#F5F1E8] text-[#14110D] min-h-screen w-full min-w-0 overflow-x-hidden">
       <section className="mx-auto max-w-7xl w-full min-w-0 px-3 sm:px-6 pt-6 sm:pt-8 pb-6 text-center"><h1 className="uppercase tracking-widest break-words text-[#14110D]" style={{ fontFamily: "var(--font-heading), 'Cormorant Garamond', Georgia, serif", fontSize: "28px", fontWeight: 500 }}>{activeCategory === "For Her" ? "For Her Collection" : activeCategory === "For Him" ? "For Him Collection" : activeCategory === "All" ? "Shop Collection" : activeCategory}</h1><p className="text-xs text-[#14110D]/70 tracking-widest uppercase mt-2 break-words px-1">{activeCategory === "For Her" ? `Curated For Her - ${filtered.length} Products - Handcrafted - Genuine Leather` : activeCategory === "For Him" ? `Curated For Him - ${filtered.length} Products - Handcrafted - Genuine Leather` : `${filtered.length} Products - Handcrafted - Genuine Leather`}</p>
-      <p className="text-xs text-[#14110D]/60 tracking-wider mt-2">Handcrafted - Custom Made On Demand - Estimated Total: Retail 12-17 Working Days = Crafting 7-10 + Delivery 5-7, Monday to Saturday - Bulk 30-45 Working Days After Order Confirmation (Sample Approved)</p>
+      <p className="text-xs text-[#14110D]/60 tracking-wider mt-2">Handcrafted - Custom Made On Demand - Estimated Total: Retail 12-17 Working Days = Crafting 7-10 + Delivery 5-7, Monday to Saturday</p>
       <p className="text-xs text-[#14110D]/60 tracking-wider mt-1">Retail delivery to Gulf / UK / USA / Europe. Delivery charges are separate - confirmed in writing before payment.</p></section>
       <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-2 px-3 sm:px-6 pb-4 w-full min-w-0 max-w-3xl sm:max-w-none mx-auto">{DISPLAY_CATEGORIES.map((cat) => { const count = cat === "All" ? products.length + adminProducts.length : cat === "For Her" ? products.filter((p) => p.forHer).length + adminProducts.filter((p: any) => p.forHer).length : cat === "For Him" ? products.filter((p) => p.forHim).length + adminProducts.filter((p: any) => p.forHim).length : getProductsByMainCategory(cat).length + adminProducts.filter((p: any) => getProductMain(p) === cat || resolveAlsoShowInMain(p) === cat).length; return (<button key={cat} onClick={() => pickCategory(cat)} className={`w-full sm:w-auto px-2 sm:px-4 py-2.5 rounded-md text-xs font-normal uppercase tracking-widest border cursor-pointer text-center whitespace-nowrap ${activeCategory === cat ? "bg-[#14110D] text-[#F5F1E8] border-[#14110D]" : "bg-white text-[#14110D]/70 border-[#E8E0D0] hover:border-[#C9A96A]"}`}>{displayLabel(cat)} ({count})</button>); })}</div>
       {subList.length > 0 && (<div className="flex flex-wrap justify-center gap-2 px-3 sm:px-6 pb-6 w-full min-w-0 max-w-7xl mx-auto"><button onClick={() => pickSub("All")} className={`px-4 py-2 rounded-md text-xs uppercase tracking-widest border cursor-pointer ${activeSubName === "All" ? "bg-[#14110D] text-[#F5F1E8] border-[#14110D]" : "bg-white text-[#14110D]/70 border-[#E8E0D0] hover:border-[#C9A96A]"}`}>All {activeCategory}</button>{subList.map((sub) => (<button key={sub} onClick={() => pickSub(sub)} className={`px-4 py-2 rounded-md text-xs uppercase tracking-widest border cursor-pointer ${activeSubName === sub ? "bg-[#14110D] text-[#F5F1E8] border-[#14110D]" : "bg-white text-[#14110D]/70 border-[#E8E0D0] hover:border-[#C9A96A]"}`}>{sub}</button>))}</div>)}
@@ -54,7 +55,7 @@ function ShopPageInner() {
           </div>); })}
       </section>)}
       <section className="mx-auto max-w-7xl px-3 sm:px-6 pb-16 text-center">
-        <p className="text-sm leading-7 text-[#14110D]/70 max-w-3xl mx-auto">Shop handcrafted full-grain leather bags, wallets, belts, jackets, handbags and gift sets at KROSSFORD. Vegetable-tanned, hand-finished. B2B buyers: order a paid sample first, then order bulk with confidence. Leather care - clean, condition and store dry - keeps your leather beautiful for years.</p>
+        <p className="text-sm leading-7 text-[#14110D]/70 max-w-3xl mx-auto">Shop handcrafted full-grain leather bags, wallets, belts, jackets, handbags and gift sets at KROSSFORD. Vegetable-tanned, hand-finished. Leather care - clean, condition and store dry - keeps your leather beautiful for years.</p>
       </section>
     </main>
   );

@@ -1,6 +1,7 @@
 // FOLDER: app/admin/customers
 // FILE: page.tsx - KROSSFORD ADMIN - RETAIL CUSTOMERS ONLY - UPDATED 2026-12-11
 // FIX 2026-12-11: B2B filter lagaya - B2B buyer ab Retail Customer / VIP me nahi aayega. Ye sirf Retail Customers ke liye hai. B2B sirf app/admin/b2b me dikhega.
+// FIX 2026-12-11 (2): channel + Channel: B2B check add kiya - purani B2B entries bhi ab Retail se nikal jayengi.
 // LOCKED: Retail only. B2B price / quotation yahan nahi hoga.
 "use client";
 
@@ -23,6 +24,7 @@ type Lead = {
   status?: string;
   priority?: string;
   source?: string;
+  channel?: string;
   enquiryType?: string;
   enquiry_type?: string;
   created_at?: string;
@@ -71,8 +73,11 @@ function isB2B(o: Lead): boolean {
   const src = String(o.source || "").toLowerCase();
   const et = String((o as any).enquiryType || (o as any).enquiry_type || "").toLowerCase();
   const msg = String(o.message || "").toLowerCase();
+  const ch = String((o as any).channel || "").toLowerCase();
+  if (ch === "b2b") return true;
   if (src.includes("b2b")) return true;
   if (et === "b2b") return true;
+  if (msg.includes("channel: b2b")) return true;
   if (msg.includes("b2b signup") || msg.includes("b2b enquiry") || msg.includes("new b2b enquiry") || msg.includes("design brief")) return true;
   return false;
 }
