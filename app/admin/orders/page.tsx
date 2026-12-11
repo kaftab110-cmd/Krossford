@@ -1,3 +1,7 @@
+// FOLDER: app/admin/orders
+// FILE: page.tsx - KROSSFORD ADMIN - RETAIL ORDERS ONLY - UPDATED 2026-12-11
+// FIX 2026-12-11: B2B filter lagaya - B2B enquiry / B2B signup ab yahan nahi dikhega. Ye sirf Retail Orders ke liye hai. B2B sirf app/admin/b2b me dikhega.
+// LOCKED: Retail only. B2B price / B2B quotation yahan nahi hoga.
 "use client";
 
 import Link from "next/link";
@@ -36,6 +40,8 @@ type Order = {
   status?: string;
   priority?: string;
   source?: string;
+  enquiryType?: string;
+  enquiry_type?: string;
   created_at?: string;
   message?: string;
   items?: Item[] | string | null;
@@ -102,6 +108,17 @@ function getSubtotalVal(o: Order, totalVal: string, dc: string): string {
   return "";
 }
 
+// B2B ko pehchano - Ye Retail Orders me nahi aayega
+function isB2B(o: Order): boolean {
+  const src = String(o.source || "").toLowerCase();
+  const et = String((o as any).enquiryType || (o as any).enquiry_type || "").toLowerCase();
+  const msg = String(o.message || "").toLowerCase();
+  if (src.includes("b2b")) return true;
+  if (et === "b2b") return true;
+  if (msg.includes("b2b signup") || msg.includes("b2b enquiry") || msg.includes("new b2b enquiry") || msg.includes("design brief")) return true;
+  return false;
+}
+
 export default function AdminOrders() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -116,9 +133,11 @@ export default function AdminOrders() {
     fetch("/api/lead", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
-        if (Array.isArray(d)) setOrders(d as Order[]);
-        else if (d && d.leads) setOrders(d.leads as Order[]);
-        else setOrders([]);
+        let list: Order[] = [];
+        if (Array.isArray(d)) list = d as Order[];
+        else if (d && d.leads) list = d.leads as Order[];
+        // SIRF RETAIL - B2B nikaal do
+        setOrders(list.filter((o) => !isB2B(o)));
         setLoading(false);
       })
       .catch(() => {
@@ -147,7 +166,6 @@ export default function AdminOrders() {
     }).then((r) => {
       if (!r.ok) throw new Error("save failed");
     }).catch(() => {
-      // ROLLBACK - Save fail ho to purana status wapas dikhao, galat status na dikhe
       setStatusMap((m) => ({ ...m, [key]: prev }));
       setError("Status save nahi hua - internet / API masla hai. Dobara try karo.");
     });
@@ -176,23 +194,24 @@ export default function AdminOrders() {
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="flex justify-between items-center border-b border-zinc-800 pb-4">
           <Link href="/admin" className="bg-zinc-900 border border-zinc-700 px-3 py-1.5 rounded text-xs font-bold hover:border-amber-400">Back to Dashboard</Link>
-          <span className="text-xs text-zinc-400">Total: {orders.length}</span>
+          <span className="text-xs text-zinc-400">Total Retail: {orders.length}</span>
         </div>
 
-        <h1 className="font-serif tracking-[0.25em] font-bold text-amber-400 uppercase text-center text-2xl">KROSSFORD Orders</h1>
+        <h1 className="font-serif tracking-[0.25em] font-bold text-amber-400 uppercase text-center text-2xl">KROSSFORD Orders — Retail Only</h1>
+        <p className="text-center text-xs text-zinc-400">Sirf Retail Orders — B2B / Bulk Enquiry yahan nahi dikhegi — Wo sirf Admin B2B me hai.</p>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="bg-zinc-900 border border-zinc-800 p-4 rounded text-xs">
-            <p className="text-zinc-400">TOTAL ORDERS</p>
+            <p className="text-zinc-400">TOTAL RETAIL ORDERS</p>
             <p className="text-xl font-bold text-white mt-1">{loading ? "..." : orders.length}</p>
           </div>
           <div className="bg-zinc-900 border border-zinc-800 p-4 rounded text-xs">
-            <p className="text-zinc-400">TOTAL REVENUE (Filtered)</p>
+            <p className="text-zinc-400">TOTAL RETAIL REVENUE (Filtered)</p>
             <p className="text-xl font-bold text-amber-400 mt-1">${totalRevenue.toFixed(2)}</p>
           </div>
         </div>
         {error ? <p className="text-red-400 text-xs">{error}</p> : null}
-        {!loading && orders.length === 0 ? <p className="text-zinc-500 text-xs">Supabase leads table me abhi koi row nahi hai. Pehle ek test order karo.</p> : null}
+        {!loading && orders.length === 0 ? <p className="text-zinc-500 text-xs">Abhi koi retail order nahi hai. B2B enquiry yahan nahi aayegi.</p> : null}
 
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by Order ID / Name / Email / Phone..." className="w-full bg-zinc-900 border border-zinc-800 rounded px-3 py-3 text-sm outline-none focus:border-amber-400 placeholder:text-zinc-500" />
 
@@ -205,7 +224,7 @@ export default function AdminOrders() {
         {loading ? (
           <div className="bg-zinc-900 border border-zinc-800 p-6 rounded text-center text-xs text-zinc-400">Loading orders...</div>
         ) : filtered.length === 0 ? (
-          <div className="bg-zinc-900 border border-zinc-800 p-6 rounded text-center text-xs text-zinc-400">No orders yet.</div>
+          <div className="bg-zinc-900 border border-zinc-800 p-6 rounded text-center text-xs text-zinc-400">No retail orders yet.</div>
         ) : (
           <div className="grid grid-cols-1 gap-3">
             {filtered.map((o, i) => {
