@@ -1,3 +1,7 @@
+// FOLDER: app/admin/customers
+// FILE: page.tsx - KROSSFORD ADMIN - RETAIL CUSTOMERS ONLY - UPDATED 2026-12-11
+// FIX 2026-12-11: B2B filter lagaya - B2B buyer ab Retail Customer / VIP me nahi aayega. Ye sirf Retail Customers ke liye hai. B2B sirf app/admin/b2b me dikhega.
+// LOCKED: Retail only. B2B price / quotation yahan nahi hoga.
 "use client";
 
 import { useState, useEffect } from "react";
@@ -18,6 +22,9 @@ type Lead = {
   lead_status?: string;
   status?: string;
   priority?: string;
+  source?: string;
+  enquiryType?: string;
+  enquiry_type?: string;
   created_at?: string;
   message?: string;
 };
@@ -59,6 +66,17 @@ function getTotalVal(o: Lead): string {
   return fieldFromMessage(msg, "Total");
 }
 
+// B2B ko pehchano - Ye Retail Customers me nahi aayega
+function isB2B(o: Lead): boolean {
+  const src = String(o.source || "").toLowerCase();
+  const et = String((o as any).enquiryType || (o as any).enquiry_type || "").toLowerCase();
+  const msg = String(o.message || "").toLowerCase();
+  if (src.includes("b2b")) return true;
+  if (et === "b2b") return true;
+  if (msg.includes("b2b signup") || msg.includes("b2b enquiry") || msg.includes("new b2b enquiry") || msg.includes("design brief")) return true;
+  return false;
+}
+
 export default function AdminCustomersCRM() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
@@ -72,6 +90,8 @@ export default function AdminCustomersCRM() {
         let leads: Lead[] = [];
         if (Array.isArray(data)) leads = data as Lead[];
         else if (data && typeof data === "object" && "leads" in data && Array.isArray((data as { leads: unknown }).leads)) leads = (data as { leads: Lead[] }).leads;
+        // SIRF RETAIL - B2B nikaal do
+        leads = leads.filter((o) => !isB2B(o));
         const map: Record<string, Customer> = {};
         leads.forEach((o) => {
           const email = clean(o.email).toLowerCase();
@@ -140,14 +160,15 @@ export default function AdminCustomersCRM() {
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="flex justify-between items-center border-b border-zinc-800 pb-4">
           <Link href="/admin" className="bg-zinc-900 border border-zinc-700 px-3 py-1.5 rounded text-xs font-bold hover:border-amber-400">← Back to Dashboard</Link>
-          <span className="text-xs text-zinc-400">Total Records: {loading ? "..." : customers.length}</span>
+          <span className="text-xs text-zinc-400">Total Retail: {loading ? "..." : customers.length}</span>
         </div>
 
-        <h1 className="text-2xl font-serif tracking-[0.2em] font-bold text-amber-400 uppercase text-center">KROSSFORD Customer CRM & VIP Hub</h1>
+        <h1 className="text-2xl font-serif tracking-[0.2em] font-bold text-amber-400 uppercase text-center">KROSSFORD Customer CRM & VIP Hub — Retail Only</h1>
+        <p className="text-center text-xs text-zinc-400">Sirf Retail Customers — B2B / Bulk Buyer yahan nahi dikhega — Wo sirf Admin B2B me hai.</p>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
           <div className="bg-zinc-900 border border-zinc-800 p-4 rounded">
-            <p className="text-zinc-400">TOTAL CUSTOMERS</p>
+            <p className="text-zinc-400">TOTAL RETAIL CUSTOMERS</p>
             <p className="text-xl font-bold text-white mt-1">{loading ? "..." : customers.length}</p>
           </div>
           <div className="bg-zinc-900 border border-zinc-800 p-4 rounded">
@@ -176,7 +197,7 @@ export default function AdminCustomersCRM() {
         {loading ? (
           <div className="bg-zinc-900 border border-zinc-800 p-6 rounded text-center text-xs text-zinc-400">Loading customers...</div>
         ) : filtered.length === 0 ? (
-          <div className="bg-zinc-900 border border-zinc-800 p-6 rounded text-center text-xs text-zinc-400">No customers yet. Pehle ek test order karo.</div>
+          <div className="bg-zinc-900 border border-zinc-800 p-6 rounded text-center text-xs text-zinc-400">No retail customers yet. Pehle ek test order karo.</div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filtered.map((c) => (
@@ -208,7 +229,7 @@ export default function AdminCustomersCRM() {
         )}
 
         {!loading && customers.length > 0 ? (
-          <p className="text-center text-xs text-zinc-500">Total Revenue from Customers: ${totalRevenue.toFixed(2)}</p>
+          <p className="text-center text-xs text-zinc-500">Total Retail Revenue from Customers: ${totalRevenue.toFixed(2)}</p>
         ) : null}
       </div>
     </div>
