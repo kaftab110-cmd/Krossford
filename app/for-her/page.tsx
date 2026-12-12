@@ -120,8 +120,7 @@ function ForHerPageInner() {
                   >
                     <img src={currentImage} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                     {p.badge && <span className="absolute top-3 left-3 bg-[#D4AF37] text-black text-xs font-bold px-2 py-1 uppercase">{p.badge}</span>}
-                    <span className="absolute top-3 right-3 bg-pink-500 text-white text-xs font-bold px-2 py-1 uppercase rounded">For Her</span>
-                    {(p as any).forHim && <span className="absolute top-3 right-3 bg-blue-600 text-white text-xs font-bold px-2 py-1 uppercase rounded" style={{ marginTop: "28px" }}>For Him</span>}
+                    {/* FIX 2026-12-12: For Her page ke andar pink FOR HER + blue FOR HIM badge hataya - poora page hi For Her hai, har card pe dobara likhna double lagta tha. Shop / All Collection pe badge waisa hi rahega. */}
                     <span className="absolute bottom-3 left-3 bg-black/80 text-white text-xs px-2 py-1">Click To View Designs</span>
                     {hasSlider && (<span className="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-2 py-1 rounded-full z-10">{(curIdx % cardImages.length) + 1} / {cardImages.length}</span>)}
                     {hasSlider && (
@@ -145,7 +144,7 @@ function ForHerPageInner() {
                   <Link href={`/product/${p.slug}`}><h3 className="text-sm font-semibold uppercase text-white hover:text-[#D4AF37] cursor-pointer break-words leading-snug">{p.name}</h3></Link>
                   <p className="text-xs text-zinc-300 line-clamp-2 break-words">{p.description}</p>
                   <p className="text-sm text-[#D4AF37] font-bold">${p.price}</p>
-                  <p className="text-xs text-zinc-400 break-words">{p.gallery?.length || 1} Designs Available • Handcrafted • Custom Made On Demand • Estimated Total: 12-17 Working Days • Fastest Delivery</p>
+                  {/* FIX 2026-12-12: Card ke neeche wali lambi line hatayi - "Designs Available • Handcrafted • ... • Fastest Delivery" - ye Homepage Footer + Contact me pehle se hai, dobara har card pe nahi honi chahiye. Sirf Checkout pe choti line aayegi. */}
                   {/* TIP LINE REMOVED - For Her me Tip likhna zaroori nahi */}
                   <div className="flex gap-2">
                     <button onClick={() => handleAddToCart(p)} className={`flex-1 block text-center text-xs font-bold uppercase py-3 rounded transition-colors cursor-pointer ${addedSlug === (p.slug || String(p.id)) ? "bg-green-500 text-white" : "bg-[#E8C15A] hover:bg-[#D4AF37] text-black border-2 border-[#E8C15A]"}`}>{addedSlug === (p.slug || String(p.id)) ? "✓ Added!" : "Add to Cart →"}</button>
