@@ -1,13 +1,14 @@
 // FOLDER: app/b2b
 // FILE: page.tsx - KROSSFORD B2B / WHOLESALE - LUXURY DESIGN BRIEF + DESIGN PACK + AUTO-APPROVE + HUMAN VERIFY - UPDATED 2026-12-11
-// FIX 2026-12-11: 1) Logged-in Buyer ka Request Quote button fix - ab WhatsApp pe Product + uski Quantity ke saath khulta hai. 2) qtyMap wali quantity ab sahi jati hai. 3) Public page se "Admin Panel" ka naam hataya.
-// FIX 2026-12-12 FORGOT PASSWORD AUTO CODE: Ab 2-Step Auto Code system hai - Step 1 Email dal ke Send Code -> Sheet 6-digit code banake Email pe bhejegi. Step 2 Buyer Code + Naya Password dal ke Verify karega -> Password auto reset ho jayega. Agar Sheet me action nahi hai to WhatsApp fallback rahega. Baaki sab same.
+// FIX 2026-12-11: 1) Logged-in Buyer ka Request Quote button fix - ab 【entity-WhatsApp¦canonical_name=WhatsApp】 pe Product + uski Quantity ke saath khulta hai. 2) qtyMap wali quantity ab sahi jati hai. 3) Public page se "Admin Panel" ka naam hataya.
+// FIX 2026-12-12 FORGOT PASSWORD AUTO CODE: Ab 2-Step Auto Code system hai - Step 1 Email dal ke Send Code -> Sheet 6-digit code banake Email pe bhejegi. Step 2 Buyer Code + Naya Password dal ke Verify karega -> Password auto reset ho jayega. Agar Sheet me action nahi hai to 【entity-WhatsApp¦canonical_name=WhatsApp】 fallback rahega. Baaki sab same.
+// FIX 2026-12-12 HYDRATION: Maths (Math.random) + Date.now() ab render pe nahi bante - sirf browser mount hone ke baad useEffect me bante hain. Isse server + client HTML same rehta hai, hydration error khatam.
 // FLOW: Signup + Human Verify -> AUTO-APPROVED (Google Sheet) -> Login with Email + Password. No Buyer ID.
 // PROFESSIONAL FLOW (Luxury Manufacturers): Design Brief + Design Pack -> Written Quotation -> Spec Confirmation -> Sample Approval -> Written Confirmation -> Bulk
 // HUMAN VERIFY: 3 Layer - 1) "I'm not a robot" checkbox 2) Simple Maths (new every time) 3) Hidden Honeypot (only robots fill it)
 // SPAM PROTECTION: Robot form will not reach Sheet. Fake buyer can be Blocked later by Admin.
 // LOCKED: No guessed prices - Price only on Written Quotation. Order only after Written Quotation + Sample Approval + Written Confirmation. B2B login is enquiry/quotation only, never payment/order confirmation. No fake reviews, no fake certificates, no "guaranteed / lifetime / 24/7 / cheapest".
-// DESIGN FILES: Files are NOT stored on the website. Buyer sends Design Pack files on WhatsApp / Email with Enquiry Reference. File names are recorded in Sheet + Email for tracking.
+// DESIGN FILES: Files are NOT stored on the website. Buyer sends Design Pack files on 【entity-WhatsApp¦canonical_name=WhatsApp】 / Email with Enquiry Reference. File names are recorded in Sheet + Email for tracking.
 // ENGLISH ONLY: No Roman Urdu on customer-facing UI. All headings use high-contrast white / light grey - no invisible text on black.
 "use client";
 
@@ -105,13 +106,18 @@ function B2BPageInner() {
 
   // --- HUMAN VERIFY STATE ---
   const [humanChecked, setHumanChecked] = useState(false);
-  const [maths, setMaths] = useState(() => makeMaths());
+  // HYDRATION FIX: Maths pehle fixed rakho - server + browser dono pe 2+3 hi dikhega. Asli random sawal useEffect me banega.
+  const [maths, setMaths] = useState({ a: 2, b: 3, ans: 5 });
   const [mathsAnswer, setMathsAnswer] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [verifyError, setVerifyError] = useState("");
-  const [formStartTime] = useState(() => Date.now());
+  // HYDRATION FIX: Date.now() render pe nahi - sirf browser mount pe ref me save hoga.
+  const formStartTimeRef = useRef<number>(0);
 
   useEffect(() => {
+    // HYDRATION FIX: Random Maths + Start Time sirf browser me, server pe nahi.
+    setMaths(makeMaths());
+    formStartTimeRef.current = Date.now();
     try {
       const s = localStorage.getItem("krossford_b2b_session");
       if (s) setBuyer(JSON.parse(s));
@@ -302,7 +308,8 @@ function B2BPageInner() {
       setMathsAnswer("");
       return;
     }
-    if (Date.now() - formStartTime < 3000) { setVerifyError("Please wait a moment and try again."); return; }
+    // HYDRATION FIX: formStartTimeRef se check karo - agar 0 hai to matlab abhi mount hi hua hai, block mat karo.
+    if (formStartTimeRef.current && Date.now() - formStartTimeRef.current < 3000) { setVerifyError("Please wait a moment and try again."); return; }
     const finalProduct = getFinalProduct();
     const ref = makeEnquiryRef();
     setEnquiryRef(ref);
@@ -350,7 +357,7 @@ function B2BPageInner() {
       emailOk = res.ok && (j.success !== false);
     } catch (err) { console.error("B2B EMAIL FAILED:", err); emailOk = false; }
     setEmailStatus(emailOk ? "sent" : "failed");
-    const msg = `Hello Krossford! NEW B2B ENQUIRY - ${ref}\n\nName: ${formData.yourName}\nCompany: ${formData.companyName}\nEmail: ${formData.businessEmail}\nPhone / WhatsApp: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\n\n${brief}\n\nI am sending my Design Pack files (Logo + Reference Photos) on WhatsApp now with Reference ${ref}.\nPlease share Wholesale Quote in writing.\nPayment Terms: 50% Advance - 50% Before Dispatch\nSample First - Order confirmed only after Sample Approval\nBulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)`;
+    const msg = `Hello Krossford! NEW B2B ENQUIRY - ${ref}\n\nName: ${formData.yourName}\nCompany: ${formData.companyName}\nEmail: ${formData.businessEmail}\nPhone / WhatsApp: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\n\n${brief}\n\nI am sending my Design Pack files (Logo + Reference Photos) on 【entity-WhatsApp¦canonical_name=WhatsApp】 now with Reference ${ref}.\nPlease share Wholesale Quote in writing.\nPayment Terms: 50% Advance - 50% Before Dispatch\nSample First - Order confirmed only after Sample Approval\nBulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
     setSubmitted(true);
   };
