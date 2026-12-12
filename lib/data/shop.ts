@@ -12,6 +12,7 @@
 // FIX - 2026-12-09 BIFOLD D1 + TRIFOLD D1 LIVE: id 42 Bifold ke purane bifold-d1-black-plain-1..4.jpg -> D1-Bifold-Black-Plain-Front/Inside/Closeup/Cards.jpg. id 43 Trifold ke purane w5-1..3.jpg -> D1-Trifold-Black-Plain-Front/Inside/Closeup/Cards.jpg. 4+4 JPGs public/images me hain. Price / ID / Slug / Category same. Baaki sab same.
 // FIX - 2026-12-09 MINIMALIST RFID D1 LIVE: id 7 Minimalist RFID Wallet ke purane w1-1..3.jpg -> D1-Minimalist-RFID-Black-Plain-Front/Inside/Closeup/Cards.jpg. Closeup = tight corner + stitching + gold logo. Cards = notes hataye, sirf black cards. Description Long Wallet -> Minimalist RFID Bifold Wallet. walletType / subCategory Long Wallet -> Bifold Wallet. Price / ID / Slug same. Baaki sab same.
 // FIX - 2026-12-09 DISK MATCH: Screenshot check - public/images me purani D1 wali sab D2 ho gayi hain. id 42 Bifold -> D2-Bifold-Black-Plain (D1-Bifold disk pe nahi hai, isliye D2 pe point kiya). id 7 Minimalist -> D1 Black Ostrich (nayi) + D2 Black Plain (purani). id 43 Trifold -> D1 Cognac Tan (nayi) + D2 Black Plain (purani). Price / ID / Slug same. Baaki sab same.
+// FIX - 2026-12-12 BELTS SHORTLIST: Belts 5 -> 3. "Braided Belt" hata di - wo Casual Belt me aayegi. "Automatic Buckle Belt" hata di - wo Formal Belt me aayegi. Bacha: Casual Belt, Formal Belt, Western / Cowboy Belt. Koi product delete nahi, Price / ID / Slug / Category same. Baaki sab same.
 export type ProductColor = { name: string; code: string; image: string };
 export type ProductDesign = { name: string; images: string[] };
 export type Product = { id: number; name: string; image: string; gallery: string[]; designs?: ProductDesign[]; description: string; category: string; walletType?: string; subCategory?: string; alsoShowIn?: string; badge: string; slug: string; aliases: string[]; price: number; colors: ProductColor[]; forHer?: boolean; forHim?: boolean; folder?: string; designCode?: string; colour?: string; color?: string; };
@@ -24,7 +25,7 @@ export const MAIN_CATEGORIES = SHOP_CATEGORIES;
 export type ShopCategory = (typeof SHOP_CATEGORIES)[number];
 export const CATEGORY_TREE: Record<string, string[]> = {
   "Leather Accessories": ["Leather Journal / Diary", "Keychain / Key Holder", "Passport Holder", "Card Holder", "Watch Strap", "Leather Gloves", "Phone Case", "Apron", "Tool Roll", "Desk Mat", "Belt Pouch"],
-  "Belts": ["Casual Belt", "Formal Belt", "Braided Belt", "Western / Cowboy Belt", "Automatic Buckle Belt"],
+  "Belts": ["Casual Belt", "Formal Belt", "Western / Cowboy Belt"],
   "Wallets": ["Slim Card Holder", "Bifold Wallet", "Trifold Wallet", "Mini Wallet", "Long Wallet", "Zip Wallet", "Money Clip Wallet", "Card Holder + Coin Pouch"],
   "Handbags": ["Tote Bag", "Crossbody Bag", "Shoulder Bag", "Clutch", "Messenger Bag", "Backpack"],
   "Leather Jackets": ["Biker Jacket", "Bomber Jacket", "Racer Jacket", "Aviator Jacket", "Blazer Jacket", "Leather Pants"],
