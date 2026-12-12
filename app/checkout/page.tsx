@@ -1,7 +1,8 @@
 // FOLDER: app/checkout
-// FILE: page.tsx - KROSSFORD FINAL - VERIFIED 2026-12-09 - NO CHANGE NEEDED
+// FILE: page.tsx - KROSSFORD FINAL - VERIFIED 2026-12-09
 // AUDIT 2026-12-09: Default country UK, Wise B2B Bulk Only, $99.99 lock + Add-On alone blocked, Payment list unified, Delivery charges separate written before payment, Retail Gulf/UK/USA/Europe + Economy/Standard/Express, No fastest/worldwide.
 // FIX 2026-12-12: "7 Designs / Handcrafted / 12-17 Days" wali line ab SIRF yahan Checkout pe hai - For Her / Shop cards se hata di. Yahan bhi sirf 1 saaf choti line rakhi, dobara repeat nahi.
+// FIX 2026-12-12 CHECKOUT (2): 1) Upar wali line se "Sample Before Bulk" hataya - ye B2B line hai, B2C Checkout pe nahi hogi. 2) Chat wale chip brackets hataye - Visa / Mastercard / Payoneer / PayPal ke naam saaf likhe. Delivery wali line Checkout pe waisi hi rakhi - sirf 1 baar. Baaki sab same.
 "use client";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -14,11 +15,11 @@ const CHECKOUT_COUNTRIES = [...new Set([...COUNTRIES, "Other"])];
 const DELIVERY_LABEL = "Economy / Standard / Express";
 const MINIMUM_ORDER = 99.99;
 const PAYMENTS = [
-  { id: "PayFast - 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】", title: "PayFast - 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】", badge: "PRIMARY", desc: "Secure card payment via PayFast. Payment link will be shared on WhatsApp after order confirmation." },
-  { id: "【entity-Payoneer¦canonical_name=Payoneer】 - Payment Link", title: "【entity-Payoneer¦canonical_name=Payoneer】 - Payment Link", badge: "FALLBACK", desc: "Pay via 【entity-Payoneer¦canonical_name=Payoneer】 payment link. Link will be shared on WhatsApp after order confirmation." },
+  { id: "PayFast - Visa / Mastercard", title: "PayFast - Visa / Mastercard", badge: "PRIMARY", desc: "Secure card payment via PayFast. Payment link will be shared on WhatsApp after order confirmation." },
+  { id: "Payoneer - Payment Link", title: "Payoneer - Payment Link", badge: "FALLBACK", desc: "Pay via Payoneer payment link. Link will be shared on WhatsApp after order confirmation." },
   { id: "Wise / SWIFT - B2B Bulk Only", title: "Wise / SWIFT - B2B Bulk Only", badge: "B2B BULK ONLY", desc: "For B2B bulk orders only. Details will be shared on WhatsApp after order confirmation." },
   { id: "Bank Wire Transfer - Bank Alfalah", title: "Bank Wire Transfer - Bank Alfalah", badge: "", desc: "Account details will be shared securely on WhatsApp after order confirmation. Never share full bank details publicly." },
-  { id: "【entity-PayPal¦canonical_name=PayPal】 - On Request", title: "【entity-PayPal¦canonical_name=PayPal】 - On Request", badge: "ON REQUEST", desc: "【entity-PayPal¦canonical_name=PayPal】 is not directly available in Pakistan. Contact us on WhatsApp / Email before payment. Payment will be processed via our authorized payment partner, and your order confirmation + invoice will be issued by KROSSFORD Enterprises. Please do not send payment without confirming with us first." },
+  { id: "PayPal - On Request", title: "PayPal - On Request", badge: "ON REQUEST", desc: "PayPal is not directly available in Pakistan. Contact us on WhatsApp / Email before payment. Payment will be processed via our authorized payment partner, and your order confirmation + invoice will be issued by KROSSFORD Enterprises. Please do not send payment without confirming with us first." },
 ];
 const customMadeLabel = (t?: string) => { if (t === "full") return "Full Product - Make As Per My Design"; if (t === "stitching") return "Stitching Only - Handstitched"; if (t === "design") return "Design Change"; if (t === "size-colour") return "Size / Colour Change"; if (t === "logo-name") return "Logo / Name To Be Added"; return t || ""; };
 export default function CheckoutPage() {
@@ -80,7 +81,7 @@ export default function CheckoutPage() {
           <p className="text-[#D4AF37] uppercase tracking-[0.25em] text-xs font-bold" style={{ fontFamily: "var(--font-brand)" }}>KROSSFORD</p>
           <h1 className="text-2xl sm:text-3xl font-bold uppercase break-words leading-snug mt-2" style={{ fontFamily: "var(--font-brand)" }}>Checkout</h1>
           <p className="text-xs text-zinc-400 mt-1">Guest Checkout — No Account Needed — Fill in your details to submit your order.</p>
-          <p className="text-xs text-[#D4AF37] mt-2 tracking-wide">Cart → Checkout → Pay + Success • Genuine Leather - Leather Type Confirmed In Writing (Cow / Buffalo / Sheep / Goat / Camel) • Sample Before Bulk • {paymentTerms}</p>
+          <p className="text-xs text-[#D4AF37] mt-2 tracking-wide">Cart → Checkout → Pay + Success • Genuine Leather - Leather Type Confirmed In Writing (Cow / Buffalo / Sheep / Goat / Camel) • {paymentTerms}</p>
           {isCheckoutLocked && !isWholesale && (<div className="mt-4 bg-red-500/10 border border-red-500/40 rounded p-3"><p className="text-xs font-bold text-red-400">{hasOnlyAddon ? "Add-On alone cannot checkout. Please add a main product of $99.99 or more." : `Minimum order is $99.99 for Retail. Please add $${remainingToMinimum.toFixed(2)} more to place your order.`}</p><Link href="/shop" className="inline-block mt-2 bg-[#D4AF37] text-black text-xs font-bold px-3 py-2 rounded">Go To Shop →</Link></div>)}
           <div className="mt-6 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"><input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="First Name *" className="w-full bg-zinc-950 border border-zinc-800 rounded px-3 py-3 text-sm outline-none focus:border-[#D4AF37] placeholder:text-zinc-500 text-white" /><input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Last Name *" className="w-full bg-zinc-950 border border-zinc-800 rounded px-3 py-3 text-sm outline-none focus:border-[#D4AF37] placeholder:text-zinc-500 text-white" /></div>
@@ -94,7 +95,6 @@ export default function CheckoutPage() {
             <p className="text-xs text-zinc-500">City, State &amp; Postal Code are required for international delivery. Retail delivery to Gulf / UK / USA / Europe. B2B orders accepted anywhere — use the <Link href="/b2b" className="underline text-[#D4AF37]">B2B Form</Link> for bulk.</p>
           </div>
           <div className="mt-4 bg-zinc-950 border border-zinc-800 rounded p-3"><p className="text-xs text-zinc-400">Shipping &amp; delivery charges, plus any extra customization charges, will be confirmed in writing before payment. They are not included in the product price.</p></div>
-          {/* LOCKED 2026-12-12: Ye wali line SIRF Checkout pe - For Her / Shop cards se hata di. Sirf 1 baar, saaf. */}
           <div className="mt-3 bg-[#D4AF37]/10 border border-[#D4AF37]/30 rounded p-3 space-y-1"><p className="text-xs text-[#D4AF37] font-bold">Handcrafted • Custom Made On Demand • Courier: {DELIVERY_LABEL} • {deliveryText} • Full Tracking Provided • Retail delivery to Gulf / UK / USA / Europe</p><p className="text-xs text-zinc-300">We don&apos;t keep ready-made stock. Every Krossford bag is handcrafted &amp; custom made on demand as per buyer &amp; customer requirement, only after your order.</p><p className="text-xs text-zinc-400 mt-1">We Always Aim To Deliver Earlier.</p></div>
         </div>
         <div>
