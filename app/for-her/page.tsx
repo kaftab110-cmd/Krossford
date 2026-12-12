@@ -1,3 +1,6 @@
+// FOLDER: app/for-her
+// FILE: page.tsx - KROSSFORD FINAL
+// FIX 2026-12-12 FOR HER: 1) Header se B2B line hatayi - "Order a paid sample first, then order bulk" Retail For Her page pe nahi hogi, wo sirf B2B page pe hogi. 2) Admin fallback wallet.jpg hataya - wo file disk pe nahi hai, Shop wali D2-Bifold photo lagayi + image pe onError fallback lagaya, taake broken icon na aaye. 3) Card pe delivery line / Tip line / pink FOR HER badge pehle se hataye hue hain - waisa hi rakha. Baaki sab same.
 "use client";
 import { useState, useMemo, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
@@ -9,7 +12,7 @@ function ForHerPageInner() {
   const [sortBy, setSortBy] = useState<"featured" | "price-low" | "price-high" | "name">("featured");
   const [addedSlug, setAddedSlug] = useState<string | null>(null);
   const [adminProducts, setAdminProducts] = useState<any[]>([]);
-  useEffect(() => { const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 3000); fetch("/api/products", { cache: "no-store", signal: ctrl.signal }).then(r => r.json()).then(j => { const list = (j.products || []).filter((p: any) => p.is_active !== false && !!p.forHer).map((p: any, i: number) => ({ id: 100000 + (p.id || i), name: p.name, slug: p.slug || `admin-${p.id}`, price: Number(p.price) || 0, category: p.category || "Wallets", image: p.image || "/images/wallet.jpg", gallery: p.image ? [p.image] : [], description: p.description || "Handcrafted • Full-Grain Leather", badge: "NEW", forHer: true, forHim: !!p.forHim, stock: p.stock ?? 10 })); setAdminProducts(list); }).catch(() => setAdminProducts([])).finally(() => clearTimeout(t)); return () => { clearTimeout(t); ctrl.abort(); }; }, []);
+  useEffect(() => { const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 3000); fetch("/api/products", { cache: "no-store", signal: ctrl.signal }).then(r => r.json()).then(j => { const list = (j.products || []).filter((p: any) => p.is_active !== false && !!p.forHer).map((p: any, i: number) => ({ id: 100000 + (p.id || i), name: p.name, slug: p.slug || `admin-${p.id}`, price: Number(p.price) || 0, category: p.category || "Wallets", image: p.image || "/images/D2-Bifold-Black-Plain-Front.jpg", gallery: p.image ? [p.image] : [], description: p.description || "Handcrafted • Full-Grain Leather", badge: "NEW", forHer: true, forHim: !!p.forHim, stock: p.stock ?? 10 })); setAdminProducts(list); }).catch(() => setAdminProducts([])).finally(() => clearTimeout(t)); return () => { clearTimeout(t); ctrl.abort(); }; }, []);
   const handleAddToCart = (product: any) => {
     const slug = product.slug || String(product.id);
     // FIX: Hardcoded "Jet Black" nahi - product ka pehla colour lo, warna customer ko galat colour jayega
@@ -81,7 +84,7 @@ function ForHerPageInner() {
       <section className="mx-auto max-w-7xl px-4 sm:px-6 pt-24 sm:pt-28 lg:pt-32 pb-6 text-center w-full min-w-0">
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold uppercase tracking-widest break-words leading-snug text-white" style={{ fontFamily: "var(--font-brand)" }}>For Her Collection</h1>
         <p className="text-xs text-zinc-400 tracking-widest uppercase mt-2 break-words">{filtered.length} Products • Handcrafted • Custom Made On Demand • Genuine Leather</p>
-        <p className="text-xs text-zinc-500 leading-relaxed max-w-2xl mx-auto mt-3 normal-case tracking-normal">Handcrafted from full-grain leather — vegetable-tanned, carefully cut and hand-finished by KROSSFORD. Bags, wallets, belts and small leather goods for her. Choose your hide, colour and design. Order a paid sample first, then order bulk with confidence.</p>
+        <p className="text-xs text-zinc-500 leading-relaxed max-w-2xl mx-auto mt-3 normal-case tracking-normal">Handcrafted from full-grain leather — vegetable-tanned, carefully cut and hand-finished by KROSSFORD. Bags, wallets, belts and small leather goods for her. Choose your hide, colour and design.</p>
       </section>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 pb-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between w-full min-w-0">
         <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search For Her - wallet, tote, crossbody..." className="flex-1 min-w-0 bg-zinc-950 border border-zinc-800 focus:border-[#D4AF37] outline-none rounded-lg px-4 py-3 text-sm placeholder:text-zinc-500" />
@@ -118,7 +121,7 @@ function ForHerPageInner() {
                       touchStartX.current = null;
                     }}
                   >
-                    <img src={currentImage} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                    <img src={currentImage} alt={p.name} onError={(e) => { const t = e.currentTarget as HTMLImageElement; if (!t.src.endsWith("/images/D2-Bifold-Black-Plain-Front.jpg")) t.src = "/images/D2-Bifold-Black-Plain-Front.jpg"; }} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                     {p.badge && <span className="absolute top-3 left-3 bg-[#D4AF37] text-black text-xs font-bold px-2 py-1 uppercase">{p.badge}</span>}
                     {/* FIX 2026-12-12: For Her page ke andar pink FOR HER + blue FOR HIM badge hataya - poora page hi For Her hai, har card pe dobara likhna double lagta tha. Shop / All Collection pe badge waisa hi rahega. */}
                     <span className="absolute bottom-3 left-3 bg-black/80 text-white text-xs px-2 py-1">Click To View Designs</span>
@@ -157,7 +160,7 @@ function ForHerPageInner() {
           })}
         </section>
       )}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 pb-16 text-center"><p className="text-xs text-zinc-500 leading-relaxed max-w-2xl mx-auto">Handcrafted leather bags for her • Handcrafted leather wallets • Vegetable-tanned belts • Custom leather design • Sample before bulk • Leather care guide</p></section>
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 pb-16 text-center"><p className="text-xs text-zinc-500 leading-relaxed max-w-2xl mx-auto">Handcrafted leather bags for her • Handcrafted leather wallets • Vegetable-tanned belts • Custom leather design • Leather care guide</p></section>
     </main>
   );
 }
