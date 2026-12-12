@@ -1,5 +1,6 @@
 // FOLDER: app
 // FILE: page.tsx - KROSSFORD FINAL - UPDATED 2026-12-11
+// FIX 2026-12-12: Hair-On Capsule add - GROUP_META me "Western / Hair-On" add kiya - ROW 2 me Bikers ke saath aayega - Baaki sab same - shop.ts me bhi MAIN_CATEGORIES + CATEGORY_TREE me Western / Hair-On add karna hai, warna capsule nahi dikhega.
 // FIX 2026-12-11 (2): Build fail theek kiya - prev[slug] -> prev[p.slug] - Line 64 wali galti. Baaki sab same.
 // FIX 2026-12-11: Sirf 1 lafz add kiya - "Premium Full-Grain Leather Goods" -> "Premium Full-Grain Leather Goods & Apparel" - KROSSFORD wale section me. Baaki sab same. Appeal nahi, Apparel likha hai.
 // FIX 2026-12-09: 1) Retail button "Shop Retail - 1 Piece" -> "Shop Retail - $99.99 Minimum" - 1 Piece likhne se $99.99 rule se takrata tha. 2) B2B Payment "Written confirmation on WhatsApp" -> "Written confirmation" - Email se bhi ho sakti hai. 3) "Lifetime Craftsmanship Promise" hataya -> "Quality Checked Before Dispatch" - Lifetime waada nahi karna. 4) Duplicate touchStartX line hatayi - Build fail ho raha tha. Baaki sab same.
@@ -34,6 +35,7 @@ const GROUP_META: Record<string, { key: string; icon: string; title: string; vie
   "Gift Sets": { key: "gift-sets", icon: "✦", title: "Gift Sets — Choose Your Gift Set", viewAll: "View All Gift Sets →" },
   "Luggage & Travel": { key: "luggage-travel", icon: "◆", title: "Luggage & Travel — Choose Your Travel Bag", viewAll: "View All Luggage & Travel →" },
   "Bikers & Car Racing Gear": { key: "racing-gear", icon: "🏁", title: "Bikers & Car Racing Gear — Choose Your Gear", viewAll: "View All Racing Gear →" },
+  "Western / Hair-On": { key: "western-hair-on", icon: "✦", title: "Western / Hair-On — Choose Your Hair-On Style", viewAll: "View All Western / Hair-On →" },
 };
 const buildGroup = (name: string) => { const meta = GROUP_META[name] || { key: categorySlug(name), icon: "✦", title: `${name} — Choose Your ${name}`, viewAll: `View All ${name} →` }; return { key: meta.key, name, icon: meta.icon, title: meta.title, viewAll: meta.viewAll, viewAllHref: `/shop?category=${categorySlug(name)}`, subs: (CATEGORY_TREE[name] || []).map((sub) => ({ name: sub, href: `/shop?category=${categorySlug(name)}&sub=${subCategorySlug(sub)}`, slug: subCategorySlug(sub) })) }; };
 const CATEGORY_GROUPS = (MAIN_CATEGORIES as readonly string[]).slice(0, 7).map((n) => buildGroup(n));

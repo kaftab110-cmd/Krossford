@@ -14,14 +14,16 @@
 // FIX - 2026-12-09 DISK MATCH: Screenshot check - public/images me purani D1 wali sab D2 ho gayi hain. id 42 Bifold -> D2-Bifold-Black-Plain (D1-Bifold disk pe nahi hai, isliye D2 pe point kiya). id 7 Minimalist -> D1 Black Ostrich (nayi) + D2 Black Plain (purani). id 43 Trifold -> D1 Cognac Tan (nayi) + D2 Black Plain (purani). Price / ID / Slug same. Baaki sab same.
 // FIX - 2026-12-12 BELTS SHORTLIST: Belts 5 -> 3. "Braided Belt" hata di - wo Casual Belt me aayegi. "Automatic Buckle Belt" hata di - wo Formal Belt me aayegi. Bacha: Casual Belt, Formal Belt, Western / Cowboy Belt. Koi product delete nahi, Price / ID / Slug / Category same. Baaki sab same.
 // FIX - 2026-12-12 ACCESSORIES SHORTLIST: Leather Accessories 11 -> 7. Hataya: Card Holder, Phone Case, Desk Mat, Belt Pouch. Rakha: Leather Journal / Diary, Keychain / Key Holder, Passport Holder, Watch Strap, Leather Gloves, Apron, Tool Roll. Koi product delete nahi - hataye hue products View All me phir bhi dikhenge. Price / ID / Slug / Category same. Baaki sab same.
+// FIX - 2026-12-12 WESTERN / HAIR-ON CAPSULE: Naya Capsule add - MAIN_CATEGORIES + CATEGORY_TREE + SHOP MAP + ALIASES me "Western / Hair-On" + 15 Sub. Koi purana product delete / move nahi. Price / ID / Slug / Category same. Baaki sab same.
+// FIX - 2026-12-12 FOR HIM REMOVED: FOR HIM filter hata diya - FOR HER alag tag hai, baaki sab by default HIM ke liye hai, isliye alag FOR HIM pill ka koi logic nahi. CATEGORIES se "For Him" hataya + getProductsByCategory se FOR HIM branch hataya. Koi product delete nahi, Price / ID / Slug / Category same. Baaki sab same.
 export type ProductColor = { name: string; code: string; image: string };
 export type ProductDesign = { name: string; images: string[] };
 export type Product = { id: number; name: string; image: string; gallery: string[]; designs?: ProductDesign[]; description: string; category: string; walletType?: string; subCategory?: string; alsoShowIn?: string; badge: string; slug: string; aliases: string[]; price: number; colors: ProductColor[]; forHer?: boolean; forHim?: boolean; folder?: string; designCode?: string; colour?: string; color?: string; };
-export const CATEGORIES = ["All", "For Her", "For Him", "Leather Accessories", "Belts", "Wallets", "Handbags", "Leather Jackets", "Gift Sets", "Luggage & Travel", "Bikers & Car Racing Gear"] as const;
+export const CATEGORIES = ["All", "For Her", "Leather Accessories", "Belts", "Wallets", "Handbags", "Leather Jackets", "Gift Sets", "Luggage & Travel", "Bikers & Car Racing Gear", "Western / Hair-On"] as const;
 export const WALLET_TYPES = ["Slim Card Holders", "Bifold Wallet", "Trifold Wallet", "Long Wallet"] as const;
-export const HOMEPAGE_CATEGORIES = ["Leather Accessories", "Belts", "Wallets", "Handbags", "Leather Jackets", "Gift Sets", "Luggage & Travel", "Bikers & Car Racing Gear"] as const;
+export const HOMEPAGE_CATEGORIES = ["Leather Accessories", "Belts", "Wallets", "Handbags", "Leather Jackets", "Gift Sets", "Luggage & Travel", "Bikers & Car Racing Gear", "Western / Hair-On"] as const;
 export type MainCategory = (typeof HOMEPAGE_CATEGORIES)[number];
-export const SHOP_CATEGORIES = ["Leather Accessories", "Belts", "Wallets", "Handbags", "Leather Jackets", "Gift Sets", "Luggage & Travel", "Bikers & Car Racing Gear"] as const;
+export const SHOP_CATEGORIES = ["Leather Accessories", "Belts", "Wallets", "Handbags", "Leather Jackets", "Gift Sets", "Luggage & Travel", "Bikers & Car Racing Gear", "Western / Hair-On"] as const;
 export const MAIN_CATEGORIES = SHOP_CATEGORIES;
 export type ShopCategory = (typeof SHOP_CATEGORIES)[number];
 export const CATEGORY_TREE: Record<string, string[]> = {
@@ -33,6 +35,7 @@ export const CATEGORY_TREE: Record<string, string[]> = {
   "Gift Sets": ["For Him Gift Set", "For Her Gift Set", "Quran Cover Gift Set", "Bible Cover Gift Set", "Couple Gift Set", "Birthday Gift Set", "Wedding Gift Set", "Corporate Gift Set", "Ramadan / Eid Gift Set", "Christmas Gift Set"],
   "Luggage & Travel": ["Travel Duffle Bag", "Weekender Bag", "Garment Bag", "Toiletry / Wash Bag", "Luggage Tag Set"],
   "Bikers & Car Racing Gear": ["Biker Gloves", "Racing Gloves", "Biker Vest", "Racing Suit / Jacket", "Knee / Elbow Guards"],
+  "Western / Hair-On": ["Hair-On Jackets", "Hair-On Coats", "Hair-On Vests", "Hair-On Pants", "Hair-On Shorts", "Hair-On Chaps", "Hair-On Hats", "Hair-On Bags", "Hair-On Duffle Bag", "Hair-On Backpack", "Hair-On Belts", "Hair-On Wallets", "Hair-On Accessories", "Hair-On Home", "Cowhide Hair-On Leather"],
 };
 export const MAIN_CATEGORY_SHOP_MAP: Record<string, string[]> = {
   "Leather Accessories": ["Accessories", "Travel & Office", "Custom & Gifts"],
@@ -43,9 +46,10 @@ export const MAIN_CATEGORY_SHOP_MAP: Record<string, string[]> = {
   "Gift Sets": ["Gift Sets", "Sets"],
   "Luggage & Travel": ["Luggage & Travel"],
   "Bikers & Car Racing Gear": ["Apparel", "Accessories"],
+  "Western / Hair-On": ["Western / Hair-On"],
 };
 export const CATEGORY_ALIASES: Record<string, string> = {
-  "Handbags": "Bags", "Handbag": "Bags", "Bags": "Bags", "Jackets": "Apparel", "Jacket": "Apparel", "Apparel": "Apparel", "Leather Jackets": "Apparel", "Wallets": "Wallets", "Belts": "Belts", "Accessories": "Accessories", "Leather Accessories": "Accessories", "Card Holders": "Card Holders", "Travel & Office": "Travel & Office", "Custom & Gifts": "Custom & Gifts", "Sets": "Sets", "Bikers & Car Racing Gear": "Apparel", "Luggage & Travel": "Luggage & Travel", "Luggage": "Luggage & Travel", "Gift Sets": "Gift Sets", "Gift Set": "Gift Sets",
+  "Handbags": "Bags", "Handbag": "Bags", "Bags": "Bags", "Jackets": "Apparel", "Jacket": "Apparel", "Apparel": "Apparel", "Leather Jackets": "Apparel", "Wallets": "Wallets", "Belts": "Belts", "Accessories": "Accessories", "Leather Accessories": "Accessories", "Card Holders": "Card Holders", "Travel & Office": "Travel & Office", "Custom & Gifts": "Custom & Gifts", "Sets": "Sets", "Bikers & Car Racing Gear": "Apparel", "Luggage & Travel": "Luggage & Travel", "Luggage": "Luggage & Travel", "Gift Sets": "Gift Sets", "Gift Set": "Gift Sets", "Western / Hair-On": "Western / Hair-On", "Hair-On": "Western / Hair-On",
 };
 export const resolveCategory = (category: string): string => { const c = String(category || "").trim(); return CATEGORY_ALIASES[c] || c; };
 export const categorySlug = (category: string): string => String(category || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -102,7 +106,7 @@ export const products: Product[] = [
 export const normalizeSlug = (s: string | number | null | undefined): string => String(s ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const findProductBySlug = (slug: string | number | null | undefined): Product | undefined => { const target = normalizeSlug(slug); return products.find((p) => { const all: (string | number)[] = [p.slug, p.id, p.name, ...(p.aliases || [])]; return all.some((c) => normalizeSlug(c) === target); }); };
 export const formatPrice = (price: number): string => `$${price.toFixed(2)}`;
-export const getProductsByCategory = (category: string): Product[] => { if (!category || category === "All") return products; if (category === "For Her" || category === "for-her" || category === "for her") return products.filter((p) => p.forHer); if (category === "For Him" || category === "for-him" || category === "for him") return products.filter((p) => p.forHim); return products.filter((p) => p.category === resolveCategory(category) || resolveAlsoShowInMain(p) === category); };
+export const getProductsByCategory = (category: string): Product[] => { if (!category || category === "All") return products; if (category === "For Her" || category === "for-her" || category === "for her") return products.filter((p) => p.forHer); return products.filter((p) => p.category === resolveCategory(category) || resolveAlsoShowInMain(p) === category); };
 export const getProductsByMainCategory = (mainCategory: string): Product[] => { const main = getCategoryFromSlug(mainCategory) || String(mainCategory || "").trim(); return products.filter((p) => resolveMainCategory(p) === main || resolveAlsoShowInMain(p) === main); };
 export const getProductsBySubCategory = (category: string, subCategory: string): Product[] => { const main = getCategoryFromSlug(category) || String(category || "").trim(); const sub = getSubCategoryFromSlug(main, subCategory) || String(subCategory || "").trim(); const base = getProductsByMainCategory(main); return base.filter((p) => p.subCategory === sub && resolveMainCategory(p) === main); };
 export const getProductsByWalletType = (walletType: string): Product[] => products.filter((p) => p.walletType === walletType);

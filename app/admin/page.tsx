@@ -21,11 +21,25 @@ function isB2BLead(o: Order): boolean {
   return false;
 }
 
+// ============ SIMPLE LISTING SYSTEM — 2026-12-12 — NOVA Jaisa Frontend Access ============
+// RULE: 1 baar Admin se add karo -> All Collection + Category + Sub-Category + Tags me khud show hoga.
+// FOR HER sirf TAG hai, Category nahi hai. Category / Sub-Category alag hai, Tag alag hai.
+const CATEGORIES: Record<string, string[]> = {
+  "Wallets": ["Slim Card Holder", "Bifold", "Trifold", "Mini Long", "Long Wallet"],
+  "Belts": ["Casual", "Formal", "Western / Cowboy"],
+  "Bags": ["Duffle Bag", "Weekender Bag", "Garment Bag", "Toiletry Bag", "Luggage Tag Set"],
+  "Jackets": ["Biker Jacket", "Casual Jacket", "Racing Jacket"],
+  "Accessories": ["Journal", "Keychain", "Passport Holder", "Watch Strap", "Gloves", "Apron", "Tool Roll"],
+  "Gift Sets": ["Gift Set For Him", "Gift Set For Her", "Quran Cover Set", "Quran Cover + Tasbeeh Set", "Prayer Mat Cover", "Gift Box Set"],
+  "Western / Hair-On": ["Hair-On Jackets", "Hair-On Coats", "Hair-On Vests", "Hair-On Pants", "Hair-On Shorts", "Hair-On Chaps", "Hair-On Hats", "Hair-On Bags", "Hair-On Duffle Bag", "Hair-On Backpack", "Hair-On Belts", "Hair-On Wallets", "Hair-On Accessories", "Hair-On Home", "Cowhide Hair-On Leather"],
+};
+const ALL_TAGS = ["FOR HER", "BEST SELLER", "NEW"];
+
 // ============ B2C — SIRF RETAIL — ISME B2B KI KOI BAAT NAHI ============
 const B2C_CARDS = [
   { title: "Orders — Retail", desc: "Retail orders, status, total", href: "/admin/orders", guide: "Yahan se: Retail Order ka status badlo - New -> Confirmed -> Shipped -> Delivered. Naam, phone, country, total dekho. Ye sirf Retail ke orders hain, B2B ke nahi." },
   { title: "Customers — Retail", desc: "VIP, Repeat, New retail customers", href: "/admin/customers", guide: "Yahan se: Retail Customer ka total kharcha dekho. VIP kaun hai, Repeat kaun hai. WhatsApp / Email karo. Ye sirf Retail customers hain." },
-  { title: "Products — Retail", desc: "Retail products add / edit / price", href: "/admin/products", guide: "Yahan se: Naya Retail product add karo - device se photo upload karo - Retail price / stock badlo. Save karte hi Retail Shop pe live ho jayega. VS Code ki zaroorat nahi." },
+  { title: "Products — Retail", desc: "Retail products add / edit / price", href: "/admin/products", guide: "Yahan se: Naya Retail product add karo - Category + Sub-Category select karo - FOR HER ho to tick karo - device se photo upload karo - Retail price badlo. Save karte hi Retail Shop pe live ho jayega. VS Code ki zaroorat nahi. 1 product All Collection + uski Category + Sub-Category + Tag me khud dikhega." },
   { title: "Sale & Deals — Retail", desc: "Retail discount check - price galti pakdo", href: "/admin/products", guide: "Yahan se: Retail Deal banane se pehle Dashboard ki PRICE WARNING dekho. Formula: Sale = Original × (1 − Discount ÷ 100). $149 × 0.80 = $119. Ek hi product ke 2 price mat rakho." },
   { title: "Events", desc: "90 - 45 - 30 - 20 - 10 - 0 reminder", href: "/admin/events", guide: "Yahan se: Shadi / Event ki date daalo. System 90, 45, 30, 20, 10, 0 din pehle yaad dilayega." },
   { title: "Settings — Retail", desc: "Retail site settings, info", href: "/admin/settings", guide: "Yahan se: Retail site ka naam, email, WhatsApp number badlo. Ye Retail wali jagah update hoga." },
@@ -51,6 +65,19 @@ export default function AdminDashboard() {
   const [calcOriginal, setCalcOriginal] = useState<string>("");
   const [calcDiscount, setCalcDiscount] = useState<string>("");
 
+  // ---- SIMPLE LISTING — QUICK ADD — Sirf B2C me ----
+  const [qName, setQName] = useState("");
+  const [qCategory, setQCategory] = useState("Western / Hair-On");
+  const [qSub, setQSub] = useState("Hair-On Jackets");
+  const [qTags, setQTags] = useState<string[]>([]);
+  const [qPrice, setQPrice] = useState("");
+  const [qOldPrice, setQOldPrice] = useState("");
+  const [qCost, setQCost] = useState("");
+  const [qDesc, setQDesc] = useState("");
+  const [qImage, setQImage] = useState("");
+  const [qSaving, setQSaving] = useState(false);
+  const [qMsg, setQMsg] = useState("");
+
   const calcOrigNum = Number(calcOriginal) || 0;
   const calcDiscNum = Number(calcDiscount) || 0;
   const calcSale = calcOrigNum > 0 && calcDiscNum >= 0 && calcDiscNum <= 100 ? Math.round(calcOrigNum * (1 - calcDiscNum / 100)) : 0;
@@ -64,6 +91,25 @@ export default function AdminDashboard() {
 
   useEffect(() => { loadDashboard(); }, []);
   const handleRefresh = () => { setRefreshing(true); loadDashboard(); };
+
+  // Category badli to Sub-Category usi Category ki pehli wali ho jaye
+  const onCategoryChange = (cat: string) => { setQCategory(cat); setQSub((CATEGORIES[cat] || [])[0] || ""); };
+  const toggleTag = (t: string) => { setQTags((prev) => prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]); };
+
+  // Quick Add — Save karte hi /api/products pe jayega, Shop pe live hoga
+  const handleQuickAdd = async () => {
+    if (!qName.trim()) { setQMsg("⚠ Naam likho pehle."); return; }
+    if (!qPrice) { setQMsg("⚠ Price likho."); return; }
+    setQSaving(true); setQMsg("");
+    try {
+      const res = await fetch("/api/products", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: qName.trim(), category: qCategory, subCategory: qSub, sub_category: qSub, tags: qTags, price: Number(qPrice), salePrice: Number(qPrice), originalPrice: qOldPrice ? Number(qOldPrice) : Number(qPrice), compareAt: qOldPrice ? Number(qOldPrice) : undefined, cost: qCost ? Number(qCost) : undefined, description: qDesc.trim(), image: qImage.trim() || undefined, images: qImage.trim() ? [qImage.trim()] : [], status: "Active", isActive: true }) });
+      if (!res.ok) throw new Error("save fail");
+      setQMsg("✅ SAVE HO GAYA — Ye product ab All Collection + " + qCategory + " + " + qSub + (qTags.length ? " + " + qTags.join(" + ") : "") + " me dikhega.");
+      setQName(""); setQPrice(""); setQOldPrice(""); setQCost(""); setQDesc(""); setQImage(""); setQTags([]);
+      loadDashboard();
+    } catch { setQMsg("❌ Save nahi hua — /api/products check karo, phir dobara try karo."); }
+    setQSaving(false);
+  };
 
   // FIX 2026-12-11: Saare Stats + Recent Orders sirf B2C leads se - B2B leads yahan se nikaal diye
   const b2cOrders = orders.filter((o) => !isB2BLead(o));
@@ -90,7 +136,7 @@ export default function AdminDashboard() {
 
       {showGuide && mode === "B2C" ? (<div className="bg-amber-400/10 border border-amber-400/40 rounded p-4 space-y-3"><h2 className="font-bold text-amber-400 text-sm">📋 B2C GUIDE — Retail Kaise Chalana Hai — B2B Ki Baat Isme Nahi Hai</h2><div className="space-y-3 text-xs leading-relaxed text-zinc-200">
         <div className="bg-zinc-900 border border-zinc-800 rounded p-3"><p className="font-bold text-white">1. RETAIL ORDER AAYE TO KYA KARNA HAI?</p><p className="text-zinc-400 mt-1">Orders page kholo → Order ko View Detail karo → Customer ko WhatsApp karo → Mark Confirmed dabao → Jab bhej do to Mark Shipped → Jab mil jaye to Mark Delivered. Ye sirf Retail orders hain.</p></div>
-        <div className="bg-zinc-900 border border-zinc-800 rounded p-3"><p className="font-bold text-white">2. RETAIL PRODUCT ADD KARNA HO TO?</p><p className="text-zinc-400 mt-1">Products page kholo → Naam / Retail Price / Category likho → Device se photo upload karo → Add Product dabao. Save karte hi Retail Shop pe live ho jayega. VS Code ki zaroorat nahi.</p></div>
+        <div className="bg-zinc-900 border border-zinc-800 rounded p-3"><p className="font-bold text-white">2. RETAIL PRODUCT ADD KARNA HO TO?</p><p className="text-zinc-400 mt-1">Neeche QUICK ADD PRODUCT form kholo → Naam / Category / Sub-Category select karo → FOR HER ho to tick karo → Photo upload karo → SAVE dabao. Save karte hi product All Collection + uski Category + Sub-Category + Tag me khud dikhega. VS Code ki zaroorat nahi.</p></div>
         <div className="bg-zinc-900 border border-zinc-800 rounded p-3"><p className="font-bold text-white">3. RETAIL PRICE / STOCK BADALNI HO TO?</p><p className="text-zinc-400 mt-1">Products page kholo → Edit Price / Stock dabao → Nayi Retail price / stock likho → Save dabao. Retail Shop ki price khud badal jayegi. DEAL banani ho to pehle Dashboard ki PRICE WARNING + CALCULATOR dekho.</p></div>
         <div className="bg-zinc-900 border border-zinc-800 rounded p-3"><p className="font-bold text-white">4. RETAIL CUSTOMER KO WHATSAPP / EMAIL KARNA HO TO?</p><p className="text-zinc-400 mt-1">Customers page kholo → Jis Retail customer ko karna hai uske card me WhatsApp Chat ya Email History dabao.</p></div>
         <div className="bg-zinc-900 border border-zinc-800 rounded p-3"><p className="font-bold text-white">5. VS CODE KAB CHAHIYE, KAB NAHI?</p><p className="text-zinc-400 mt-1">✅ VS Code NAHI chahiye: Retail Order status, Customer dekhna, Product add karna, Retail Price / Stock badalna, Page Live / Hide karna.</p><p className="text-zinc-400">⚠ VS Code CHAHIYE (abhi ke liye): Website ka design badalna.</p></div>
@@ -104,6 +150,22 @@ export default function AdminDashboard() {
         <div className="bg-zinc-900 border border-zinc-800 rounded p-3"><p className="font-bold text-white">4. B2B PAYMENT / SHIPPING KAISE HOGI?</p><p className="text-zinc-400 mt-1">Payment: 50% Advance + 50% Before Dispatch - Written Confirmation ke baad. Shipping: FOB Standard, CIF on Request. Retail wali checkout yahan nahi hogi - sirf Enquiry + Quotation hogi.</p></div>
         <div className="bg-zinc-900 border border-zinc-800 rounded p-3"><p className="font-bold text-white">5. B2B ME KYA NAHI KARNA HAI?</p><p className="text-zinc-400 mt-1">❌ Retail Price mat batana ❌ Retail Sale / Discount mat batana ❌ Retail $99.99 wali baat mat karna ❌ B2B price ko public mat karna</p></div>
       </div><div className="text-center"><button onClick={() => setShowGuide(false)} className="bg-zinc-900 border border-zinc-700 px-5 py-2 rounded-full text-xs font-bold">Close Guide ↑</button></div></div>) : null}
+
+      {/* QUICK ADD PRODUCT — SIRF B2C ME — NOVA Jaisa Simple Access */}
+      {mode === "B2C" && (<div className="bg-zinc-900 border border-amber-400/40 rounded p-4 space-y-3"><h3 className="text-sm font-bold text-amber-400">➕ QUICK ADD PRODUCT — Frontend se Listing — VS Code Nahi Chahiye</h3><p className="text-xs text-zinc-400">1 baar yahan add karo — product khud dikhega: All Collection + Category + Sub-Category + Tag (FOR HER) me. FOR HER Category nahi hai, sirf tick hai.</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <label className="block md:col-span-2"><span className="text-zinc-400">Product Naam *</span><input value={qName} onChange={(e) => setQName(e.target.value)} placeholder="KROSSFORD Hair-On Western Jacket - Brown & White" className="mt-1 w-full bg-zinc-950 border border-zinc-700 rounded px-3 py-2 text-white" /></label>
+          <label className="block"><span className="text-zinc-400">Category *</span><select value={qCategory} onChange={(e) => onCategoryChange(e.target.value)} className="mt-1 w-full bg-zinc-950 border border-zinc-700 rounded px-3 py-2 text-white">{Object.keys(CATEGORIES).map((c) => (<option key={c} value={c}>{c}</option>))}</select></label>
+          <label className="block"><span className="text-zinc-400">Sub-Category *</span><select value={qSub} onChange={(e) => setQSub(e.target.value)} className="mt-1 w-full bg-zinc-950 border border-zinc-700 rounded px-3 py-2 text-white">{(CATEGORIES[qCategory] || []).map((s) => (<option key={s} value={s}>{s}</option>))}</select></label>
+          <div className="block md:col-span-2"><span className="text-zinc-400">Tags — Tick karo (FOR HER Category nahi hai)</span><div className="flex flex-wrap gap-2 mt-1">{ALL_TAGS.map((t) => (<label key={t} className={qTags.includes(t) ? "bg-amber-400 text-black font-bold px-3 py-1.5 rounded-full cursor-pointer" : "bg-zinc-950 border border-zinc-700 px-3 py-1.5 rounded-full cursor-pointer"}><input type="checkbox" checked={qTags.includes(t)} onChange={() => toggleTag(t)} className="hidden" />{t}</label>))}</div><p className="text-zinc-500 mt-1">Example: FOR HER tick kiya to ye product FOR HER filter + All Collection + {qCategory} + {qSub} me dikhega.</p></div>
+          <label className="block"><span className="text-zinc-400">Sale Price ($) *</span><input value={qPrice} onChange={(e) => setQPrice(e.target.value)} inputMode="decimal" placeholder="189.99" className="mt-1 w-full bg-zinc-950 border border-zinc-700 rounded px-3 py-2 text-white" /></label>
+          <label className="block"><span className="text-zinc-400">Old Price ($) — Cut wali</span><input value={qOldPrice} onChange={(e) => setQOldPrice(e.target.value)} inputMode="decimal" placeholder="229.99" className="mt-1 w-full bg-zinc-950 border border-zinc-700 rounded px-3 py-2 text-white" /></label>
+          <label className="block"><span className="text-zinc-400">Cost (Rs) — Sirf tumko dikhega, customer ko nahi</span><input value={qCost} onChange={(e) => setQCost(e.target.value)} inputMode="decimal" placeholder="18000" className="mt-1 w-full bg-zinc-950 border border-zinc-700 rounded px-3 py-2 text-white" /></label>
+          <label className="block"><span className="text-zinc-400">Photo Link / Upload Link</span><input value={qImage} onChange={(e) => setQImage(e.target.value)} placeholder="Photo upload karke link yahan paste karo" className="mt-1 w-full bg-zinc-950 border border-zinc-700 rounded px-3 py-2 text-white" /></label>
+          <label className="block md:col-span-2"><span className="text-zinc-400">Description — Apne lafzon me, Nova ka text as-it-is copy mat karo</span><textarea value={qDesc} onChange={(e) => setQDesc(e.target.value)} rows={3} placeholder="Brown & White Cowhide Hair-On Western Jacket. Made to order. Each print varies. Light shedding at start is normal. Keep away from water / perfume." className="mt-1 w-full bg-zinc-950 border border-zinc-700 rounded px-3 py-2 text-white" /></label>
+        </div>
+        <div className="flex flex-wrap items-center gap-3"><button onClick={handleQuickAdd} disabled={qSaving} className="bg-amber-400 text-black font-bold text-sm px-6 py-2.5 rounded-full disabled:opacity-60">{qSaving ? "Saving..." : "✅ SAVE — Live Karo"}</button><Link href="/admin/products" className="bg-zinc-950 border border-zinc-700 px-4 py-2.5 rounded-full text-xs font-bold">Full Products Page → Edit / Hide / Delete</Link>{qMsg ? <p className="text-xs text-zinc-300">{qMsg}</p> : null}</div>
+      </div>)}
 
       {/* PRICE WARNING — SIRF B2C ME DIKHEGA */}
       {mode === "B2C" && priceWarnings.length > 0 && (<div className="bg-red-950 border border-red-500 rounded p-4 space-y-1"><p className="font-bold text-red-200 text-sm">🚨 PRICE WARNING — Retail — Pehle ye theek karo, phir Deal live karo</p>{priceWarnings.map((w) => (<p key={w} className="text-xs text-red-200">{w}</p>))}<p className="text-zinc-300 text-xs">Formula: Sale = Original × (1 − Discount ÷ 100) — $149 × 0.80 = $119</p><Link href="/admin/products" className="inline-block mt-1 bg-red-600 px-4 py-2 rounded text-xs font-bold">Products me jaake theek karo →</Link></div>)}
