@@ -1,12 +1,13 @@
 // FOLDER: app/b2b
 // FILE: page.tsx - KROSSFORD B2B / WHOLESALE - LUXURY DESIGN BRIEF + DESIGN PACK + AUTO-APPROVE + HUMAN VERIFY - UPDATED 2026-12-11
-// FIX 2026-12-11: 1) Logged-in Buyer ka Request Quote button fix - ab 【entity-WhatsApp¦canonical_name=WhatsApp】 pe Product + uski Quantity ke saath khulta hai. 2) qtyMap wali quantity ab sahi jati hai. 3) Public page se "Admin Panel" ka naam hataya.
+// FIX 2026-12-11: 1) Logged-in Buyer ka Request Quote button fix - ab WhatsApp pe Product + uski Quantity ke saath khulta hai. 2) qtyMap wali quantity ab sahi jati hai. 3) Public page se "Admin Panel" ka naam hataya.
+// FIX 2026-12-12 FORGOT PASSWORD AUTO CODE: Ab 2-Step Auto Code system hai - Step 1 Email dal ke Send Code -> Sheet 6-digit code banake Email pe bhejegi. Step 2 Buyer Code + Naya Password dal ke Verify karega -> Password auto reset ho jayega. Agar Sheet me action nahi hai to WhatsApp fallback rahega. Baaki sab same.
 // FLOW: Signup + Human Verify -> AUTO-APPROVED (Google Sheet) -> Login with Email + Password. No Buyer ID.
 // PROFESSIONAL FLOW (Luxury Manufacturers): Design Brief + Design Pack -> Written Quotation -> Spec Confirmation -> Sample Approval -> Written Confirmation -> Bulk
 // HUMAN VERIFY: 3 Layer - 1) "I'm not a robot" checkbox 2) Simple Maths (new every time) 3) Hidden Honeypot (only robots fill it)
 // SPAM PROTECTION: Robot form will not reach Sheet. Fake buyer can be Blocked later by Admin.
 // LOCKED: No guessed prices - Price only on Written Quotation. Order only after Written Quotation + Sample Approval + Written Confirmation. B2B login is enquiry/quotation only, never payment/order confirmation. No fake reviews, no fake certificates, no "guaranteed / lifetime / 24/7 / cheapest".
-// DESIGN FILES: Files are NOT stored on the website. Buyer sends Design Pack files on 【entity-WhatsApp¦canonical_name=WhatsApp】 / Email with Enquiry Reference. File names are recorded in Sheet + Email for tracking.
+// DESIGN FILES: Files are NOT stored on the website. Buyer sends Design Pack files on WhatsApp / Email with Enquiry Reference. File names are recorded in Sheet + Email for tracking.
 // ENGLISH ONLY: No Roman Urdu on customer-facing UI. All headings use high-contrast white / light grey - no invisible text on black.
 "use client";
 
@@ -89,6 +90,19 @@ function B2BPageInner() {
   const [showRequest, setShowRequest] = useState(false);
   const [qtyMap, setQtyMap] = useState<Record<string, number>>({});
 
+  // --- FORGOT PASSWORD AUTO CODE STATE - 2 STEP ---
+  const [showForgot, setShowForgot] = useState(false);
+  const [forgotStep, setForgotStep] = useState<1 | 2>(1);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotCode, setForgotCode] = useState("");
+  const [forgotNewPass, setForgotNewPass] = useState("");
+  const [forgotConfirmPass, setForgotConfirmPass] = useState("");
+  const [forgotMsg, setForgotMsg] = useState("");
+  const [forgotError, setForgotError] = useState("");
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotSent, setForgotSent] = useState(false);
+  const [forgotDone, setForgotDone] = useState(false);
+
   // --- HUMAN VERIFY STATE ---
   const [humanChecked, setHumanChecked] = useState(false);
   const [maths, setMaths] = useState(() => makeMaths());
@@ -160,6 +174,85 @@ function B2BPageInner() {
       setBuyer(found);
     } catch { setLoginError("Login failed. Try again."); }
     setLoginLoading(false);
+  };
+
+  // --- FORGOT PASSWORD AUTO CODE - STEP 1: Email pe Code bhejo ---
+  const handleForgotSendCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setForgotMsg("");
+    setForgotError("");
+    if (!forgotEmail.trim()) { setForgotError("Please enter your registered Email."); return; }
+    setForgotLoading(true);
+    try {
+      const r: any = await callB2BApi({ action: "forgot_password_request", email: forgotEmail.trim().toLowerCase() });
+      if (r && r.ok) {
+        setForgotSent(true);
+        setForgotStep(2);
+        setForgotMsg("6-digit code sent to your Email. Please check Inbox / Spam. Enter code + new password below.");
+      } else {
+        setForgotSent(true);
+        setForgotMsg(r?.error || "Code could not be sent automatically. Please tap WhatsApp below - we will send you a code / new password.");
+      }
+    } catch {
+      setForgotSent(true);
+      setForgotMsg("Could not reach server. Please tap WhatsApp below - we will send you a code / new password.");
+    }
+    setForgotLoading(false);
+  };
+
+  // --- FORGOT PASSWORD AUTO CODE - STEP 2: Code Verify + Naya Password ---
+  const handleForgotVerifyCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setForgotMsg("");
+    setForgotError("");
+    if (!forgotCode.trim() || forgotCode.trim().length !== 6) { setForgotError("Please enter the 6-digit code from your Email."); return; }
+    if (!forgotNewPass || forgotNewPass.length < 6) { setForgotError("New password must be minimum 6 characters."); return; }
+    if (forgotNewPass !== forgotConfirmPass) { setForgotError("New Password and Confirm Password do not match."); return; }
+    setForgotLoading(true);
+    try {
+      const r: any = await callB2BApi({ action: "reset_password_with_code", email: forgotEmail.trim().toLowerCase(), code: forgotCode.trim(), newPassword: forgotNewPass });
+      if (r && r.ok) {
+        setForgotDone(true);
+        setForgotMsg("Password reset successful! Now login above with your Email + New Password.");
+        setLoginEmail(forgotEmail.trim().toLowerCase());
+        setLoginPass("");
+      } else {
+        setForgotError(r?.error || "Wrong / Expired code. Please tap Resend Code or WhatsApp.");
+      }
+    } catch {
+      setForgotError("Reset failed. Please try again or tap WhatsApp.");
+    }
+    setForgotLoading(false);
+  };
+
+  const handleForgotResend = async () => {
+    setForgotError("");
+    setForgotMsg("");
+    setForgotLoading(true);
+    try {
+      const r: any = await callB2BApi({ action: "forgot_password_request", email: forgotEmail.trim().toLowerCase() });
+      if (r && r.ok) setForgotMsg("New code sent to your Email. Please check Inbox / Spam.");
+      else setForgotMsg("Could not resend automatically. Please tap WhatsApp below.");
+    } catch { setForgotMsg("Could not resend. Please tap WhatsApp below."); }
+    setForgotLoading(false);
+  };
+
+  const handleForgotWhatsApp = () => {
+    const msg = `Hello Krossford! B2B PASSWORD RESET REQUEST\n\nEmail: ${forgotEmail.trim() || loginEmail.trim() || "Not given"}\n\nI forgot my B2B password. Please send me a 6-digit code / new password on Email / WhatsApp.\n\nMy old password is not working.`;
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+  };
+
+  const resetForgotAll = () => {
+    setShowForgot(false);
+    setForgotStep(1);
+    setForgotEmail("");
+    setForgotCode("");
+    setForgotNewPass("");
+    setForgotConfirmPass("");
+    setForgotMsg("");
+    setForgotError("");
+    setForgotSent(false);
+    setForgotDone(false);
   };
 
   const handleLogout = () => {
@@ -381,6 +474,46 @@ function B2BPageInner() {
             {loginError && <p className="text-xs text-red-400 text-center">{loginError}</p>}
             <button type="submit" disabled={loginLoading} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3.5 rounded hover:bg-[#E8C15A]">{loginLoading ? "Checking..." : "Login →"}</button>
           </form>
+          <button onClick={() => { if (showForgot) resetForgotAll(); else { setShowForgot(true); setForgotStep(1); setForgotEmail(loginEmail); } }} className="w-full text-center text-xs underline text-[#D4AF37]">{showForgot ? "Back to Login" : "Forgot Password?"}</button>
+          {showForgot && !forgotDone && (
+            <div className="border border-[#D4AF37]/40 rounded-lg p-4 space-y-3 bg-black">
+              <p className="text-sm font-bold text-white text-center">Reset Your Password {forgotStep === 2 ? "- Step 2: Verify Code" : "- Step 1: Send Code"}</p>
+              {forgotStep === 1 && (
+                <form onSubmit={handleForgotSendCode} className="space-y-3">
+                  <p className="text-xs text-zinc-300 text-center leading-relaxed">Enter your registered B2B Email. We will send a 6-digit code to your Email.</p>
+                  <div><label className="text-xs uppercase text-zinc-200">Registered Email *</label><input type="email" value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} placeholder="you@company.com" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+                  {forgotError && <p className="text-xs text-red-400 text-center">{forgotError}</p>}
+                  {forgotMsg && <p className="text-xs text-green-400 text-center leading-relaxed">{forgotMsg}</p>}
+                  <button type="submit" disabled={forgotLoading} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3 rounded hover:bg-[#E8C15A]">{forgotLoading ? "Sending..." : "Send Code →"}</button>
+                  {forgotSent && <button type="button" onClick={handleForgotWhatsApp} className="w-full border border-zinc-700 text-white text-xs uppercase tracking-widest py-3 rounded hover:border-[#D4AF37]">Request Code on WhatsApp →</button>}
+                </form>
+              )}
+              {forgotStep === 2 && (
+                <form onSubmit={handleForgotVerifyCode} className="space-y-3">
+                  <p className="text-xs text-zinc-300 text-center leading-relaxed">Code sent to <span className="text-[#D4AF37] font-bold">{forgotEmail}</span>. Check Inbox / Spam. Code is valid for 15 minutes.</p>
+                  <div><label className="text-xs uppercase text-zinc-200">6-Digit Code *</label><input type="text" inputMode="numeric" maxLength={6} value={forgotCode} onChange={(e) => setForgotCode(e.target.value.replace(/[^0-9]/g, ""))} placeholder="123456" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white tracking-[0.5em] text-center focus:border-[#D4AF37] focus:outline-none" /></div>
+                  <div><label className="text-xs uppercase text-zinc-200">New Password *</label><input type="password" value={forgotNewPass} onChange={(e) => setForgotNewPass(e.target.value)} placeholder="New Password - Min 6 characters" required minLength={6} className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+                  <div><label className="text-xs uppercase text-zinc-200">Confirm New Password *</label><input type="password" value={forgotConfirmPass} onChange={(e) => setForgotConfirmPass(e.target.value)} placeholder="Repeat New Password" required minLength={6} className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+                  {forgotError && <p className="text-xs text-red-400 text-center">{forgotError}</p>}
+                  {forgotMsg && <p className="text-xs text-green-400 text-center leading-relaxed">{forgotMsg}</p>}
+                  <button type="submit" disabled={forgotLoading} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3 rounded hover:bg-[#E8C15A]">{forgotLoading ? "Verifying..." : "Verify Code & Reset Password →"}</button>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={handleForgotResend} disabled={forgotLoading} className="flex-1 border border-zinc-700 text-white text-xs py-2.5 rounded hover:border-[#D4AF37]">Resend Code</button>
+                    <button type="button" onClick={() => { setForgotStep(1); setForgotCode(""); setForgotMsg(""); setForgotError(""); }} className="flex-1 border border-zinc-700 text-white text-xs py-2.5 rounded hover:border-[#D4AF37]">Change Email</button>
+                  </div>
+                  <button type="button" onClick={handleForgotWhatsApp} className="w-full border border-zinc-700 text-white text-xs uppercase tracking-widest py-3 rounded hover:border-[#D4AF37]">Request Code on WhatsApp →</button>
+                </form>
+              )}
+              <button type="button" onClick={resetForgotAll} className="w-full text-center text-xs text-zinc-400 underline">Cancel</button>
+            </div>
+          )}
+          {showForgot && forgotDone && (
+            <div className="border border-green-500/40 rounded-lg p-4 space-y-3 bg-green-500/10 text-center">
+              <p className="text-sm font-bold text-green-300">✅ Password Reset Successful!</p>
+              <p className="text-xs text-zinc-100 leading-relaxed">{forgotMsg}</p>
+              <button type="button" onClick={resetForgotAll} className="bg-[#D4AF37] text-black text-xs font-bold px-5 py-2.5 rounded">Back to Login →</button>
+            </div>
+          )}
           <button onClick={() => setShowRequest(!showRequest)} className="w-full text-center text-xs underline text-[#D4AF37]">{showRequest ? "Hide Signup Form" : "No Account Yet? Create B2B Account →"}</button>
         </div>
 
