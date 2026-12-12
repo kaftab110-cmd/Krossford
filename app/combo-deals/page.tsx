@@ -7,7 +7,11 @@ import { products } from "@/lib/data/shop";
 // RULE: Admin se Deal aaye to wahi dikhegi, warna neeche wali 3 purani Deals (fallback) dikhengi.
 // Admin Combo page se tum Deal banao gi - jis product ki inventory zyada hogi usko Deal me lagao gi.
 // Combo Price LOCKED (fallback): Old Price = 2 Singles ka actual total (shop.ts se) - Save khud banega. Price haath se nahi likhni.
-// CALCULATOR - NEW: Koi bhi 2 products select karo (shop.ts + Admin dono) -> Dono ki actual price (shop.ts se) plus hogi -> Usme se tumhara Discount % minus hoga -> Combo Price + You Save khud banega. Price haath se nahi likhni.
+// CALCULATOR - TIERED DISCOUNT - AUTO:
+// $ / € / £ 150 ki buying pe = 10% OFF - AUTO
+// $ / € / £ 249 ki buying pe = 15% OFF - AUTO
+// 150 se neeche = 0% - koi discount nahi
+// Admin wali Deal ka discount alag se Admin se manage hoga - is Calculator rule se uska koi lena dena nahi.
 // HEADING FIX: COMBO DEALS heading pe bg-transparent + text-white lock kiya - peeche gold box kabhi nahi aayega.
 // FIX - COMBO AUDIT: 1) Calculator me Admin products bhi aayenge, sirf shop.ts nahi. 2) Fallback Combos ka Old Price ab haath se nahi, uske 2 Singles ke actual total se banega. 3) Dono dropdown me ek hi product ho to warning aayegi.
 const combosFallback = [
@@ -22,14 +26,21 @@ const FALLBACK_OLD: Record<string, { oldPrice: number; price: number }> = {
   "Daily Use Combo": { oldPrice: 158, price: 129 },
 };
 
+// TIER RULE - $ / € / £ - same number, currency jo bhi ho
+// 249+ = 15%, 150+ = 10%, is se neeche = 0%
+function getTierDiscount(total: number) {
+  if (total >= 249) return 15;
+  if (total >= 150) return 10;
+  return 0;
+}
+
 export default function ComboDealsPage() {
   const [live, setLive] = useState<boolean | null>(true);
   const [adminCombos, setAdminCombos] = useState<any[]>([]);
   const [adminProducts, setAdminProducts] = useState<any[]>([]);
-  // CALCULATOR STATE - 2 products + Discount %
+  // CALCULATOR STATE - 2 products - Discount ab AUTO hai, haath se nahi likhna
   const [prod1Slug, setProd1Slug] = useState<string>("crossbody-messenger-bag");
   const [prod2Slug, setProd2Slug] = useState<string>("minimalist-rfid-wallet");
-  const [discountPct, setDiscountPct] = useState<number>(10);
 
   useEffect(() => {
     async function load() {
@@ -79,18 +90,22 @@ export default function ComboDealsPage() {
     });
   }, [adminCombos, allProducts]);
 
-  // CALCULATOR MATH - Actual Price (shop.ts + Admin) + Actual Price - Discount % = Combo Price
+  // CALCULATOR MATH - Actual Price + Actual Price = Total -> Tier se Discount % AUTO -> Combo Price
   const calc = useMemo(() => {
     const p1 = allProducts.find((p: any) => p.slug === prod1Slug);
     const p2 = allProducts.find((p: any) => p.slug === prod2Slug);
     const price1 = Number(p1?.price || 0);
     const price2 = Number(p2?.price || 0);
     const total = price1 + price2;
-    const pct = Math.min(90, Math.max(0, Number(discountPct) || 0));
+    const pct = getTierDiscount(total);
     const discountAmt = (total * pct) / 100;
     const comboPrice = total - discountAmt;
-    return { p1, p2, price1, price2, total, pct, discountAmt, comboPrice, save: discountAmt, sameProduct: !!prod1Slug && prod1Slug === prod2Slug };
-  }, [prod1Slug, prod2Slug, discountPct, allProducts]);
+    // Next tier tak kitna baaki hai - buyer ko batane ke liye
+    const nextTierAt = total < 150 ? 150 : total < 249 ? 249 : null;
+    const needMore = nextTierAt ? nextTierAt - total : 0;
+    const nextTierPct = nextTierAt === 150 ? 10 : nextTierAt === 249 ? 15 : 0;
+    return { p1, p2, price1, price2, total, pct, discountAmt, comboPrice, save: discountAmt, sameProduct: !!prod1Slug && prod1Slug === prod2Slug, nextTierAt, needMore, nextTierPct };
+  }, [prod1Slug, prod2Slug, allProducts]);
 
   if (live === null) return null;
   if (!live) {
@@ -135,11 +150,18 @@ export default function ComboDealsPage() {
         ))}
       </div>
 
-      {/* BUILD YOUR OWN COMBO - CALCULATOR - Koi bhi 2 Products + Discount % */}
+      {/* BUILD YOUR OWN COMBO - CALCULATOR - Koi bhi 2 Products + TIERED Discount AUTO */}
       <div className="max-w-7xl mx-auto px-4 mt-10">
         <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4 sm:p-6">
           <h2 className="text-center text-sm font-bold tracking-widest text-[#D4AF37]">BUILD YOUR OWN COMBO — CALCULATOR</h2>
-          <p className="text-center text-xs text-zinc-400 mt-2">Pick any 2 products. Their actual prices will add up, then your discount % will be deducted.</p>
+          <p className="text-center text-xs text-zinc-400 mt-2">Pick any 2 products. Their actual prices will add up, then your tier discount will apply automatically.</p>
+          {/* TIER BADGES - $ / € / £ - same numbers */}
+          <div className="flex flex-col sm:flex-row justify-center gap-2 mt-4 text-center">
+            <span className={`text-xs font-bold px-3 py-2 rounded border ${calc.pct === 0 ? "bg-zinc-950 border-zinc-700 text-zinc-400" : "bg-zinc-950 border-zinc-700 text-zinc-400"}`}>Under 150 — 0% OFF</span>
+            <span className={`text-xs font-bold px-3 py-2 rounded border ${calc.pct === 10 ? "bg-[#D4AF37] text-black border-[#D4AF37]" : "bg-zinc-950 border-zinc-700 text-zinc-400"}`}>150+ — 10% OFF</span>
+            <span className={`text-xs font-bold px-3 py-2 rounded border ${calc.pct === 15 ? "bg-green-600 text-white border-green-600" : "bg-zinc-950 border-zinc-700 text-zinc-400"}`}>249+ — 15% OFF</span>
+          </div>
+          <p className="text-center text-xs text-zinc-500 mt-2">Applies to $ / € / £ — same buying amount, same discount.</p>
           <div className="grid sm:grid-cols-3 gap-3 mt-5">
             <label className="block">
               <span className="text-xs text-zinc-400 tracking-wider">PRODUCT 1</span>
@@ -154,20 +176,22 @@ export default function ComboDealsPage() {
               </select>
             </label>
             <label className="block">
-              <span className="text-xs text-zinc-400 tracking-wider">DISCOUNT % (Tumhara %)</span>
-              <input type="number" min={0} max={90} value={discountPct} onChange={(e) => setDiscountPct(Number(e.target.value))} className="mt-1 w-full bg-zinc-950 border border-zinc-700 text-white text-sm rounded px-3 py-2.5 outline-none" />
+              <span className="text-xs text-zinc-400 tracking-wider">DISCOUNT % (AUTO - Tier se)</span>
+              <input type="number" value={calc.pct} readOnly className="mt-1 w-full bg-zinc-800 border border-zinc-700 text-[#D4AF37] font-bold text-sm rounded px-3 py-2.5 outline-none cursor-not-allowed" />
             </label>
           </div>
           {calc.sameProduct && (<p className="text-center text-xs text-amber-400 mt-3">2 alag products select karo — Combo hamesha 2 alag products ka hota hai.</p>)}
+          {calc.nextTierAt && !calc.sameProduct && (<p className="text-center text-xs text-amber-400 mt-3">Add ${calc.needMore.toFixed(2)} more to unlock {calc.nextTierPct}% OFF — Tier {calc.nextTierAt}+</p>)}
+          {calc.pct === 15 && !calc.sameProduct && (<p className="text-center text-xs text-green-400 mt-3">Best Tier Unlocked — 15% OFF on 249+</p>)}
           <div className="mt-5 bg-zinc-950 border border-zinc-800 rounded p-4 text-sm space-y-2">
             <p className="flex justify-between"><span className="text-zinc-300">{calc.p1?.name} (Actual Price)</span><span className="text-white font-bold">${calc.price1.toFixed(2)}</span></p>
             <p className="flex justify-between"><span className="text-zinc-300">{calc.p2?.name} (Actual Price)</span><span className="text-white font-bold">${calc.price2.toFixed(2)}</span></p>
             <p className="flex justify-between border-t border-zinc-800 pt-2"><span className="text-zinc-400">Total (Separately)</span><span className="text-zinc-400 line-through">${calc.total.toFixed(2)}</span></p>
-            <p className="flex justify-between"><span className="text-zinc-400">Discount ({calc.pct}%)</span><span className="text-green-400 font-bold">- ${calc.discountAmt.toFixed(2)}</span></p>
+            <p className="flex justify-between"><span className="text-zinc-400">Discount ({calc.pct}%) — Auto Tier</span><span className="text-green-400 font-bold">- ${calc.discountAmt.toFixed(2)}</span></p>
             <p className="flex justify-between border-t border-zinc-800 pt-2"><span className="text-white font-bold">Combo Price</span><span className="text-[#D4AF37] font-bold text-lg">${calc.comboPrice.toFixed(2)}</span></p>
             <p className="flex justify-between"><span className="text-white font-bold">You Save</span><span className="text-green-400 font-bold">Save ${calc.save.toFixed(2)}</span></p>
           </div>
-          <p className="text-center text-xs text-zinc-500 mt-3">Formula: (Product 1 Price + Product 2 Price) - Discount % = Combo Price</p>
+          <p className="text-center text-xs text-zinc-500 mt-3">Formula: (Product 1 Price + Product 2 Price) - Auto Tier Discount % = Combo Price • 150+ = 10% • 249+ = 15%</p>
         </div>
       </div>
 
