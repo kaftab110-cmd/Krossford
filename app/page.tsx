@@ -1,6 +1,7 @@
 // FOLDER: app
 // FILE: page.tsx - KROSSFORD FINAL - UPDATED 2026-12-11
 // FIX 2026-12-12: Hair-On Capsule add - GROUP_META me "Western / Hair-On" add kiya - ROW 2 me Bikers ke saath aayega - Baaki sab same - shop.ts me bhi MAIN_CATEGORIES + CATEGORY_TREE me Western / Hair-On add karna hai, warna capsule nahi dikhega.
+// FIX 2026-12-12 (2): CHECKED - GROUP_META me Western / Hair-On maujood hai. CATEGORY_GROUPS slice(0,7)=ROW1, LARGE_GROUPS slice(7)=ROW2. Is file me aur change nahi. Capsule na dikhe to shop.ts check karo.
 // FIX 2026-12-11 (2): Build fail theek kiya - prev[slug] -> prev[p.slug] - Line 64 wali galti. Baaki sab same.
 // FIX 2026-12-11: Sirf 1 lafz add kiya - "Premium Full-Grain Leather Goods" -> "Premium Full-Grain Leather Goods & Apparel" - KROSSFORD wale section me. Baaki sab same. Appeal nahi, Apparel likha hai.
 // FIX 2026-12-09: 1) Retail button "Shop Retail - 1 Piece" -> "Shop Retail - $99.99 Minimum" - 1 Piece likhne se $99.99 rule se takrata tha. 2) B2B Payment "Written confirmation on WhatsApp" -> "Written confirmation" - Email se bhi ho sakti hai. 3) "Lifetime Craftsmanship Promise" hataya -> "Quality Checked Before Dispatch" - Lifetime waada nahi karna. 4) Duplicate touchStartX line hatayi - Build fail ho raha tha. Baaki sab same.
