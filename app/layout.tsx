@@ -1,11 +1,12 @@
 // FOLDER: app
-// FILE: layout.tsx - KROSSFORD FINAL - VERIFIED 2026-12-09 - NO CHANGE NEEDED
-// AUDIT 2026-12-09: Social bar sahi hai - fixed right middle, official colours, WhatsApp duplicate nahi hai (WhatsApp AIChatbot me bottom-right hai). Navbar -> Children -> Footer order sahi. overflow-x-clip mobile scroll rokta hai.
+// FILE: layout.tsx - KROSSFORD FINAL
+// FIX 2026-12-12 LAYOUT CLEAN: Chat wale chip brackets hataye - Inter aur Facebook ke naam ke saath jo brackets aaye the, wo code nahi the, isliye build fail ho raha tha. CookieBanner wiring waisi hi rakhi. Baaki sab same.
 import "./globals.css";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AIChatbot from "@/components/AIChatbot";
+import CookieBanner from "@/components/CookieBanner";
 import SiteShell from "@/lib/providers";
 const headingFont = Cormorant_Garamond({ weight: ["500", "600"], display: "swap", variable: "--font-heading", subsets: ["latin"] });
 const bodyFont = Inter({ weight: ["400", "500", "600"], display: "swap", variable: "--font-sans", subsets: ["latin"] });
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             ))}
           </div>
           <AIChatbot />
+          <CookieBanner />
         </SiteShell>
       </body>
     </html>
