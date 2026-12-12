@@ -1,3 +1,6 @@
+// FOLDER: app/collections
+// FILE: page.tsx - KROSSFORD FINAL
+// FIX 2026-12-12 COLLECTIONS: 1) Har card se delivery line hatayi - "Estimated Total: 12-17 Working Days" ab sirf Checkout + Contact + Policies me hogi, cards pe kahin nahi. 2) Badge card se nikal ke image ke andar top-2 left-2 pe kiya - ab naam ke upar nahi chadhega. Baaki sab same.
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
@@ -72,7 +75,7 @@ export default function Collections() {
 
   return (
     <main className="bg-black text-white min-h-screen w-full min-w-0 overflow-x-hidden">
-      <section className="mx-auto max-w-7xl px-3 min-[400px]:px-4 sm:px-6 pt-[132px] min-[400px]:pt-[138px] sm:pt-[148px] lg:pt-[158px] pb-16 w-full min-w-0">
+      <section className="mx-auto max-w-7xl px-3 min-:px-4 sm:px-6 pt- min-:pt- sm:pt- lg:pt- pb-16 w-full min-w-0">
         <div className="text-center mb-8 sm:mb-10 min-w-0">
           <p className="text-xs uppercase tracking-widest text-amber-400 mb-2 break-words">
             Exquisite Full-Grain Hide &amp; Precision Haberdashery • Handstitched • Customized / On Demand — Made As Per Buyer &amp; Customer Requirement.
@@ -107,12 +110,6 @@ export default function Collections() {
               key={product.id}
               className="group relative rounded-xl border border-zinc-800 bg-zinc-950 p-3 sm:p-4 transition-all duration-300 hover:border-amber-400 flex flex-col justify-between shadow-lg w-full min-w-0"
             >
-              {product.badge && (
-                <span className="absolute top-4 left-4 sm:top-6 sm:left-6 z-10 bg-black text-amber-400 border border-amber-400 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">
-                  {product.badge}
-                </span>
-              )}
-
               <Link href={`/product/${product.id}`} className="block">
                 <div
                   className="relative w-full h-56 sm:h-64 rounded-lg bg-zinc-900 overflow-hidden border border-zinc-800/60"
@@ -121,19 +118,24 @@ export default function Collections() {
                   onTouchStart={() => { setHoverId(String(product.id)); setHoverIndex(0); }}
                   onTouchEnd={() => { setTimeout(() => { setHoverId(null); setHoverIndex(0); }, 6000); }}
                 >
+                  {product.badge && (
+                    <span className="absolute top-2 left-2 z-10 bg-black text-amber-400 border border-amber-400 text- font-bold px-2 py-0.5 rounded uppercase tracking-wider">
+                      {product.badge}
+                    </span>
+                  )}
                   <img
                     src={currentImage}
                     alt={product.name}
                     className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                   />
                   {isHovering && cardImages.length > 1 && (
-                    <span className="absolute top-2 right-2 bg-black/70 text-white text-[10px] px-2 py-1 rounded-full">{(hoverIndex % cardImages.length) + 1} / {cardImages.length}</span>
+                    <span className="absolute top-2 right-2 bg-black/70 text-white text- px-2 py-1 rounded-full">{(hoverIndex % cardImages.length) + 1} / {cardImages.length}</span>
                   )}
                 </div>
               </Link>
 
               <div className="mt-4 space-y-2 flex-grow min-w-0">
-                <span className="text-[11px] text-amber-400 font-medium uppercase tracking-wider break-words">
+                <span className="text- text-amber-400 font-medium uppercase tracking-wider break-words">
                   {product.category}
                 </span>
                 <Link href={`/product/${product.id}`} className="block">
@@ -154,9 +156,8 @@ export default function Collections() {
                   ))}
                 </div>
               </div>
-              <p className="text-[11px] text-zinc-500 mt-2 break-words leading-relaxed">🚚 Estimated Total: 12-17 Working Days • Fastest Delivery • Tracking Provided</p>
 
-              <div className="mt-4 flex flex-col min-[420px]:flex-row gap-2 min-w-0">
+              <div className="mt-4 flex flex-col min-:flex-row gap-2 min-w-0">
                 <Link
                   href={`/product/${product.id}`}
                   className="flex-1 block text-center rounded bg-[#E8C15A] hover:bg-[#D4AF37] border-2 border-[#E8C15A] text-black text-xs font-bold uppercase tracking-wider transition-all py-3 min-w-0 break-words"
