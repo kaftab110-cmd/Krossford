@@ -1,14 +1,15 @@
 // FOLDER: app/b2b
 // FILE: page.tsx - KROSSFORD B2B / WHOLESALE - LUXURY DESIGN BRIEF + DESIGN PACK + AUTO-APPROVE + HUMAN VERIFY - UPDATED 2026-12-11
-// FIX 2026-12-11: 1) Logged-in Buyer ka Request Quote button fix - ab 【entity-WhatsApp¦canonical_name=WhatsApp】 pe Product + uski Quantity ke saath khulta hai. 2) qtyMap wali quantity ab sahi jati hai. 3) Public page se "Admin Panel" ka naam hataya.
-// FIX 2026-12-12 FORGOT PASSWORD AUTO CODE: Ab 2-Step Auto Code system hai - Step 1 Email dal ke Send Code -> Sheet 6-digit code banake Email pe bhejegi. Step 2 Buyer Code + Naya Password dal ke Verify karega -> Password auto reset ho jayega. Agar Sheet me action nahi hai to 【entity-WhatsApp¦canonical_name=WhatsApp】 fallback rahega. Baaki sab same.
+// FIX 2026-12-11: 1) Logged-in Buyer ka Request Quote button fix - ab WhatsApp pe Product + uski Quantity ke saath khulta hai. 2) qtyMap wali quantity ab sahi jati hai. 3) Public page se "Admin Panel" ka naam hataya.
+// FIX 2026-12-12 FORGOT PASSWORD AUTO CODE: Ab 2-Step Auto Code system hai - Step 1 Email dal ke Send Code -> Sheet 6-digit code banake Email pe bhejegi. Step 2 Buyer Code + Naya Password dal ke Verify karega -> Password auto reset ho jayega. Agar Sheet me action nahi hai to WhatsApp fallback rahega. Baaki sab same.
 // FIX 2026-12-12 HYDRATION: Maths (Math.random) + Date.now() ab render pe nahi bante - sirf browser mount hone ke baad useEffect me bante hain. Isse server + client HTML same rehta hai, hydration error khatam.
+// FIX 2026-12-13 FORGOT PASSWORD (2): 1) Step 1 fail hone pe ab green success msg nahi dikhega - red error dikhega + Step 1 pe hi rahega. Step 2 pe tabhi jayega jab Sheet sach me ok bole. 2) WhatsApp fallback waisa hi rahega. Baaki sab same.
 // FLOW: Signup + Human Verify -> AUTO-APPROVED (Google Sheet) -> Login with Email + Password. No Buyer ID.
 // PROFESSIONAL FLOW (Luxury Manufacturers): Design Brief + Design Pack -> Written Quotation -> Spec Confirmation -> Sample Approval -> Written Confirmation -> Bulk
 // HUMAN VERIFY: 3 Layer - 1) "I'm not a robot" checkbox 2) Simple Maths (new every time) 3) Hidden Honeypot (only robots fill it)
 // SPAM PROTECTION: Robot form will not reach Sheet. Fake buyer can be Blocked later by Admin.
 // LOCKED: No guessed prices - Price only on Written Quotation. Order only after Written Quotation + Sample Approval + Written Confirmation. B2B login is enquiry/quotation only, never payment/order confirmation. No fake reviews, no fake certificates, no "guaranteed / lifetime / 24/7 / cheapest".
-// DESIGN FILES: Files are NOT stored on the website. Buyer sends Design Pack files on 【entity-WhatsApp¦canonical_name=WhatsApp】 / Email with Enquiry Reference. File names are recorded in Sheet + Email for tracking.
+// DESIGN FILES: Files are NOT stored on the website. Buyer sends Design Pack files on WhatsApp / Email with Enquiry Reference. File names are recorded in Sheet + Email for tracking.
 // ENGLISH ONLY: No Roman Urdu on customer-facing UI. All headings use high-contrast white / light grey - no invisible text on black.
 "use client";
 
@@ -20,7 +21,6 @@ import { buildFullPhone } from "@/lib/data/phone-codes";
 
 const WHATSAPP_NUMBER = "923030006759";
 
-// GOOGLE SHEET API - CENTRAL B2B SYSTEM - Do not change this URL
 const B2B_API_URL =
   "https://script.google.com/macros/s/AKfycbzdx1auaXUlX77jiIMueMOIWch0b15fAzflgHrS7Ol9eMMpPOCdVpAUa1qPeZ4QdbIC/exec";
 
@@ -91,7 +91,6 @@ function B2BPageInner() {
   const [showRequest, setShowRequest] = useState(false);
   const [qtyMap, setQtyMap] = useState<Record<string, number>>({});
 
-  // --- FORGOT PASSWORD AUTO CODE STATE - 2 STEP ---
   const [showForgot, setShowForgot] = useState(false);
   const [forgotStep, setForgotStep] = useState<1 | 2>(1);
   const [forgotEmail, setForgotEmail] = useState("");
@@ -104,18 +103,14 @@ function B2BPageInner() {
   const [forgotSent, setForgotSent] = useState(false);
   const [forgotDone, setForgotDone] = useState(false);
 
-  // --- HUMAN VERIFY STATE ---
   const [humanChecked, setHumanChecked] = useState(false);
-  // HYDRATION FIX: Maths pehle fixed rakho - server + browser dono pe 2+3 hi dikhega. Asli random sawal useEffect me banega.
   const [maths, setMaths] = useState({ a: 2, b: 3, ans: 5 });
   const [mathsAnswer, setMathsAnswer] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [verifyError, setVerifyError] = useState("");
-  // HYDRATION FIX: Date.now() render pe nahi - sirf browser mount pe ref me save hoga.
   const formStartTimeRef = useRef<number>(0);
 
   useEffect(() => {
-    // HYDRATION FIX: Random Maths + Start Time sirf browser me, server pe nahi.
     setMaths(makeMaths());
     formStartTimeRef.current = Date.now();
     try {
@@ -182,7 +177,6 @@ function B2BPageInner() {
     setLoginLoading(false);
   };
 
-  // --- FORGOT PASSWORD AUTO CODE - STEP 1: Email pe Code bhejo ---
   const handleForgotSendCode = async (e: React.FormEvent) => {
     e.preventDefault();
     setForgotMsg("");
@@ -197,16 +191,15 @@ function B2BPageInner() {
         setForgotMsg("6-digit code sent to your Email. Please check Inbox / Spam. Enter code + new password below.");
       } else {
         setForgotSent(true);
-        setForgotMsg(r?.error || "Code could not be sent automatically. Please tap WhatsApp below - we will send you a code / new password.");
+        setForgotError(r?.error || "Code could not be sent automatically. Please tap WhatsApp below - we will send you a code / new password.");
       }
     } catch {
       setForgotSent(true);
-      setForgotMsg("Could not reach server. Please tap WhatsApp below - we will send you a code / new password.");
+      setForgotError("Could not reach server. Please tap WhatsApp below - we will send you a code / new password.");
     }
     setForgotLoading(false);
   };
 
-  // --- FORGOT PASSWORD AUTO CODE - STEP 2: Code Verify + Naya Password ---
   const handleForgotVerifyCode = async (e: React.FormEvent) => {
     e.preventDefault();
     setForgotMsg("");
@@ -238,8 +231,8 @@ function B2BPageInner() {
     try {
       const r: any = await callB2BApi({ action: "forgot_password_request", email: forgotEmail.trim().toLowerCase() });
       if (r && r.ok) setForgotMsg("New code sent to your Email. Please check Inbox / Spam.");
-      else setForgotMsg("Could not resend automatically. Please tap WhatsApp below.");
-    } catch { setForgotMsg("Could not resend. Please tap WhatsApp below."); }
+      else setForgotError(r?.error || "Could not resend automatically. Please tap WhatsApp below.");
+    } catch { setForgotError("Could not resend. Please tap WhatsApp below."); }
     setForgotLoading(false);
   };
 
@@ -268,13 +261,11 @@ function B2BPageInner() {
     setLoginPass("");
   };
 
-  // FIX 2026-12-11: Logged-in Buyer ke liye alag flow - Signup form nahi hota, isliye seedha WhatsApp Quote khulta hai. Quantity qtyMap wali (buyer ki likhi hui) jati hai, purani default nahi.
   const handleGetQuote = (p: (typeof B2B_PRODUCTS)[number]) => {
     const qty = qtyMap[p.name] ?? Number(p.quantity);
     setFormData((prev) => ({ ...prev, productType: p.productType, quantity: String(qty) }));
     setSubmitted(false);
     setEmailStatus("idle");
-    // Agar buyer logged-in hai - Signup form nahi dikhega, isliye WhatsApp Quote kholo
     if (buyer) {
       const ref = makeEnquiryRef();
       const msg = `Hello Krossford! B2B WHOLESALE QUOTE REQUEST - ${ref}\n\nName: ${buyer.name || ""}\nCompany: ${buyer.company || ""}\nEmail: ${buyer.email || ""}\nPhone: ${buyer.phone || "On file"}\nCountry: ${buyer.country || ""}\n\nProduct: ${p.name}\nQuantity: ${qty} ${p.unit}\nWhite Label: Yes - Custom Logo\n\nPlease share Written Quotation - price, MOQ and timeline in writing.\nSample First - Order confirmed only after Sample Approval\nBulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)`;
@@ -296,7 +287,6 @@ function B2BPageInner() {
     return `ENQUIRY REFERENCE: ${ref}\n\n--- DESIGN BRIEF ---\nProduct: ${getFinalProduct()}\nLeather Type: ${formData.leatherType}\nColour: ${formData.colour}\nDimensions / Size Run: ${formData.dimensions || "Not given - Standard Size"}\nHardware: ${formData.hardware}\nLining: ${formData.lining}\nLogo Placement: ${formData.logoPlacement}\nLogo Size / Colour: ${formData.logoSize}\nPackaging: ${formData.packaging}\nQuantity: ${formData.quantity}\nQuantity Breakdown (Colour / Size): ${formData.qtyBreakdown || "Not given"}\nTarget Delivery Date: ${formData.targetDate || "Not given"}\nTech Pack: ${formData.techPackStatus}\nWhite Label: ${formData.whiteLabel}\n\n--- DESIGN PACK FILES (Names Only - Files To Be Sent On WhatsApp / Email With Reference) ---\nLogo Artwork Files: ${logoNames}\nReference Photo / Sketch Files: ${refNames}\nTech Pack / Spec Sheet File: ${techName}\n\n--- MESSAGE ---\n${formData.message || "Not given"}`;
   };
 
-  // --- SIGNUP + HUMAN VERIFY + AUTO-APPROVE ---
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setVerifyError("");
@@ -308,7 +298,6 @@ function B2BPageInner() {
       setMathsAnswer("");
       return;
     }
-    // HYDRATION FIX: formStartTimeRef se check karo - agar 0 hai to matlab abhi mount hi hua hai, block mat karo.
     if (formStartTimeRef.current && Date.now() - formStartTimeRef.current < 3000) { setVerifyError("Please wait a moment and try again."); return; }
     const finalProduct = getFinalProduct();
     const ref = makeEnquiryRef();
@@ -357,7 +346,7 @@ function B2BPageInner() {
       emailOk = res.ok && (j.success !== false);
     } catch (err) { console.error("B2B EMAIL FAILED:", err); emailOk = false; }
     setEmailStatus(emailOk ? "sent" : "failed");
-    const msg = `Hello Krossford! NEW B2B ENQUIRY - ${ref}\n\nName: ${formData.yourName}\nCompany: ${formData.companyName}\nEmail: ${formData.businessEmail}\nPhone / WhatsApp: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\n\n${brief}\n\nI am sending my Design Pack files (Logo + Reference Photos) on 【entity-WhatsApp¦canonical_name=WhatsApp】 now with Reference ${ref}.\nPlease share Wholesale Quote in writing.\nPayment Terms: 50% Advance - 50% Before Dispatch\nSample First - Order confirmed only after Sample Approval\nBulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)`;
+    const msg = `Hello Krossford! NEW B2B ENQUIRY - ${ref}\n\nName: ${formData.yourName}\nCompany: ${formData.companyName}\nEmail: ${formData.businessEmail}\nPhone / WhatsApp: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\n\n${brief}\n\nI am sending my Design Pack files (Logo + Reference Photos) on WhatsApp now with Reference ${ref}.\nPlease share Wholesale Quote in writing.\nPayment Terms: 50% Advance - 50% Before Dispatch\nSample First - Order confirmed only after Sample Approval\nBulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
     setSubmitted(true);
   };
@@ -561,7 +550,6 @@ function B2BPageInner() {
               <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">White Label Needed?</label><div className="flex items-center gap-6 pt-3 text-sm text-white"><label className="flex items-center gap-2 cursor-pointer"><input type="radio" name="whiteLabel" value="Yes" checked={formData.whiteLabel === "Yes"} onChange={(e) => setFormData({ ...formData, whiteLabel: e.target.value })} className="accent-[#D4AF37]" /><span>Yes</span></label><label className="flex items-center gap-2 cursor-pointer"><input type="radio" name="whiteLabel" value="No" checked={formData.whiteLabel === "No"} onChange={(e) => setFormData({ ...formData, whiteLabel: e.target.value })} className="accent-[#D4AF37]" /><span>No</span></label></div></div>
             </div>
 
-            {/* --- LUXURY DESIGN BRIEF --- */}
             <div className="border-t border-zinc-800 pt-6 space-y-6">
               <div className="text-center space-y-1">
                 <h4 className="text-base uppercase tracking-widest text-white">Design Brief — Tell Us Exactly What To Make</h4>
@@ -590,7 +578,6 @@ function B2BPageInner() {
               <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Tech Pack Status</label><select value={formData.techPackStatus} onChange={(e) => setFormData({ ...formData, techPackStatus: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>No Tech Pack - Please Make It For Me</option><option>I Have A Tech Pack - Uploading Below</option><option>I Have Reference Photos Only</option><option>I Have Sketch Only</option></select></div>
             </div>
 
-            {/* --- DESIGN PACK - 3 UPLOADS --- */}
             <div className="border-t border-zinc-800 pt-6 space-y-6">
               <div className="text-center space-y-1">
                 <h4 className="text-base uppercase tracking-widest text-white">Design Pack — Upload Your Files</h4>
