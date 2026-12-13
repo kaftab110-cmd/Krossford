@@ -5,9 +5,11 @@
 // LOCKED: B2C only - Yahan B2B / Wholesale / MOQ / Quotation wali koi baat nahi hogi. Price product page wala hi rahega.
 // FIX: Photo Base64 me nahi jayegi. Pehle Supabase bucket b2c-custom-designs me upload hogi, Email me sirf link jayega.
 // ENGLISH ONLY: No Roman Urdu on customer-facing UI.
+// FIX 2026-12-13 FROM-PRODUCT: Product page se /customize?product=...&colour=...&design=... aane pe product + colour pehle se bhara hua aayega. Upar gold box me "Customizing: ..." dikhega. Seedha /customize kholne pe purana default rahega.
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 
 const WHATSAPP_NUMBER = "923030006759";
 
@@ -55,8 +57,13 @@ const INPUT_CLS = "w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 t
 const SELECT_CLS = "w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none [&>option]:bg-zinc-900 [&>option]:text-white";
 const LABEL_CLS = "text-xs uppercase text-zinc-200 font-semibold";
 
-export default function CustomizePage() {
+const PRODUCT_OPTIONS = ["Leather Wallet - Bifold", "Leather Wallet - Trifold", "Slim Card Holder", "Long Wallet", "Mini Wallet", "Leather Belt", "Leather Handbag", "Leather Duffle Bag", "Leather Jacket", "Keychain", "Quran Cover Set", "Gift Box Set", "Others - Mention In Message"];
+
+function CustomizeInner() {
+  const searchParams = useSearchParams();
   const [form, setForm] = useState({ name: "", email: "", phone: "", country: "United Kingdom", product: "Leather Wallet - Bifold", customType: "Name / Initials", customText: "", fontStyle: "Classic - Gold", leather: "Full-Grain Cow Leather", colour: "Black", hardware: "Gold", lining: "Black", packaging: "Gift Box + Dust Bag", message: "" });
+  const [fromProduct, setFromProduct] = useState("");
+  const [fromDesign, setFromDesign] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -68,6 +75,18 @@ export default function CustomizePage() {
   const [mathsAnswer, setMathsAnswer] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const formStart = useRef(Date.now());
+
+  // FIX 2026-12-13: Product page se aaya hai to ?product / ?colour / ?design se bharo. Sirf 1 baar.
+  useEffect(() => {
+    const p = (searchParams.get("product") || "").trim();
+    const c = (searchParams.get("colour") || "").trim();
+    const d = (searchParams.get("design") || "").trim();
+    if (!p && !c && !d) return;
+    setForm((prev) => ({ ...prev, product: p || prev.product, colour: c || prev.colour }));
+    if (p) setFromProduct(p);
+    if (d) setFromDesign(d);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,7 +113,7 @@ export default function CustomizePage() {
       ? `\n\n--- YOUR DESIGN FILES (Supabase Links - Open To View) ---\n${uploadedUrls.join("\n")}`
       : (files.length ? `\n\n--- YOUR DESIGN FILES ---\n${files.map((f) => f.name).join(", ")} (Upload failed - please send on WhatsApp with Ref ${newRef})` : "\n\n--- YOUR DESIGN FILES ---\nNot uploaded");
 
-    const brief = `B2C CUSTOMIZE REQUEST - ${newRef}\n\nName: ${form.name}\nEmail: ${form.email}\nPhone / WhatsApp: ${form.phone || "Not given"}\nCountry: ${form.country}\n\n--- WHAT TO CUSTOMIZE ---\nProduct: ${form.product}\nCustomization Type: ${form.customType}\nYour Text / Name: ${form.customText || "See uploaded design"}\nFont Style: ${form.fontStyle}\nLeather: ${form.leather}\nColour: ${form.colour}\nHardware: ${form.hardware}\nLining: ${form.lining}\nPackaging: ${form.packaging}${filesText}\n\n--- MESSAGE ---\n${form.message || "Not given"}`;
+    const brief = `B2C CUSTOMIZE REQUEST - ${newRef}\n\nName: ${form.name}\nEmail: ${form.email}\nPhone / WhatsApp: ${form.phone || "Not given"}\nCountry: ${form.country}\n\n--- WHAT TO CUSTOMIZE ---\nProduct: ${form.product}${fromDesign ? `\nDesign: ${fromDesign}` : ""}\nCustomization Type: ${form.customType}\nYour Text / Name: ${form.customText || "See uploaded design"}\nFont Style: ${form.fontStyle}\nLeather: ${form.leather}\nColour: ${form.colour}\nHardware: ${form.hardware}\nLining: ${form.lining}\nPackaging: ${form.packaging}${filesText}\n\n--- MESSAGE ---\n${form.message || "Not given"}`;
 
     // 2. Email via /api/lead - sirf text + link, koi Base64 nahi
     let emailOk = false;
@@ -118,19 +137,19 @@ export default function CustomizePage() {
             quantity: "1",
             total: 0,
             message: `B2C Customize Request\nReference: ${newRef}\n\n${brief}`,
-            items: [{ title: form.product, quantity: 1, notes: `Ref: ${newRef} | Customize: ${form.customType} - ${form.customText || "Logo uploaded"}` }],
+            items: [{ title: form.product, quantity: 1, notes: `Ref: ${newRef} | Customize: ${form.customType} - ${form.customText || "Logo uploaded"}${fromDesign ? ` | Design: ${fromDesign}` : ""}` }],
           },
         }),
       });
       const j: any = await res.json().catch(() => ({}));
       emailOk = res.ok && (j.success !== false);
       setUploadStatus(uploadedUrls.length ? `Done - ${uploadedUrls.length} file link(s) sent in email.` : "");
-    } catch { emailOk = false; setUploadStatus("Email could not be sent - please send on 【entity-WhatsApp¦canonical_name=WhatsApp】 with Reference."); }
+    } catch { emailOk = false; setUploadStatus("Email could not be sent - please send on WhatsApp with Reference."); }
 
     setSending(false);
     setSent(true);
 
-    // 3. 【entity-WhatsApp¦canonical_name=WhatsApp】
+    // 3. WhatsApp
     const wa = `Hello Krossford! B2C CUSTOMIZE REQUEST - ${newRef}\n\n${brief}\n\nI have also sent my design file link(s) by Email with Reference ${newRef}. Please check Email links.`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(wa)}`, "_blank");
   };
@@ -149,6 +168,11 @@ export default function CustomizePage() {
     );
   }
 
+  // Product list me agar link wala product nahi hai to usko bhi option me dikhao - warna select khali lagega
+  const productOptions = PRODUCT_OPTIONS.includes(form.product) ? PRODUCT_OPTIONS : [form.product, ...PRODUCT_OPTIONS];
+  const colourOptions = ["Black", "Brown", "Tan / Cognac", "Burgundy", "Navy", "Custom Colour - Mention In Message"];
+  const colourSelectOptions = colourOptions.includes(form.colour) ? colourOptions : [form.colour, ...colourOptions];
+
   return (
     <main className="bg-black text-white min-h-screen py-16 px-6 sm:px-12">
       <div className="max-w-3xl mx-auto space-y-8">
@@ -157,6 +181,11 @@ export default function CustomizePage() {
           {/* FIX: pehle h1 pe koi text colour nahi tha - isliye black-on-black ho gaya tha. Ab text-white pakka hai. */}
           <h1 className="text-3xl sm:text-4xl uppercase tracking-wider text-white font-bold">Customize Your Product</h1>
           <p className="text-sm text-zinc-300 leading-relaxed max-w-xl mx-auto">Add your Name, Initials or Logo. Hand-made for you — same leather, same stitching, just yours.</p>
+          {fromProduct && (
+            <p className="inline-block bg-[#D4AF37]/10 border border-[#D4AF37]/40 rounded-full px-4 py-2 text-xs font-bold text-[#D4AF37]">
+              Customizing: {fromProduct} — {form.colour}{fromDesign ? ` — ${fromDesign}` : ""}
+            </p>
+          )}
         </div>
 
         <form onSubmit={handleSubmit} className="bg-zinc-950 border border-zinc-800 rounded-xl p-6 sm:p-8 space-y-6">
@@ -177,8 +206,8 @@ export default function CustomizePage() {
           <div className="border-t border-zinc-800 pt-5 space-y-4">
             <p className="text-sm font-bold uppercase tracking-widest text-[#D4AF37]">2. Which Product?</p>
             <div className="space-y-1"><label className={LABEL_CLS}>Select Product *</label>
-              <select value={form.product} onChange={(e) => setForm({ ...form, product: e.target.value })} className={SELECT_CLS}>
-                <option>Leather Wallet - Bifold</option><option>Leather Wallet - Trifold</option><option>Slim Card Holder</option><option>Long Wallet</option><option>Mini Wallet</option><option>Leather Belt</option><option>Leather Handbag</option><option>Leather Duffle Bag</option><option>Leather Jacket</option><option>Keychain</option><option>Quran Cover Set</option><option>Gift Box Set</option><option>Others - Mention In Message</option>
+              <select value={form.product} onChange={(e) => { setForm({ ...form, product: e.target.value }); setFromProduct(""); setFromDesign(""); }} className={SELECT_CLS}>
+                {productOptions.map((o) => (<option key={o}>{o}</option>))}
               </select>
             </div>
           </div>
@@ -205,7 +234,7 @@ export default function CustomizePage() {
             <p className="text-sm font-bold uppercase tracking-widest text-[#D4AF37]">4. Leather &amp; Colour</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1"><label className={LABEL_CLS}>Leather</label><select value={form.leather} onChange={(e) => setForm({ ...form, leather: e.target.value })} className={SELECT_CLS}><option>Full-Grain Cow Leather</option><option>Sheep Leather</option><option>Goat Leather</option><option>Suede Leather</option><option>Buffalo Leather</option><option>Not Sure - Recommend Me</option></select></div>
-              <div className="space-y-1"><label className={LABEL_CLS}>Colour</label><select value={form.colour} onChange={(e) => setForm({ ...form, colour: e.target.value })} className={SELECT_CLS}><option>Black</option><option>Brown</option><option>Tan / Cognac</option><option>Burgundy</option><option>Navy</option><option>Custom Colour - Mention In Message</option></select></div>
+              <div className="space-y-1"><label className={LABEL_CLS}>Colour</label><select value={form.colour} onChange={(e) => setForm({ ...form, colour: e.target.value })} className={SELECT_CLS}>{colourSelectOptions.map((o) => (<option key={o}>{o}</option>))}</select></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1"><label className={LABEL_CLS}>Hardware</label><select value={form.hardware} onChange={(e) => setForm({ ...form, hardware: e.target.value })} className={SELECT_CLS}><option>Gold</option><option>Silver</option><option>Gunmetal / Black</option><option>Antique Brass</option></select></div>
@@ -231,5 +260,13 @@ export default function CustomizePage() {
         </form>
       </div>
     </main>
+  );
+}
+
+export default function CustomizePage() {
+  return (
+    <Suspense fallback={<main className="bg-black text-white min-h-screen py-16 px-6 flex items-center justify-center"><p className="text-sm text-zinc-300">Loading...</p></main>}>
+      <CustomizeInner />
+    </Suspense>
   );
 }
