@@ -1,10 +1,12 @@
 // FOLDER: app/api/lead
-// FILE: route.ts - KROSSFORD LEAD API - UPDATED 2026-12-11
+// FILE: route.ts - KROSSFORD LEAD API - UPDATED 2026-12-13
+// FIX 2026-12-13 ATTACHMENTS: B2B page se aane wale attachments (Logo + Reference + Tech Pack) ab email ke saath asli attachment ban ke jayenge. Pehle route.ts attachments ko ignore kar raha tha, isliye image kabhi nahi aati thi. Size guard: 1 file max 8MB, total max 25MB - zyada ho to wo file skip hogi, email fail nahi hogi.
 // FIX 2026-12-11: B2B me Total / Subtotal / Shipping / Item Price kabhi $ me nahi jayega - B2B hamesha "On Written Quotation" rahega. B2C pe koi farq nahi.
 // LOCKED: B2C = Retail Order ($ Total), B2B = Enquiry only (On Written Quotation). B2B price kabhi public nahi.
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 type Item = { name: string; image: string; color: string; size: string; qty: number; price: number; customization: string };
+type IncomingAttachment = { filename?: string; name?: string; content?: string; data?: string; contentType?: string; type?: string };
 function asRecord(v: unknown): Record<string, unknown> { if (typeof v === "object" && v !== null) return v as Record<string, unknown>; return {}; }
 function getStr(v: unknown): string { if (typeof v === "string") return v; if (typeof v === "number") return String(v); return ""; }
 function cleanStr(v: unknown): string { const s = getStr(v).trim(); if (s.toUpperCase() === "EMPTY" || s.toUpperCase() === "NULL" || s === "-") return ""; return s; }
@@ -14,6 +16,21 @@ function fieldFromMessage(msg: string, label: string): string { const key = labe
 function moneyFromMessage(msg: string, labels: string[]): number { for (let li = 0; li < labels.length; li++) { const label = labels[li]; const key = label + ":"; const idx = msg.toLowerCase().indexOf(key.toLowerCase()); if (idx < 0) continue; const rest = msg.slice(idx + key.length).trim(); const m = rest.match(/([0-9]+(?:\.[0-9]+)?)/); if (m) return getNum(m[1], 0); } return 0; }
 function getSupabase() { return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL as string, process.env.SUPABASE_SERVICE_ROLE_KEY as string); }
 function makeOrderId(): string { const t = Date.now().toString().slice(-7); const r = Math.floor(10 + Math.random() * 90); return `KF-007${t}${r}`; }
+// ATTACHMENT FIX: data URL ("data:image/png;base64,....") se sirf base64 hissa nikalna hai, warna Buffer kharab banega.
+function parseAttachment(a: IncomingAttachment): { filename: string; content: Buffer; contentType: string; size: number } | null {
+  try {
+    const raw = getStr(a.content || a.data);
+    if (!raw) return null;
+    const filename = cleanStr(a.filename || a.name) || "attachment";
+    const contentType = cleanStr(a.contentType || a.type) || "application/octet-stream";
+    const comma = raw.indexOf(",");
+    const base64 = comma >= 0 ? raw.slice(comma + 1) : raw;
+    if (!base64 || base64.length < 100) return null;
+    const content = Buffer.from(base64, "base64");
+    if (!content.length) return null;
+    return { filename, content, contentType, size: content.length };
+  } catch { return null; }
+}
 export async function GET() {
   try { const supabase = getSupabase(); const { data, error } = await supabase.from("leads").select("*").order("created_at", { ascending: false }).limit(200); if (error) return NextResponse.json({ leads: [], error: error.message }); return NextResponse.json(data || []); }
   catch (e: unknown) { return NextResponse.json({ leads: [], error: errMsg(e) }); }
@@ -39,6 +56,20 @@ export async function POST(req: Request) {
     const bodyRaw: unknown = await req.json().catch(() => ({}));
     const body = asRecord(bodyRaw); const lead = asRecord(body.lead);
     const hasLead = Object.keys(lead).length > 0; const p: Record<string, unknown> = hasLead ? lead : body;
+    // ATTACHMENT FIX: attachments body se bhi aa sakti hain, lead ke andar se bhi - dono jagah check karo.
+    const rawAttachments: unknown[] = Array.isArray(body.attachments) ? (body.attachments as unknown[]) : Array.isArray((lead as any).attachments) ? ((lead as any).attachments as unknown[]) : [];
+    const parsed: { filename: string; content: Buffer; contentType: string; size: number }[] = [];
+    let skippedCount = 0;
+    let totalAttachBytes = 0;
+    for (const raw of rawAttachments) {
+      const one = parseAttachment(asRecord(raw) as IncomingAttachment);
+      if (!one) { skippedCount++; continue; }
+      if (one.size > 8 * 1024 * 1024) { skippedCount++; continue; }
+      if (totalAttachBytes + one.size > 25 * 1024 * 1024) { skippedCount++; continue; }
+      totalAttachBytes += one.size;
+      parsed.push(one);
+    }
+    const attachmentNames = parsed.map((a) => `${a.filename} (${(a.size / 1024).toFixed(0)} KB)`).join(", ");
     const name = cleanStr(p.customerName || p.name || p.fullName);
     const email = cleanStr(p.email);
     const contact = cleanStr(p.contact || p.phone || p.whatsapp || p.phoneNumber);
@@ -90,7 +121,7 @@ export async function POST(req: Request) {
     const itemsWithImages: Item[] = items.map((i: Item) => ({ ...i, image: toFullImage(i.image), price: isB2B ? 0 : i.price }));
     const itemsString = JSON.stringify(itemsWithImages);
     const company = cleanStr(p.company || body.company);
-    const message = [`Channel: ${channel} - ${action === "proceed_order" ? "Proceed to Order" : "Enquiry"}`, sourcePage ? `Source Page: ${sourcePage}` : "", company ? `Company: ${company}` : "", `Name: ${name}`, `Email: ${email}`, `Phone / WhatsApp: ${contact}`, address ? `Address: ${address}` : "", city ? `City: ${city}` : "", country ? `Country: ${country}` : "", zip ? `ZIP: ${zip}` : "", `Product: ${productName}`, `Quantity: ${totalQty}`, hideType ? `Hide Type: ${hideType}` : "", paymentTerms ? `Payment Terms: ${paymentTerms}` : "", shippingMethod ? `Shipping Method: ${shippingMethod}` : "", `Subtotal: ${subtotalStr}`, `Shipping: ${shippingStr}`, `Total: ${total}`, notes ? `Notes: ${notes}` : "", incomingMessage ? `--- Checkout Details ---\n${incomingMessage}` : "", `Items: ${itemsString}`].filter(Boolean).join("\n");
+    const message = [`Channel: ${channel} - ${action === "proceed_order" ? "Proceed to Order" : "Enquiry"}`, sourcePage ? `Source Page: ${sourcePage}` : "", company ? `Company: ${company}` : "", `Name: ${name}`, `Email: ${email}`, `Phone / WhatsApp: ${contact}`, address ? `Address: ${address}` : "", city ? `City: ${city}` : "", country ? `Country: ${country}` : "", zip ? `ZIP: ${zip}` : "", `Product: ${productName}`, `Quantity: ${totalQty}`, hideType ? `Hide Type: ${hideType}` : "", paymentTerms ? `Payment Terms: ${paymentTerms}` : "", shippingMethod ? `Shipping Method: ${shippingMethod}` : "", `Subtotal: ${subtotalStr}`, `Shipping: ${shippingStr}`, `Total: ${total}`, attachmentNames ? `Attached Files (${parsed.length}): ${attachmentNames}` : "", skippedCount ? `Skipped Files (too large): ${skippedCount}` : "", notes ? `Notes: ${notes}` : "", incomingMessage ? `--- Checkout Details ---\n${incomingMessage}` : "", `Items: ${itemsString}`].filter(Boolean).join("\n");
     try {
       const supabaseDupe = getSupabase();
       const twoMinAgo = new Date(Date.now() - 2 * 60 * 1000).toISOString();
@@ -113,9 +144,9 @@ export async function POST(req: Request) {
       const itemsHtml = itemsWithImages.map((i: Item) => `<div style="display:flex;gap:12px;border:1px solid #eee;padding:10px;border-radius:10px;margin-bottom:10px;">${i.image ? `<img src="${i.image}" width="120" height="120" alt="${i.name}" style="object-fit:cover;border-radius:8px;display:block;" />` : ""}<div><b>${i.name}</b><br/>Color: ${i.color || "-"} | Size: ${i.size || "-"} | Qty: ${i.qty}<br/>Price: ${priceStr(i.price)}${i.customization ? `<br/>Custom: ${i.customization}` : ""}</div></div>`).join("");
       const toEmail = process.env.KROSSFORD_BACKUP_EMAIL || "sales@krossford.com";
       const subject = `[${channel} - ${action === "proceed_order" ? "ORDER" : "ENQUIRY"}] New ${channel} ${action === "proceed_order" ? "Order" : "Enquiry"} ${orderId} - ${name}`;
-      await transporter.sendMail({ from: process.env.SMTP_FROM, to: toEmail, subject, html: `<h2>New ${channel} ${action === "proceed_order" ? "Order" : "Enquiry"} ${orderId}</h2><p><b>Channel:</b> ${channel} | <b>Type:</b> ${action === "proceed_order" ? "Proceed to Order" : "Enquiry"}<br/><b>Source:</b> ${sourcePage || "-"}<br/><b>Company:</b> ${company || "-"}<br/><b>Name:</b> ${name}<br/><b>Email:</b> ${email}<br/><b>Phone / WhatsApp:</b> ${contact}<br/><b>Country:</b> ${country}<br/><b>Hide Type:</b> ${hideType || "-"}<br/><b>Payment Terms:</b> ${paymentTerms || "-"}<br/><b>Shipping:</b> ${shippingMethod}<br/><b>Subtotal:</b> ${subtotalStr}<br/><b>Shipping:</b> ${shippingStr}<br/><b>Total:</b> ${total}</p>${itemsHtml}<p>${incomingMessage.replace(/\n/g, "<br/>")}</p>` });
+      await transporter.sendMail({ from: process.env.SMTP_FROM, to: toEmail, subject, attachments: parsed.map((a) => ({ filename: a.filename, content: a.content, contentType: a.contentType })), html: `<h2>New ${channel} ${action === "proceed_order" ? "Order" : "Enquiry"} ${orderId}</h2><p><b>Channel:</b> ${channel} | <b>Type:</b> ${action === "proceed_order" ? "Proceed to Order" : "Enquiry"}<br/><b>Source:</b> ${sourcePage || "-"}<br/><b>Company:</b> ${company || "-"}<br/><b>Name:</b> ${name}<br/><b>Email:</b> ${email}<br/><b>Phone / WhatsApp:</b> ${contact}<br/><b>Country:</b> ${country}<br/><b>Hide Type:</b> ${hideType || "-"}<br/><b>Payment Terms:</b> ${paymentTerms || "-"}<br/><b>Shipping:</b> ${shippingMethod}<br/><b>Subtotal:</b> ${subtotalStr}<br/><b>Shipping:</b> ${shippingStr}<br/><b>Total:</b> ${total}<br/><b>Attached Files (${parsed.length}):</b> ${attachmentNames || "None"}${skippedCount ? `<br/><b>Skipped (too large):</b> ${skippedCount} file(s) - ask buyer to send on WhatsApp` : ""}</p>${itemsHtml}<p>${incomingMessage.replace(/\n/g, "<br/>")}</p>` });
       emailSent = true;
     } catch (e: unknown) { console.error("EMAIL FAILED, order still ok:", errMsg(e)); emailSent = false; }
-    return NextResponse.json({ ok: true, success: true, orderId, emailSent, message: "Order received" });
+    return NextResponse.json({ ok: true, success: true, orderId, emailSent, attachmentsReceived: parsed.length, attachmentsSkipped: skippedCount, message: "Order received" });
   } catch (e: unknown) { console.error("LEAD API ERROR, still ok:", errMsg(e)); return NextResponse.json({ ok: true, success: true, orderId, emailSent, message: "Order received" }); }
 }

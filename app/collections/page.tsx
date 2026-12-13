@@ -1,6 +1,7 @@
 // FOLDER: app/collections
 // FILE: page.tsx - KROSSFORD FINAL
 // FIX 2026-12-12 COLLECTIONS: 1) Har card se delivery line hatayi - "Estimated Total: 12-17 Working Days" ab sirf Checkout + Contact + Policies me hogi, cards pe kahin nahi. 2) Badge card se nikal ke image ke andar top-2 left-2 pe kiya - ab naam ke upar nahi chadhega. Baaki sab same.
+// FIX 2026-12-13 COLLECTIONS (2): 1) Admin fallback wallet.jpg hataya - wo file disk pe nahi hai, D2-Bifold photo + onError fallback lagaya. 2) Tooti classes fix ki - pt- / min-:pt- / min-:px-4 / min-:flex-row / text- sab saaf kiye. 3) All button pakka kiya. Baaki sab same.
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
@@ -10,9 +11,8 @@ import { products, CATEGORIES } from "@/lib/data/shop";
 export default function Collections() {
   const [selectedCategory, setSelectedCategory] = useState("All");
 
-  const categories = [...CATEGORIES];
+  const categories = ["All", ...CATEGORIES.filter((c: string) => c !== "All")];
 
-  // FIX: Admin (Supabase) wale LIVE products bhi Collections me dikhen - Shop jaisa hi fix
   const [adminProducts, setAdminProducts] = useState<any[]>([]);
   useEffect(() => {
     fetch("/api/products", { cache: "no-store" }).then(r => r.json()).then(j => {
@@ -22,8 +22,8 @@ export default function Collections() {
         category: (p.category === "For Him" ? "Wallets" : p.category) || "Wallets",
         forHer: !!p.forHer,
         leather: p.description || "Handcrafted • Full-Grain Leather",
-        image: p.image || "/images/wallet.jpg",
-        gallery: p.image ? [p.image] : ["/images/wallet.jpg"],
+        image: p.image || "/images/D2-Bifold-Black-Plain-Front.jpg",
+        gallery: p.image ? [p.image] : ["/images/D2-Bifold-Black-Plain-Front.jpg"],
         badge: "NEW",
         price: Number(p.price) || 0,
         colors: ["#1c1917", "#78350f", "#b45309"],
@@ -47,7 +47,6 @@ export default function Collections() {
       colors: p.colors ? p.colors.map((c: any) => c.code || c) : ["#1c1917", "#78350f", "#b45309"],
       colorNames: p.colors ? p.colors.map((c: any) => c.name) : [],
     }));
-    // Duplicate id/slug ho to ek hi rakho - Admin wala jeetega
     const merged = [...staticList, ...adminProducts];
     return [...new Map(merged.map((p: any) => [String(p.id), p])).values()];
   }, [adminProducts]);
@@ -75,7 +74,7 @@ export default function Collections() {
 
   return (
     <main className="bg-black text-white min-h-screen w-full min-w-0 overflow-x-hidden">
-      <section className="mx-auto max-w-7xl px-3 min-:px-4 sm:px-6 pt- min-:pt- sm:pt- lg:pt- pb-16 w-full min-w-0">
+      <section className="mx-auto max-w-7xl px-3 sm:px-6 pt-24 sm:pt-28 lg:pt-32 pb-16 w-full min-w-0">
         <div className="text-center mb-8 sm:mb-10 min-w-0">
           <p className="text-xs uppercase tracking-widest text-amber-400 mb-2 break-words">
             Exquisite Full-Grain Hide &amp; Precision Haberdashery • Handstitched • Customized / On Demand — Made As Per Buyer &amp; Customer Requirement.
@@ -126,6 +125,7 @@ export default function Collections() {
                   <img
                     src={currentImage}
                     alt={product.name}
+                    onError={(e) => { const t = e.currentTarget as HTMLImageElement; if (!t.src.endsWith("/images/D2-Bifold-Black-Plain-Front.jpg")) t.src = "/images/D2-Bifold-Black-Plain-Front.jpg"; }}
                     className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                   />
                   {isHovering && cardImages.length > 1 && (
@@ -135,7 +135,7 @@ export default function Collections() {
               </Link>
 
               <div className="mt-4 space-y-2 flex-grow min-w-0">
-                <span className="text- text-amber-400 font-medium uppercase tracking-wider break-words">
+                <span className="text-xs text-amber-400 font-medium uppercase tracking-wider break-words">
                   {product.category}
                 </span>
                 <Link href={`/product/${product.id}`} className="block">
@@ -157,7 +157,7 @@ export default function Collections() {
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-col min-:flex-row gap-2 min-w-0">
+              <div className="mt-4 flex flex-col sm:flex-row gap-2 min-w-0">
                 <Link
                   href={`/product/${product.id}`}
                   className="flex-1 block text-center rounded bg-[#E8C15A] hover:bg-[#D4AF37] border-2 border-[#E8C15A] text-black text-xs font-bold uppercase tracking-wider transition-all py-3 min-w-0 break-words"

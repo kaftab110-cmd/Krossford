@@ -1,15 +1,11 @@
 // FOLDER: app/b2b
-// FILE: page.tsx - KROSSFORD B2B / WHOLESALE - LUXURY DESIGN BRIEF + DESIGN PACK + AUTO-APPROVE + HUMAN VERIFY - UPDATED 2026-12-11
-// FIX 2026-12-11: 1) Logged-in Buyer ka Request Quote button fix - ab WhatsApp pe Product + uski Quantity ke saath khulta hai. 2) qtyMap wali quantity ab sahi jati hai. 3) Public page se "Admin Panel" ka naam hataya.
-// FIX 2026-12-12 FORGOT PASSWORD AUTO CODE: Ab 2-Step Auto Code system hai - Step 1 Email dal ke Send Code -> Sheet 6-digit code banake Email pe bhejegi. Step 2 Buyer Code + Naya Password dal ke Verify karega -> Password auto reset ho jayega. Agar Sheet me action nahi hai to WhatsApp fallback rahega. Baaki sab same.
-// FIX 2026-12-12 HYDRATION: Maths (Math.random) + Date.now() ab render pe nahi bante - sirf browser mount hone ke baad useEffect me bante hain. Isse server + client HTML same rehta hai, hydration error khatam.
-// FIX 2026-12-13 FORGOT PASSWORD (2): 1) Step 1 fail hone pe ab green success msg nahi dikhega - red error dikhega + Step 1 pe hi rahega. Step 2 pe tabhi jayega jab Sheet sach me ok bole. 2) WhatsApp fallback waisa hi rahega. Baaki sab same.
+// FILE: page.tsx - KROSSFORD B2B / WHOLESALE - LUXURY DESIGN BRIEF + DESIGN PACK + AUTO-APPROVE + HUMAN VERIFY - UPDATED 2026-12-13
+// FIX 2026-12-13 B2B (5): 1) Password SHOW / HIDE eye button - Login + Signup + Reset New + Reset Confirm - 4 jagah. 2) IMAGE UPLOAD FIX - Logo + Reference + Tech Pack ab sirf naam nahi, asli files base64 ban ke /api/lead email ke saath attachments me jayengi. File size check: 1 file max 8MB, total max 20MB.
 // FLOW: Signup + Human Verify -> AUTO-APPROVED (Google Sheet) -> Login with Email + Password. No Buyer ID.
 // PROFESSIONAL FLOW (Luxury Manufacturers): Design Brief + Design Pack -> Written Quotation -> Spec Confirmation -> Sample Approval -> Written Confirmation -> Bulk
 // HUMAN VERIFY: 3 Layer - 1) "I'm not a robot" checkbox 2) Simple Maths (new every time) 3) Hidden Honeypot (only robots fill it)
 // SPAM PROTECTION: Robot form will not reach Sheet. Fake buyer can be Blocked later by Admin.
 // LOCKED: No guessed prices - Price only on Written Quotation. Order only after Written Quotation + Sample Approval + Written Confirmation. B2B login is enquiry/quotation only, never payment/order confirmation. No fake reviews, no fake certificates, no "guaranteed / lifetime / 24/7 / cheapest".
-// DESIGN FILES: Files are NOT stored on the website. Buyer sends Design Pack files on WhatsApp / Email with Enquiry Reference. File names are recorded in Sheet + Email for tracking.
 // ENGLISH ONLY: No Roman Urdu on customer-facing UI. All headings use high-contrast white / light grey - no invisible text on black.
 "use client";
 
@@ -38,6 +34,16 @@ function makeEnquiryRef() {
   const y = new Date().getFullYear();
   const n = Math.floor(1000 + Math.random() * 9000);
   return `KF-${y}-${n}`;
+}
+
+// IMAGE FIX: File -> base64 (data URL) banane ke liye. Email attachment me yehi jayega.
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("File read failed: " + file.name));
+    reader.readAsDataURL(file);
+  });
 }
 
 const B2B_PRODUCTS = [
@@ -81,11 +87,14 @@ function B2BPageInner() {
   const [logoFiles, setLogoFiles] = useState<File[]>([]);
   const [refFiles, setRefFiles] = useState<File[]>([]);
   const [techPackFile, setTechPackFile] = useState<File | null>(null);
+  const [uploadStatus, setUploadStatus] = useState("");
+  const [uploading, setUploading] = useState(false);
   const formRef = useRef<HTMLFormElement | null>(null);
 
   const [buyer, setBuyer] = useState<any>(null);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPass, setLoginPass] = useState("");
+  const [showLoginPass, setShowLoginPass] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
   const [showRequest, setShowRequest] = useState(false);
@@ -97,6 +106,8 @@ function B2BPageInner() {
   const [forgotCode, setForgotCode] = useState("");
   const [forgotNewPass, setForgotNewPass] = useState("");
   const [forgotConfirmPass, setForgotConfirmPass] = useState("");
+  const [showForgotNewPass, setShowForgotNewPass] = useState(false);
+  const [showForgotConfirmPass, setShowForgotConfirmPass] = useState(false);
   const [forgotMsg, setForgotMsg] = useState("");
   const [forgotError, setForgotError] = useState("");
   const [forgotLoading, setForgotLoading] = useState(false);
@@ -126,6 +137,7 @@ function B2BPageInner() {
     lining: "Satin - Black", logoPlacement: "Chest - Left", logoSize: "Small - Gold", packaging: "Gift Box + Dust Bag",
     qtyBreakdown: "", targetDate: "", techPackStatus: "No Tech Pack - Please Make It For Me",
   });
+  const [showSignupPass, setShowSignupPass] = useState(false);
 
   useEffect(() => {
     const p = searchParams.get("product");
@@ -185,16 +197,19 @@ function B2BPageInner() {
     setForgotLoading(true);
     try {
       const r: any = await callB2BApi({ action: "forgot_password_request", email: forgotEmail.trim().toLowerCase() });
+      console.log("FORGOT RESPONSE:", r);
       if (r && r.ok) {
         setForgotSent(true);
         setForgotStep(2);
         setForgotMsg("6-digit code sent to your Email. Please check Inbox / Spam. Enter code + new password below.");
       } else {
-        setForgotSent(true);
+        setForgotStep(1);
+        setForgotSent(false);
         setForgotError(r?.error || "Code could not be sent automatically. Please tap WhatsApp below - we will send you a code / new password.");
       }
     } catch {
-      setForgotSent(true);
+      setForgotStep(1);
+      setForgotSent(false);
       setForgotError("Could not reach server. Please tap WhatsApp below - we will send you a code / new password.");
     }
     setForgotLoading(false);
@@ -281,15 +296,16 @@ function B2BPageInner() {
   };
 
   const buildDesignBrief = (ref: string) => {
-    const logoNames = logoFiles.length ? logoFiles.map((f) => f.name).join(", ") : "Not uploaded";
-    const refNames = refFiles.length ? refFiles.map((f) => f.name).join(", ") : "Not uploaded";
-    const techName = techPackFile ? techPackFile.name : "Not uploaded";
-    return `ENQUIRY REFERENCE: ${ref}\n\n--- DESIGN BRIEF ---\nProduct: ${getFinalProduct()}\nLeather Type: ${formData.leatherType}\nColour: ${formData.colour}\nDimensions / Size Run: ${formData.dimensions || "Not given - Standard Size"}\nHardware: ${formData.hardware}\nLining: ${formData.lining}\nLogo Placement: ${formData.logoPlacement}\nLogo Size / Colour: ${formData.logoSize}\nPackaging: ${formData.packaging}\nQuantity: ${formData.quantity}\nQuantity Breakdown (Colour / Size): ${formData.qtyBreakdown || "Not given"}\nTarget Delivery Date: ${formData.targetDate || "Not given"}\nTech Pack: ${formData.techPackStatus}\nWhite Label: ${formData.whiteLabel}\n\n--- DESIGN PACK FILES (Names Only - Files To Be Sent On WhatsApp / Email With Reference) ---\nLogo Artwork Files: ${logoNames}\nReference Photo / Sketch Files: ${refNames}\nTech Pack / Spec Sheet File: ${techName}\n\n--- MESSAGE ---\n${formData.message || "Not given"}`;
+    const logoNames = logoFiles.length ? logoFiles.map((f) => `${f.name} (${(f.size / 1024).toFixed(0)} KB)`).join(", ") : "Not uploaded";
+    const refNames = refFiles.length ? refFiles.map((f) => `${f.name} (${(f.size / 1024).toFixed(0)} KB)`).join(", ") : "Not uploaded";
+    const techName = techPackFile ? `${techPackFile.name} (${(techPackFile.size / 1024).toFixed(0)} KB)` : "Not uploaded";
+    return `ENQUIRY REFERENCE: ${ref}\n\n--- DESIGN BRIEF ---\nProduct: ${getFinalProduct()}\nLeather Type: ${formData.leatherType}\nColour: ${formData.colour}\nDimensions / Size Run: ${formData.dimensions || "Not given - Standard Size"}\nHardware: ${formData.hardware}\nLining: ${formData.lining}\nLogo Placement: ${formData.logoPlacement}\nLogo Size / Colour: ${formData.logoSize}\nPackaging: ${formData.packaging}\nQuantity: ${formData.quantity}\nQuantity Breakdown (Colour / Size): ${formData.qtyBreakdown || "Not given"}\nTarget Delivery Date: ${formData.targetDate || "Not given"}\nTech Pack: ${formData.techPackStatus}\nWhite Label: ${formData.whiteLabel}\n\n--- DESIGN PACK FILES (Attached to Email as well) ---\nLogo Artwork Files: ${logoNames}\nReference Photo / Sketch Files: ${refNames}\nTech Pack / Spec Sheet File: ${techName}\n\n--- MESSAGE ---\n${formData.message || "Not given"}`;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setVerifyError("");
+    setUploadStatus("");
     if (honeypot.trim() !== "") { setVerifyError("Verification failed. Please try again."); return; }
     if (!humanChecked) { setVerifyError("Please tick 'I'm not a robot' first."); return; }
     if (parseInt(mathsAnswer.trim(), 10) !== maths.ans) {
@@ -299,6 +315,13 @@ function B2BPageInner() {
       return;
     }
     if (formStartTimeRef.current && Date.now() - formStartTimeRef.current < 3000) { setVerifyError("Please wait a moment and try again."); return; }
+    // IMAGE FIX: Size check pehle - badi file email fail kar deti hai.
+    const allFiles: File[] = [...logoFiles, ...refFiles, ...(techPackFile ? [techPackFile] : [])];
+    for (const f of allFiles) {
+      if (f.size > 8 * 1024 * 1024) { setVerifyError(`File too large: ${f.name} - 1 file max 8MB. Please compress / resize and try again.`); return; }
+    }
+    const totalSize = allFiles.reduce((s, f) => s + f.size, 0);
+    if (totalSize > 20 * 1024 * 1024) { setVerifyError("Total files too large - max 20MB total. Please remove some files."); return; }
     const finalProduct = getFinalProduct();
     const ref = makeEnquiryRef();
     setEnquiryRef(ref);
@@ -315,7 +338,7 @@ function B2BPageInner() {
         product: finalProduct,
         quantity: formData.quantity,
         whiteLabel: formData.whiteLabel,
-        message: `${brief} | Alt Phone: ${formData.altPhone || "Not given"}`,
+        message: `${brief} | Alt Phone: ${formData.altPhone || "Not given"} | Files Attached: ${allFiles.length}`,
       });
       if (!r.ok) { alert(r.error || "Signup failed. Please try again."); return; }
     } catch (err) {
@@ -323,14 +346,23 @@ function B2BPageInner() {
       alert("Connection failed. Please try again.");
       return;
     }
+    // IMAGE FIX: Files ko base64 bana ke email ke saath attachments me bhejo.
     let emailOk = false;
     try {
+      setUploading(true);
+      setUploadStatus(allFiles.length ? `Uploading ${allFiles.length} file(s)... Please wait, do not close.` : "");
+      const attachments: { filename: string; content: string; contentType: string }[] = [];
+      for (const f of allFiles) {
+        const dataUrl = await fileToBase64(f);
+        attachments.push({ filename: f.name, content: dataUrl, contentType: f.type || "application/octet-stream" });
+      }
       const qtyNum = parseInt(formData.quantity.replace(/[^0-9]/g, ""), 10) || 100;
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "submit",
+          attachments: attachments,
           lead: {
             source: "b2b-enquiry", enquiryType: "B2B", customerName: formData.yourName, yourName: formData.yourName,
             company: formData.companyName, email: formData.businessEmail, contact: formData.phone, phone: formData.phone,
@@ -344,9 +376,11 @@ function B2BPageInner() {
       });
       const j: any = await res.json().catch(() => ({}));
       emailOk = res.ok && (j.success !== false);
-    } catch (err) { console.error("B2B EMAIL FAILED:", err); emailOk = false; }
+      setUploadStatus(allFiles.length ? `Done - ${allFiles.length} file(s) attached to email.` : "");
+    } catch (err) { console.error("B2B EMAIL FAILED:", err); emailOk = false; setUploadStatus("Files could not be attached - enquiry text was sent. Please send files on WhatsApp with Reference."); }
+    setUploading(false);
     setEmailStatus(emailOk ? "sent" : "failed");
-    const msg = `Hello Krossford! NEW B2B ENQUIRY - ${ref}\n\nName: ${formData.yourName}\nCompany: ${formData.companyName}\nEmail: ${formData.businessEmail}\nPhone / WhatsApp: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\n\n${brief}\n\nI am sending my Design Pack files (Logo + Reference Photos) on WhatsApp now with Reference ${ref}.\nPlease share Wholesale Quote in writing.\nPayment Terms: 50% Advance - 50% Before Dispatch\nSample First - Order confirmed only after Sample Approval\nBulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)`;
+    const msg = `Hello Krossford! NEW B2B ENQUIRY - ${ref}\n\nName: ${formData.yourName}\nCompany: ${formData.companyName}\nEmail: ${formData.businessEmail}\nPhone / WhatsApp: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\n\n${brief}\n\nI have also sent my Design Pack files (${allFiles.length} file(s)) by Email with Reference ${ref}. Please check Email attachments.\nPlease share Wholesale Quote in writing.\nPayment Terms: 50% Advance - 50% Before Dispatch\nSample First - Order confirmed only after Sample Approval\nBulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
     setSubmitted(true);
   };
@@ -358,6 +392,7 @@ function B2BPageInner() {
     setLogoFiles([]);
     setRefFiles([]);
     setTechPackFile(null);
+    setUploadStatus("");
     setHumanChecked(false);
     setMaths(makeMaths());
     setMathsAnswer("");
@@ -367,14 +402,14 @@ function B2BPageInner() {
 
   if (buyer) {
     return (
-      <main className="bg-black text-white min-h-screen py-16 px-6 sm:px-12">
+      <main suppressHydrationWarning className="bg-black text-white min-h-screen py-16 px-6 sm:px-12">
         <div className="max-w-5xl mx-auto space-y-10">
           <div className="text-center space-y-3 border-b border-zinc-800 pb-8">
             <span className="text-xs tracking-widest uppercase text-[#D4AF37] font-bold">KROSSFORD B2B Portal</span>
             <h1 className="text-3xl sm:text-4xl tracking-wider uppercase text-white" style={{ fontFamily: "var(--font-brand)" }}>Welcome, {buyer.company || buyer.name}</h1>
             <p className="text-sm text-zinc-300">Email: <span className="text-[#D4AF37] font-bold">{buyer.email}</span> • Wholesale Quotation On Request</p>
             <p className="text-sm text-zinc-300">Sample First • Order confirmed only after Sample Approval • 50% Advance — 50% Before Dispatch.</p>
-            <button onClick={handleLogout} className="mt-3 border border-zinc-700 text-xs text-white px-4 py-2 rounded hover:border-[#D4AF37] hover:text-[#D4AF37]">Logout</button>
+            <button suppressHydrationWarning onClick={handleLogout} className="mt-3 border border-zinc-700 text-xs text-white px-4 py-2 rounded hover:border-[#D4AF37] hover:text-[#D4AF37]">Logout</button>
           </div>
           <div className="bg-zinc-950 border border-[#D4AF37]/40 rounded-xl p-5 text-center space-y-2">
             <p className="text-sm font-bold text-[#D4AF37]">Sample First, Then Bulk.</p>
@@ -397,7 +432,7 @@ function B2BPageInner() {
                     </div>
                     <div>
                       <label className="text-xs uppercase text-zinc-200">Quantity ({p.unit})</label>
-                      <input type="number" min={Number(p.quantity)} value={qty} onChange={(e) => setQtyMap((prev) => ({ ...prev, [p.name]: Number(e.target.value) || Number(p.quantity) }))} className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-3 py-2 text-sm text-white focus:border-[#D4AF37] focus:outline-none" />
+                      <input suppressHydrationWarning type="number" min={Number(p.quantity)} value={qty} onChange={(e) => setQtyMap((prev) => ({ ...prev, [p.name]: Number(e.target.value) || Number(p.quantity) }))} className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-3 py-2 text-sm text-white focus:border-[#D4AF37] focus:outline-none" />
                     </div>
                     <p className="text-xs text-zinc-300">Sample First • Bulk: 30-45 Working Days After Order Confirmation (Sample Approved)</p>
                     <a href={`/b2b?product=${encodeURIComponent(p.productType)}&qty=${qty}`} onClick={(e) => { e.preventDefault(); handleGetQuote(p); }} className="block text-center bg-[#D4AF37] text-black text-xs font-bold uppercase tracking-widest px-3 py-3 rounded hover:bg-[#E8C15A]">Request Wholesale Quote →</a>
@@ -413,7 +448,7 @@ function B2BPageInner() {
   }
 
   return (
-    <main className="bg-black text-white min-h-screen py-16 px-6 sm:px-12">
+    <main suppressHydrationWarning className="bg-black text-white min-h-screen py-16 px-6 sm:px-12">
       <div className="max-w-5xl mx-auto space-y-10">
         <div className="text-center space-y-3 border-b border-zinc-800 pb-8">
           <span className="text-xs tracking-widest uppercase text-[#D4AF37] font-bold">KROSSFORD B2B Portal</span>
@@ -465,52 +500,52 @@ function B2BPageInner() {
           <h2 className="text-center text-xl uppercase tracking-widest text-white">B2B Buyer Login</h2>
           <p className="text-center text-sm text-zinc-300">Login with your Email + your Password. New here? Signup below.</p>
           <form onSubmit={handleLogin} className="space-y-4">
-            <div><label className="text-xs uppercase text-zinc-200">Email *</label><input type="email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} placeholder="you@company.com" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
-            <div><label className="text-xs uppercase text-zinc-200">Password *</label><input type="password" value={loginPass} onChange={(e) => setLoginPass(e.target.value)} placeholder="Your Password" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+            <div><label className="text-xs uppercase text-zinc-200">Email *</label><input suppressHydrationWarning type="email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} placeholder="you@company.com" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+            <div><label className="text-xs uppercase text-zinc-200">Password *</label><div className="relative mt-1"><input suppressHydrationWarning type={showLoginPass ? "text" : "password"} value={loginPass} onChange={(e) => setLoginPass(e.target.value)} placeholder="Your Password" required className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 pr-12 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /><button suppressHydrationWarning type="button" onClick={() => setShowLoginPass(!showLoginPass)} aria-label={showLoginPass ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-lg leading-none">{showLoginPass ? "🙈" : "👁️"}</button></div></div>
             {loginError && <p className="text-xs text-red-400 text-center">{loginError}</p>}
-            <button type="submit" disabled={loginLoading} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3.5 rounded hover:bg-[#E8C15A]">{loginLoading ? "Checking..." : "Login →"}</button>
+            <button suppressHydrationWarning type="submit" disabled={loginLoading} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3.5 rounded hover:bg-[#E8C15A]">{loginLoading ? "Checking..." : "Login →"}</button>
           </form>
-          <button onClick={() => { if (showForgot) resetForgotAll(); else { setShowForgot(true); setForgotStep(1); setForgotEmail(loginEmail); } }} className="w-full text-center text-xs underline text-[#D4AF37]">{showForgot ? "Back to Login" : "Forgot Password?"}</button>
+          <button suppressHydrationWarning onClick={() => { if (showForgot) resetForgotAll(); else { setShowForgot(true); setForgotStep(1); setForgotEmail(loginEmail); } }} className="w-full text-center text-xs underline text-[#D4AF37]">{showForgot ? "Back to Login" : "Forgot Password?"}</button>
           {showForgot && !forgotDone && (
             <div className="border border-[#D4AF37]/40 rounded-lg p-4 space-y-3 bg-black">
               <p className="text-sm font-bold text-white text-center">Reset Your Password {forgotStep === 2 ? "- Step 2: Verify Code" : "- Step 1: Send Code"}</p>
               {forgotStep === 1 && (
                 <form onSubmit={handleForgotSendCode} className="space-y-3">
                   <p className="text-xs text-zinc-300 text-center leading-relaxed">Enter your registered B2B Email. We will send a 6-digit code to your Email.</p>
-                  <div><label className="text-xs uppercase text-zinc-200">Registered Email *</label><input type="email" value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} placeholder="you@company.com" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+                  <div><label className="text-xs uppercase text-zinc-200">Registered Email *</label><input suppressHydrationWarning type="email" value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} placeholder="you@company.com" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
                   {forgotError && <p className="text-xs text-red-400 text-center">{forgotError}</p>}
                   {forgotMsg && <p className="text-xs text-green-400 text-center leading-relaxed">{forgotMsg}</p>}
-                  <button type="submit" disabled={forgotLoading} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3 rounded hover:bg-[#E8C15A]">{forgotLoading ? "Sending..." : "Send Code →"}</button>
-                  {forgotSent && <button type="button" onClick={handleForgotWhatsApp} className="w-full border border-zinc-700 text-white text-xs uppercase tracking-widest py-3 rounded hover:border-[#D4AF37]">Request Code on WhatsApp →</button>}
+                  <button suppressHydrationWarning type="submit" disabled={forgotLoading} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3 rounded hover:bg-[#E8C15A]">{forgotLoading ? "Sending..." : "Send Code →"}</button>
+                  {forgotSent && <button suppressHydrationWarning type="button" onClick={handleForgotWhatsApp} className="w-full border border-zinc-700 text-white text-xs uppercase tracking-widest py-3 rounded hover:border-[#D4AF37]">Request Code on WhatsApp →</button>}
                 </form>
               )}
               {forgotStep === 2 && (
                 <form onSubmit={handleForgotVerifyCode} className="space-y-3">
                   <p className="text-xs text-zinc-300 text-center leading-relaxed">Code sent to <span className="text-[#D4AF37] font-bold">{forgotEmail}</span>. Check Inbox / Spam. Code is valid for 15 minutes.</p>
-                  <div><label className="text-xs uppercase text-zinc-200">6-Digit Code *</label><input type="text" inputMode="numeric" maxLength={6} value={forgotCode} onChange={(e) => setForgotCode(e.target.value.replace(/[^0-9]/g, ""))} placeholder="123456" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white tracking-[0.5em] text-center focus:border-[#D4AF37] focus:outline-none" /></div>
-                  <div><label className="text-xs uppercase text-zinc-200">New Password *</label><input type="password" value={forgotNewPass} onChange={(e) => setForgotNewPass(e.target.value)} placeholder="New Password - Min 6 characters" required minLength={6} className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
-                  <div><label className="text-xs uppercase text-zinc-200">Confirm New Password *</label><input type="password" value={forgotConfirmPass} onChange={(e) => setForgotConfirmPass(e.target.value)} placeholder="Repeat New Password" required minLength={6} className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+                  <div><label className="text-xs uppercase text-zinc-200">6-Digit Code *</label><input suppressHydrationWarning type="text" inputMode="numeric" maxLength={6} value={forgotCode} onChange={(e) => setForgotCode(e.target.value.replace(/[^0-9]/g, ""))} placeholder="123456" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white tracking-[0.5em] text-center focus:border-[#D4AF37] focus:outline-none" /></div>
+                  <div><label className="text-xs uppercase text-zinc-200">New Password *</label><div className="relative mt-1"><input suppressHydrationWarning type={showForgotNewPass ? "text" : "password"} value={forgotNewPass} onChange={(e) => setForgotNewPass(e.target.value)} placeholder="New Password - Min 6 characters" required minLength={6} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 pr-12 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /><button suppressHydrationWarning type="button" onClick={() => setShowForgotNewPass(!showForgotNewPass)} aria-label={showForgotNewPass ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-lg leading-none">{showForgotNewPass ? "🙈" : "👁️"}</button></div></div>
+                  <div><label className="text-xs uppercase text-zinc-200">Confirm New Password *</label><div className="relative mt-1"><input suppressHydrationWarning type={showForgotConfirmPass ? "text" : "password"} value={forgotConfirmPass} onChange={(e) => setForgotConfirmPass(e.target.value)} placeholder="Repeat New Password" required minLength={6} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 pr-12 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /><button suppressHydrationWarning type="button" onClick={() => setShowForgotConfirmPass(!showForgotConfirmPass)} aria-label={showForgotConfirmPass ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-lg leading-none">{showForgotConfirmPass ? "🙈" : "👁️"}</button></div></div>
                   {forgotError && <p className="text-xs text-red-400 text-center">{forgotError}</p>}
                   {forgotMsg && <p className="text-xs text-green-400 text-center leading-relaxed">{forgotMsg}</p>}
-                  <button type="submit" disabled={forgotLoading} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3 rounded hover:bg-[#E8C15A]">{forgotLoading ? "Verifying..." : "Verify Code & Reset Password →"}</button>
+                  <button suppressHydrationWarning type="submit" disabled={forgotLoading} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3 rounded hover:bg-[#E8C15A]">{forgotLoading ? "Verifying..." : "Verify Code & Reset Password →"}</button>
                   <div className="flex gap-2">
-                    <button type="button" onClick={handleForgotResend} disabled={forgotLoading} className="flex-1 border border-zinc-700 text-white text-xs py-2.5 rounded hover:border-[#D4AF37]">Resend Code</button>
-                    <button type="button" onClick={() => { setForgotStep(1); setForgotCode(""); setForgotMsg(""); setForgotError(""); }} className="flex-1 border border-zinc-700 text-white text-xs py-2.5 rounded hover:border-[#D4AF37]">Change Email</button>
+                    <button suppressHydrationWarning type="button" onClick={handleForgotResend} disabled={forgotLoading} className="flex-1 border border-zinc-700 text-white text-xs py-2.5 rounded hover:border-[#D4AF37]">Resend Code</button>
+                    <button suppressHydrationWarning type="button" onClick={() => { setForgotStep(1); setForgotCode(""); setForgotMsg(""); setForgotError(""); }} className="flex-1 border border-zinc-700 text-white text-xs py-2.5 rounded hover:border-[#D4AF37]">Change Email</button>
                   </div>
-                  <button type="button" onClick={handleForgotWhatsApp} className="w-full border border-zinc-700 text-white text-xs uppercase tracking-widest py-3 rounded hover:border-[#D4AF37]">Request Code on WhatsApp →</button>
+                  <button suppressHydrationWarning type="button" onClick={handleForgotWhatsApp} className="w-full border border-zinc-700 text-white text-xs uppercase tracking-widest py-3 rounded hover:border-[#D4AF37]">Request Code on WhatsApp →</button>
                 </form>
               )}
-              <button type="button" onClick={resetForgotAll} className="w-full text-center text-xs text-zinc-400 underline">Cancel</button>
+              <button suppressHydrationWarning type="button" onClick={resetForgotAll} className="w-full text-center text-xs text-zinc-400 underline">Cancel</button>
             </div>
           )}
           {showForgot && forgotDone && (
             <div className="border border-green-500/40 rounded-lg p-4 space-y-3 bg-green-500/10 text-center">
               <p className="text-sm font-bold text-green-300">✅ Password Reset Successful!</p>
               <p className="text-xs text-zinc-100 leading-relaxed">{forgotMsg}</p>
-              <button type="button" onClick={resetForgotAll} className="bg-[#D4AF37] text-black text-xs font-bold px-5 py-2.5 rounded">Back to Login →</button>
+              <button suppressHydrationWarning type="button" onClick={resetForgotAll} className="bg-[#D4AF37] text-black text-xs font-bold px-5 py-2.5 rounded">Back to Login →</button>
             </div>
           )}
-          <button onClick={() => setShowRequest(!showRequest)} className="w-full text-center text-xs underline text-[#D4AF37]">{showRequest ? "Hide Signup Form" : "No Account Yet? Create B2B Account →"}</button>
+          <button suppressHydrationWarning onClick={() => setShowRequest(!showRequest)} className="w-full text-center text-xs underline text-[#D4AF37]">{showRequest ? "Hide Signup Form" : "No Account Yet? Create B2B Account →"}</button>
         </div>
 
         {submitted && (
@@ -518,9 +553,10 @@ function B2BPageInner() {
             <p className="text-lg font-bold text-green-300">✅ Account Created — Auto-Approved!</p>
             <p className="text-sm text-zinc-100 leading-relaxed">Your account is created and approved. Now login above with your Email + Password.</p>
             {enquiryRef && <p className="text-sm font-bold text-[#D4AF37]">Your Enquiry Reference: {enquiryRef}</p>}
-            <p className="text-xs text-zinc-300 leading-relaxed">Next Step: Send your Design Pack files (Logo + Reference Photos) on WhatsApp now with this Reference Number. Your files are not stored on the website.</p>
+            <p className="text-xs text-zinc-300 leading-relaxed">Your Design Pack files were attached to the Email we sent to KROSSFORD. If any file was too large, please send it on WhatsApp with this Reference Number.</p>
+            {uploadStatus && <p className="text-xs text-green-300">{uploadStatus}</p>}
             <p className="text-xs text-zinc-300">Status: {emailStatus === "sent" ? "Email + WhatsApp sent." : "Please press Send on WhatsApp."}</p>
-            <button onClick={handleReset} className="bg-[#D4AF37] text-black text-xs px-5 py-3 rounded">Create Another</button>
+            <button suppressHydrationWarning onClick={handleReset} className="bg-[#D4AF37] text-black text-xs px-5 py-3 rounded">Create Another</button>
           </div>
         )}
 
@@ -528,26 +564,26 @@ function B2BPageInner() {
           <form ref={formRef} onSubmit={handleSubmit} className="bg-zinc-950 border border-zinc-800 rounded-xl p-8 space-y-6 scroll-mt-24">
             <h3 className="text-center text-base uppercase tracking-widest text-white">Create B2B Account</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Your Name *</label><input type="text" required placeholder="Your Full Name" value={formData.yourName} onChange={(e) => setFormData({ ...formData, yourName: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
-              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Company Name *</label><input type="text" required placeholder="Your Company Name" value={formData.companyName} onChange={(e) => setFormData({ ...formData, companyName: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Your Name *</label><input suppressHydrationWarning type="text" required placeholder="Your Full Name" value={formData.yourName} onChange={(e) => setFormData({ ...formData, yourName: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Company Name *</label><input suppressHydrationWarning type="text" required placeholder="Your Company Name" value={formData.companyName} onChange={(e) => setFormData({ ...formData, companyName: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Business Email *</label><input type="email" required placeholder="you@company.com" value={formData.businessEmail} onChange={(e) => setFormData({ ...formData, businessEmail: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
-              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Create Password *</label><input type="password" required minLength={6} placeholder="Create a password you will remember" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /><p className="text-xs text-zinc-400">Minimum 6 characters. You will use this password to login.</p></div>
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Business Email *</label><input suppressHydrationWarning type="email" required placeholder="you@company.com" value={formData.businessEmail} onChange={(e) => setFormData({ ...formData, businessEmail: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Create Password *</label><div className="relative"><input suppressHydrationWarning type={showSignupPass ? "text" : "password"} required minLength={6} placeholder="Create a password you will remember" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 pr-12 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /><button suppressHydrationWarning type="button" onClick={() => setShowSignupPass(!showSignupPass)} aria-label={showSignupPass ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-lg leading-none">{showSignupPass ? "🙈" : "👁️"}</button></div><p className="text-xs text-zinc-400">Minimum 6 characters. You will use this password to login.</p></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-2"><PhoneInput country={formData.country} value={formData.phone} onChange={(v) => setFormData({ ...formData, phone: v })} label="Phone / WhatsApp" placeholder="3001234567" required={false} /></div>
-              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Country / Target Market</label><select value={formData.country} onChange={(e) => setFormData({ ...formData, country: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none">{COUNTRIES.map((c, i) => <option key={`${c}-${i}`} value={c}>{c}</option>)}</select></div>
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Country / Target Market</label><select suppressHydrationWarning value={formData.country} onChange={(e) => setFormData({ ...formData, country: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none">{COUNTRIES.map((c, i) => <option key={`${c}-${i}`} value={c}>{c}</option>)}</select></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Alternate Number (Optional)</label><PhoneInput country={formData.country} value={formData.altPhone} onChange={(v) => setFormData({ ...formData, altPhone: v })} label="Alternate Number (Optional)" placeholder="3001234567" required={false} name="altPhone" /></div>
-              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Estimated Quantity</label><select value={formData.quantity} onChange={(e) => setFormData({ ...formData, quantity: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option value="25">25 Units - Biker Suit</option><option value="50">50 Units</option><option value="100">100 Units</option><option value="500">500 Units</option><option value="1000+">1000+ Units</option></select></div>
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Estimated Quantity</label><select suppressHydrationWarning value={formData.quantity} onChange={(e) => setFormData({ ...formData, quantity: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option value="25">25 Units - Biker Suit</option><option value="50">50 Units</option><option value="100">100 Units</option><option value="500">500 Units</option><option value="1000+">1000+ Units</option></select></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Product Type</label><select value={formData.productType} onChange={(e) => setFormData({ ...formData, productType: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option value="Leather Jacket">Leather Jacket</option><option value="Biker Suit">Biker Suit - 2 Piece</option><option value="Belt">Belt</option><option value="Bag">Bag</option><option value="Wallet">Wallet</option><option value="Card Holder / Keychain">Card Holder / Keychain - Bulk</option><option value="Others">Others - Custom / Not Listed</option></select>
-                {formData.productType === "Others" && (<input type="text" required placeholder="Please specify your product" value={formData.otherProduct} onChange={(e) => setFormData({ ...formData, otherProduct: e.target.value })} className="w-full bg-zinc-900 border border-[#D4AF37]/60 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none mt-2" />)}
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Product Type</label><select suppressHydrationWarning value={formData.productType} onChange={(e) => setFormData({ ...formData, productType: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option value="Leather Jacket">Leather Jacket</option><option value="Biker Suit">Biker Suit - 2 Piece</option><option value="Belt">Belt</option><option value="Bag">Bag</option><option value="Wallet">Wallet</option><option value="Card Holder / Keychain">Card Holder / Keychain - Bulk</option><option value="Others">Others - Custom / Not Listed</option></select>
+                {formData.productType === "Others" && (<input suppressHydrationWarning type="text" required placeholder="Please specify your product" value={formData.otherProduct} onChange={(e) => setFormData({ ...formData, otherProduct: e.target.value })} className="w-full bg-zinc-900 border border-[#D4AF37]/60 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none mt-2" />)}
               </div>
-              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">White Label Needed?</label><div className="flex items-center gap-6 pt-3 text-sm text-white"><label className="flex items-center gap-2 cursor-pointer"><input type="radio" name="whiteLabel" value="Yes" checked={formData.whiteLabel === "Yes"} onChange={(e) => setFormData({ ...formData, whiteLabel: e.target.value })} className="accent-[#D4AF37]" /><span>Yes</span></label><label className="flex items-center gap-2 cursor-pointer"><input type="radio" name="whiteLabel" value="No" checked={formData.whiteLabel === "No"} onChange={(e) => setFormData({ ...formData, whiteLabel: e.target.value })} className="accent-[#D4AF37]" /><span>No</span></label></div></div>
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">White Label Needed?</label><div className="flex items-center gap-6 pt-3 text-sm text-white"><label className="flex items-center gap-2 cursor-pointer"><input suppressHydrationWarning type="radio" name="whiteLabel" value="Yes" checked={formData.whiteLabel === "Yes"} onChange={(e) => setFormData({ ...formData, whiteLabel: e.target.value })} className="accent-[#D4AF37]" /><span>Yes</span></label><label className="flex items-center gap-2 cursor-pointer"><input suppressHydrationWarning type="radio" name="whiteLabel" value="No" checked={formData.whiteLabel === "No"} onChange={(e) => setFormData({ ...formData, whiteLabel: e.target.value })} className="accent-[#D4AF37]" /><span>No</span></label></div></div>
             </div>
 
             <div className="border-t border-zinc-800 pt-6 space-y-6">
@@ -556,62 +592,63 @@ function B2BPageInner() {
                 <p className="text-xs text-zinc-300">Luxury manufacturers work from a written brief, not from guesswork. Fill this once — your quotation will be accurate.</p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Leather Type</label><select value={formData.leatherType} onChange={(e) => setFormData({ ...formData, leatherType: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Full-Grain Cow Leather</option><option>Sheep Leather</option><option>Goat Leather</option><option>Suede Leather</option><option>Buffalo Leather</option><option>Not Sure - Recommend Me</option></select></div>
-                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Colour</label><select value={formData.colour} onChange={(e) => setFormData({ ...formData, colour: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Black</option><option>Brown</option><option>Tan / Cognac</option><option>Burgundy</option><option>Navy</option><option>Custom Colour - Mention In Message</option></select></div>
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Leather Type</label><select suppressHydrationWarning value={formData.leatherType} onChange={(e) => setFormData({ ...formData, leatherType: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Full-Grain Cow Leather</option><option>Sheep Leather</option><option>Goat Leather</option><option>Suede Leather</option><option>Buffalo Leather</option><option>Not Sure - Recommend Me</option></select></div>
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Colour</label><select suppressHydrationWarning value={formData.colour} onChange={(e) => setFormData({ ...formData, colour: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Black</option><option>Brown</option><option>Tan / Cognac</option><option>Burgundy</option><option>Navy</option><option>Custom Colour - Mention In Message</option></select></div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Dimensions / Size Run</label><input type="text" placeholder="e.g. Jacket: XS-3XL / Wallet: 11 x 9 cm" value={formData.dimensions} onChange={(e) => setFormData({ ...formData, dimensions: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
-                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Hardware</label><select value={formData.hardware} onChange={(e) => setFormData({ ...formData, hardware: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Gold - Zipper / Buckle</option><option>Silver - Zipper / Buckle</option><option>Gunmetal / Black - Zipper / Buckle</option><option>Antique Brass</option><option>No Hardware</option></select></div>
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Dimensions / Size Run</label><input suppressHydrationWarning type="text" placeholder="e.g. Jacket: XS-3XL / Wallet: 11 x 9 cm" value={formData.dimensions} onChange={(e) => setFormData({ ...formData, dimensions: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Hardware</label><select suppressHydrationWarning value={formData.hardware} onChange={(e) => setFormData({ ...formData, hardware: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Gold - Zipper / Buckle</option><option>Silver - Zipper / Buckle</option><option>Gunmetal / Black - Zipper / Buckle</option><option>Antique Brass</option><option>No Hardware</option></select></div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Lining</label><select value={formData.lining} onChange={(e) => setFormData({ ...formData, lining: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Satin - Black</option><option>Satin - Custom Colour</option><option>Cotton - Black</option><option>Cotton - Custom Colour</option><option>No Lining</option></select></div>
-                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Logo Placement</label><select value={formData.logoPlacement} onChange={(e) => setFormData({ ...formData, logoPlacement: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Chest - Left</option><option>Chest - Right</option><option>Back - Centre</option><option>Inside Label</option><option>Belt Buckle</option><option>Wallet - Front Corner</option><option>Bag - Front Centre</option><option>No Logo - Plain</option></select></div>
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Lining</label><select suppressHydrationWarning value={formData.lining} onChange={(e) => setFormData({ ...formData, lining: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Satin - Black</option><option>Satin - Custom Colour</option><option>Cotton - Black</option><option>Cotton - Custom Colour</option><option>No Lining</option></select></div>
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Logo Placement</label><select suppressHydrationWarning value={formData.logoPlacement} onChange={(e) => setFormData({ ...formData, logoPlacement: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Chest - Left</option><option>Chest - Right</option><option>Back - Centre</option><option>Inside Label</option><option>Belt Buckle</option><option>Wallet - Front Corner</option><option>Bag - Front Centre</option><option>No Logo - Plain</option></select></div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Logo Size / Colour</label><select value={formData.logoSize} onChange={(e) => setFormData({ ...formData, logoSize: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Small - Gold</option><option>Small - Silver</option><option>Small - Black / Debossed</option><option>Medium - Gold</option><option>Medium - Silver</option><option>Large - Gold</option><option>As Per Artwork</option></select></div>
-                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Packaging</label><select value={formData.packaging} onChange={(e) => setFormData({ ...formData, packaging: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Gift Box + Dust Bag</option><option>Gift Box Only</option><option>Dust Bag Only</option><option>Polybag Only</option><option>Custom Packaging - Mention In Message</option></select></div>
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Logo Size / Colour</label><select suppressHydrationWarning value={formData.logoSize} onChange={(e) => setFormData({ ...formData, logoSize: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Small - Gold</option><option>Small - Silver</option><option>Small - Black / Debossed</option><option>Medium - Gold</option><option>Medium - Silver</option><option>Large - Gold</option><option>As Per Artwork</option></select></div>
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Packaging</label><select suppressHydrationWarning value={formData.packaging} onChange={(e) => setFormData({ ...formData, packaging: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Gift Box + Dust Bag</option><option>Gift Box Only</option><option>Dust Bag Only</option><option>Polybag Only</option><option>Custom Packaging - Mention In Message</option></select></div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Quantity Breakdown (Colour / Size)</label><input type="text" placeholder="e.g. Black 60, Brown 40 / M 30, L 40, XL 30" value={formData.qtyBreakdown} onChange={(e) => setFormData({ ...formData, qtyBreakdown: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
-                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Target Delivery Date (Optional)</label><input type="date" value={formData.targetDate} onChange={(e) => setFormData({ ...formData, targetDate: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Quantity Breakdown (Colour / Size)</label><input suppressHydrationWarning type="text" placeholder="e.g. Black 60, Brown 40 / M 30, L 40, XL 30" value={formData.qtyBreakdown} onChange={(e) => setFormData({ ...formData, qtyBreakdown: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+                <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Target Delivery Date (Optional)</label><input suppressHydrationWarning type="date" value={formData.targetDate} onChange={(e) => setFormData({ ...formData, targetDate: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
               </div>
-              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Tech Pack Status</label><select value={formData.techPackStatus} onChange={(e) => setFormData({ ...formData, techPackStatus: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>No Tech Pack - Please Make It For Me</option><option>I Have A Tech Pack - Uploading Below</option><option>I Have Reference Photos Only</option><option>I Have Sketch Only</option></select></div>
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Tech Pack Status</label><select suppressHydrationWarning value={formData.techPackStatus} onChange={(e) => setFormData({ ...formData, techPackStatus: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>No Tech Pack - Please Make It For Me</option><option>I Have A Tech Pack - Uploading Below</option><option>I Have Reference Photos Only</option><option>I Have Sketch Only</option></select></div>
             </div>
 
             <div className="border-t border-zinc-800 pt-6 space-y-6">
               <div className="text-center space-y-1">
                 <h4 className="text-base uppercase tracking-widest text-white">Design Pack — Upload Your Files</h4>
-                <p className="text-xs text-zinc-300">Your design, logo and tech pack will not be shared with any other buyer. Files are used only for your quotation and sample.</p>
+                <p className="text-xs text-zinc-300">Your design, logo and tech pack will not be shared with any other buyer. Files are attached to the Email we send to KROSSFORD.</p>
               </div>
-              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">1. Logo Artwork (Optional)</label><input type="file" accept=".ai,.eps,.svg,.pdf,.png,.jpg,.jpeg" multiple onChange={(e) => setLogoFiles(Array.from(e.target.files || []))} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-300 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" /><p className="text-xs text-zinc-400">Preferred: Vector - AI / EPS / SVG / PDF. JPG / PNG also accepted. Max 5 files.</p>{logoFiles.length > 0 && <p className="text-xs text-green-400">✅ {logoFiles.map((f) => f.name).join(", ")}</p>}</div>
-              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">2. Reference Photo / Sketch (Optional)</label><input type="file" accept="image/*,.pdf" multiple onChange={(e) => setRefFiles(Array.from(e.target.files || []).slice(0, 5))} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-300 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" /><p className="text-xs text-zinc-400">Front / Back / Inside / Detail photos. Max 5 files. If no tech pack, these photos are enough.</p>{refFiles.length > 0 && <p className="text-xs text-green-400">✅ {refFiles.map((f) => f.name).join(", ")}</p>}</div>
-              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">3. Tech Pack / Spec Sheet (Optional)</label><input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onChange={(e) => setTechPackFile(e.target.files?.[0] || null)} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-300 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" /><p className="text-xs text-zinc-400">If you have a tech pack, upload it here. If not, leave empty — we will make it for you.</p>{techPackFile && <p className="text-xs text-green-400">✅ {techPackFile.name}</p>}</div>
-              <p className="text-xs text-zinc-400 text-center leading-relaxed">Important: Files are not stored on the website. After submit, please send your Design Pack files on WhatsApp with your Enquiry Reference Number — that is how luxury manufacturers receive artwork securely.</p>
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">1. Logo Artwork (Optional)</label><input suppressHydrationWarning type="file" accept=".ai,.eps,.svg,.pdf,.png,.jpg,.jpeg" multiple onChange={(e) => setLogoFiles(Array.from(e.target.files || []))} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-300 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" /><p className="text-xs text-zinc-400">Preferred: Vector - AI / EPS / SVG / PDF. JPG / PNG also accepted. Max 5 files.</p>{logoFiles.length > 0 && <p className="text-xs text-green-400">✅ {logoFiles.map((f) => f.name).join(", ")}</p>}</div>
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">2. Reference Photo / Sketch (Optional)</label><input suppressHydrationWarning type="file" accept="image/*,.pdf" multiple onChange={(e) => setRefFiles(Array.from(e.target.files || []).slice(0, 5))} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-300 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" /><p className="text-xs text-zinc-400">Front / Back / Inside / Detail photos. Max 5 files. If no tech pack, these photos are enough.</p>{refFiles.length > 0 && <p className="text-xs text-green-400">✅ {refFiles.map((f) => f.name).join(", ")}</p>}</div>
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">3. Tech Pack / Spec Sheet (Optional)</label><input suppressHydrationWarning type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onChange={(e) => setTechPackFile(e.target.files?.[0] || null)} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-300 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" /><p className="text-xs text-zinc-400">If you have a tech pack, upload it here. If not, leave empty — we will make it for you.</p>{techPackFile && <p className="text-xs text-green-400">✅ {techPackFile.name}</p>}</div>
+              {uploadStatus && <p className="text-xs text-green-300 text-center">{uploadStatus}</p>}
+              <p className="text-xs text-zinc-400 text-center leading-relaxed">Files are attached to the Email sent to KROSSFORD. 1 file max 8MB, total max 20MB. Bigger files please send on WhatsApp with your Enquiry Reference Number.</p>
             </div>
 
-            <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Project Specifications &amp; Message</label><textarea rows={4} placeholder="Mention anything not covered above — special stitching, embossing, extra pockets, labels..." value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded p-4 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+            <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Project Specifications &amp; Message</label><textarea suppressHydrationWarning rows={4} placeholder="Mention anything not covered above — special stitching, embossing, extra pockets, labels..." value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded p-4 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
 
             <div style={{ position: "absolute", left: "-9999px", height: 1, overflow: "hidden" }} aria-hidden="true">
               <label>Website</label>
-              <input type="text" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} tabIndex={-1} autoComplete="off" />
+              <input suppressHydrationWarning type="text" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} tabIndex={-1} autoComplete="off" />
             </div>
 
             <div className="bg-black border border-[#D4AF37]/40 rounded-xl p-4 space-y-3">
               <p className="text-xs uppercase tracking-widest text-[#D4AF37] font-bold">Human Verification — Please Verify You Are Human</p>
               <label className="flex items-center gap-3 cursor-pointer bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3">
-                <input type="checkbox" checked={humanChecked} onChange={(e) => setHumanChecked(e.target.checked)} className="w-5 h-5 accent-[#D4AF37]" />
+                <input suppressHydrationWarning type="checkbox" checked={humanChecked} onChange={(e) => setHumanChecked(e.target.checked)} className="w-5 h-5 accent-[#D4AF37]" />
                 <span className="text-sm text-white">I&apos;m not a robot</span>
               </label>
               <div className="flex items-center gap-3">
                 <span className="text-sm bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 whitespace-nowrap text-white">{maths.a} + {maths.b} = ?</span>
-                <input type="number" value={mathsAnswer} onChange={(e) => setMathsAnswer(e.target.value)} placeholder="Answer" required className="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" />
-                <button type="button" onClick={() => { setMaths(makeMaths()); setMathsAnswer(""); }} className="text-xs underline text-zinc-300">New Q ↻</button>
+                <input suppressHydrationWarning type="number" value={mathsAnswer} onChange={(e) => setMathsAnswer(e.target.value)} placeholder="Answer" required className="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" />
+                <button suppressHydrationWarning type="button" onClick={() => { setMaths(makeMaths()); setMathsAnswer(""); }} className="text-xs underline text-zinc-300">New Q ↻</button>
               </div>
               <p className="text-xs text-zinc-400">This blocks robots / spam. For a real buyer it takes 5 seconds.</p>
               {verifyError && <p className="text-xs text-red-400">{verifyError}</p>}
             </div>
 
-            <button type="submit" className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-4 rounded hover:bg-[#E8C15A] transition-colors">Submit Design Brief → Auto-Approved</button>
+            <button suppressHydrationWarning type="submit" disabled={uploading} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-4 rounded hover:bg-[#E8C15A] transition-colors">{uploading ? "Uploading Files... Please Wait..." : "Submit Design Brief → Auto-Approved"}</button>
             <p className="text-center text-xs text-zinc-400">Your account will be Auto-Approved, then you can login with your Email + Password. 50% Advance - 50% Before Dispatch • Bulk: 30-45 Working Days After Order Confirmation (Sample Approved)</p>
           </form>
         )}

@@ -1,6 +1,7 @@
 // FOLDER: app/for-her
 // FILE: page.tsx - KROSSFORD FINAL
 // FIX 2026-12-12 FOR HER: 1) Header se B2B line hatayi - "Order a paid sample first, then order bulk" Retail For Her page pe nahi hogi, wo sirf B2B page pe hogi. 2) Admin fallback wallet.jpg hataya - wo file disk pe nahi hai, Shop wali D2-Bifold photo lagayi + image pe onError fallback lagaya, taake broken icon na aaye. 3) Card pe delivery line / Tip line / pink FOR HER badge pehle se hataye hue hain - waisa hi rakha. Baaki sab same.
+// FIX 2026-12-13 FOR HER (2): 1) Badge guard lock kiya - code me {p.badge} seedha dikh raha tha, ab agar badge FOR HER / FOR HIM hoga to card pe kuch nahi dikhega. NEW / BEST SELLER waisa hi dikhega. Baaki sab same.
 "use client";
 import { useState, useMemo, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
@@ -15,7 +16,6 @@ function ForHerPageInner() {
   useEffect(() => { const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 3000); fetch("/api/products", { cache: "no-store", signal: ctrl.signal }).then(r => r.json()).then(j => { const list = (j.products || []).filter((p: any) => p.is_active !== false && !!p.forHer).map((p: any, i: number) => ({ id: 100000 + (p.id || i), name: p.name, slug: p.slug || `admin-${p.id}`, price: Number(p.price) || 0, category: p.category || "Wallets", image: p.image || "/images/D2-Bifold-Black-Plain-Front.jpg", gallery: p.image ? [p.image] : [], description: p.description || "Handcrafted • Full-Grain Leather", badge: "NEW", forHer: true, forHim: !!p.forHim, stock: p.stock ?? 10 })); setAdminProducts(list); }).catch(() => setAdminProducts([])).finally(() => clearTimeout(t)); return () => { clearTimeout(t); ctrl.abort(); }; }, []);
   const handleAddToCart = (product: any) => {
     const slug = product.slug || String(product.id);
-    // FIX: Hardcoded "Jet Black" nahi - product ka pehla colour lo, warna customer ko galat colour jayega
     const firstColor = product.colors?.[0] || { name: "Dark Brown", code: "#3E2723", image: product.image };
     const colorName = firstColor.name || "Dark Brown";
     const existingCart = readCartItems<any>();
@@ -35,7 +35,6 @@ function ForHerPageInner() {
     setAddedSlug(slug);
     setTimeout(() => setAddedSlug(null), 2000);
   };
-  // SAFETY: Sirf forHer === true wale - agar shop.ts me galti se gents aa gaya to yahan nahi dikhega
   const allForHer = useMemo(() => getForHerProducts().filter((p: any) => p.forHer === true), []);
   const filtered = useMemo(() => {
     let list = [...new Map([...allForHer, ...adminProducts].map((p: any) => [p.slug, p])).values()];
@@ -80,7 +79,6 @@ function ForHerPageInner() {
   };
   return (
     <main className="bg-black text-white min-h-screen w-full min-w-0 overflow-x-hidden">
-      {/* HEADING FIX: Tooti hui pt- / min-:pt- classes hatayi - ab heading Navbar ke neeche saaf dikhegi */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 pt-24 sm:pt-28 lg:pt-32 pb-6 text-center w-full min-w-0">
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold uppercase tracking-widest break-words leading-snug text-white" style={{ fontFamily: "var(--font-brand)" }}>For Her Collection</h1>
         <p className="text-xs text-zinc-400 tracking-widest uppercase mt-2 break-words">{filtered.length} Products • Handcrafted • Custom Made On Demand • Genuine Leather</p>
@@ -107,6 +105,8 @@ function ForHerPageInner() {
             const hasSlider = cardImages.length > 1;
             const curIdx = slideIndex[p.id] ?? 0;
             const currentImage = hasSlider ? cardImages[curIdx % cardImages.length] : p.image;
+            const badgeText = String(p.badge || "").trim();
+            const showBadge = badgeText && badgeText.toUpperCase() !== "FOR HER" && badgeText.toUpperCase() !== "FOR HIM";
             return (
               <div key={p.id} className="bg-zinc-950 border border-zinc-800 rounded-lg overflow-hidden group hover:border-[#D4AF37] w-full min-w-0">
                 <Link href={`/product/${p.slug}`}>
@@ -122,8 +122,7 @@ function ForHerPageInner() {
                     }}
                   >
                     <img src={currentImage} alt={p.name} onError={(e) => { const t = e.currentTarget as HTMLImageElement; if (!t.src.endsWith("/images/D2-Bifold-Black-Plain-Front.jpg")) t.src = "/images/D2-Bifold-Black-Plain-Front.jpg"; }} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                    {p.badge && <span className="absolute top-3 left-3 bg-[#D4AF37] text-black text-xs font-bold px-2 py-1 uppercase">{p.badge}</span>}
-                    {/* FIX 2026-12-12: For Her page ke andar pink FOR HER + blue FOR HIM badge hataya - poora page hi For Her hai, har card pe dobara likhna double lagta tha. Shop / All Collection pe badge waisa hi rahega. */}
+                    {showBadge && <span className="absolute top-3 left-3 bg-[#D4AF37] text-black text-xs font-bold px-2 py-1 uppercase">{badgeText}</span>}
                     <span className="absolute bottom-3 left-3 bg-black/80 text-white text-xs px-2 py-1">Click To View Designs</span>
                     {hasSlider && (<span className="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-2 py-1 rounded-full z-10">{(curIdx % cardImages.length) + 1} / {cardImages.length}</span>)}
                     {hasSlider && (
@@ -143,12 +142,9 @@ function ForHerPageInner() {
                 </Link>
                 <div className="p-4 sm:p-5 space-y-3 min-w-0">
                   <span className="text-xs text-[#D4AF37] uppercase tracking-widest break-words">{p.category}</span>
-                  {/* FIX - Product Name invisible tha - ab text-white lock kiya */}
                   <Link href={`/product/${p.slug}`}><h3 className="text-sm font-semibold uppercase text-white hover:text-[#D4AF37] cursor-pointer break-words leading-snug">{p.name}</h3></Link>
                   <p className="text-xs text-zinc-300 line-clamp-2 break-words">{p.description}</p>
                   <p className="text-sm text-[#D4AF37] font-bold">${p.price}</p>
-                  {/* FIX 2026-12-12: Card ke neeche wali lambi line hatayi - "Designs Available • Handcrafted • ... • Fastest Delivery" - ye Homepage Footer + Contact me pehle se hai, dobara har card pe nahi honi chahiye. Sirf Checkout pe choti line aayegi. */}
-                  {/* TIP LINE REMOVED - For Her me Tip likhna zaroori nahi */}
                   <div className="flex gap-2">
                     <button onClick={() => handleAddToCart(p)} className={`flex-1 block text-center text-xs font-bold uppercase py-3 rounded transition-colors cursor-pointer ${addedSlug === (p.slug || String(p.id)) ? "bg-green-500 text-white" : "bg-[#E8C15A] hover:bg-[#D4AF37] text-black border-2 border-[#E8C15A]"}`}>{addedSlug === (p.slug || String(p.id)) ? "✓ Added!" : "Add to Cart →"}</button>
                     <Link href={`/product/${p.slug}`} className="flex-1 block text-center bg-zinc-800 border border-zinc-700 text-xs font-bold uppercase py-3 rounded">Details</Link>

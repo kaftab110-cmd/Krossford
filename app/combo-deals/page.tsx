@@ -1,47 +1,31 @@
+// FOLDER: app/combo-deals
+// FILE: page.tsx - KROSSFORD FINAL - COMBO DEALS
+// FIX 2026-12-12 COMBO: 1) "Estimated Total: 12-17" line Combo se hatayi - ye line sirf Checkout pe hogi. 2) "Ships worldwide" hataya - Retail delivery Gulf / UK / USA / Europe likha. 3) Calculator TIER same: 150+ = 10%, 249+ = 15%, neeche = 0%. Baaki sab same - Admin Deal / Fallback Old Price / Same-product warning same.
 "use client";
 import Link from "next/link";
 import { useEffect, useState, useMemo } from "react";
 import { products } from "@/lib/data/shop";
-
-// COMBO DEALS - FINAL - ADMIN SE CHALEGA
-// RULE: Admin se Deal aaye to wahi dikhegi, warna neeche wali 3 purani Deals (fallback) dikhengi.
-// Admin Combo page se tum Deal banao gi - jis product ki inventory zyada hogi usko Deal me lagao gi.
-// Combo Price LOCKED (fallback): Old Price = 2 Singles ka actual total (shop.ts se) - Save khud banega. Price haath se nahi likhni.
-// CALCULATOR - TIERED DISCOUNT - AUTO:
-// $ / € / £ 150 ki buying pe = 10% OFF - AUTO
-// $ / € / £ 249 ki buying pe = 15% OFF - AUTO
-// 150 se neeche = 0% - koi discount nahi
-// Admin wali Deal ka discount alag se Admin se manage hoga - is Calculator rule se uska koi lena dena nahi.
-// HEADING FIX: COMBO DEALS heading pe bg-transparent + text-white lock kiya - peeche gold box kabhi nahi aayega.
-// FIX - COMBO AUDIT: 1) Calculator me Admin products bhi aayenge, sirf shop.ts nahi. 2) Fallback Combos ka Old Price ab haath se nahi, uske 2 Singles ke actual total se banega. 3) Dono dropdown me ek hi product ho to warning aayegi.
 const combosFallback = [
   { tag: "BEST SELLER", title: "Messenger + Wallet Combo", desc: "Crossbody Messenger Bag - Jet Black + RFID Wallet", detail: "The perfect everyday combo - Bag + Wallet together, better value than buying separately.", save: 9, image: "/images/messenger-bag.jpg", alt: "Messenger and Wallet Combo", slugs: ["crossbody-messenger-bag", "minimalist-rfid-wallet"] },
   { tag: "TRAVEL", title: "Travel Combo", desc: "Duffle Bag + Passport Holder", detail: "A complete travel set - Duffle + Passport Holder, better value together.", save: 39, image: "/images/leather-duffle-bag.jpg", alt: "Travel Combo", slugs: ["travel-duffle-bag", "passport-holder"] },
   { tag: "DAILY USE", title: "Daily Use Combo", desc: "Tote Bag + Card Holder", detail: "A lightweight daily set - Tote + Card Holder, both essentials in one deal.", save: 29, image: "/images/tote-bag.jpg", alt: "Daily Use Combo", slugs: ["leather-tote-bag", "slim-card-holder"] },
 ];
-// Fallback ke purane haath se likhe Old/Price - sirf tab kaam aayenge jab Single product na mile, taake page kabhi khaali na ho
 const FALLBACK_OLD: Record<string, { oldPrice: number; price: number }> = {
   "Messenger + Wallet Combo": { oldPrice: 178, price: 169 },
   "Travel Combo": { oldPrice: 228, price: 189 },
   "Daily Use Combo": { oldPrice: 158, price: 129 },
 };
-
-// TIER RULE - $ / € / £ - same number, currency jo bhi ho
-// 249+ = 15%, 150+ = 10%, is se neeche = 0%
 function getTierDiscount(total: number) {
   if (total >= 249) return 15;
   if (total >= 150) return 10;
   return 0;
 }
-
 export default function ComboDealsPage() {
   const [live, setLive] = useState<boolean | null>(true);
   const [adminCombos, setAdminCombos] = useState<any[]>([]);
   const [adminProducts, setAdminProducts] = useState<any[]>([]);
-  // CALCULATOR STATE - 2 products - Discount ab AUTO hai, haath se nahi likhna
   const [prod1Slug, setProd1Slug] = useState<string>("crossbody-messenger-bag");
   const [prod2Slug, setProd2Slug] = useState<string>("minimalist-rfid-wallet");
-
   useEffect(() => {
     async function load() {
       try {
@@ -56,7 +40,6 @@ export default function ComboDealsPage() {
     }
     load();
   }, []);
-  // ADMIN COMBOS - Admin se bani Deal aaye to wahi dikhegi, warna fallback
   useEffect(() => {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 3000);
@@ -66,7 +49,6 @@ export default function ComboDealsPage() {
     }).catch(() => {}).finally(() => clearTimeout(t));
     return () => { clearTimeout(t); ctrl.abort(); };
   }, []);
-  // ADMIN PRODUCTS - Calculator ke liye, Shop wale merge jaisa hi
   useEffect(() => {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 3000);
@@ -76,9 +58,7 @@ export default function ComboDealsPage() {
     }).catch(() => setAdminProducts([])).finally(() => clearTimeout(t));
     return () => { clearTimeout(t); ctrl.abort(); };
   }, []);
-  // Calculator + Fallback dono ke liye ek hi list - shop.ts pehle, Admin baad me, slug se dedupe
   const allProducts = useMemo(() => [...new Map([...products, ...adminProducts].map((p: any) => [p.slug, p])).values()], [adminProducts]);
-  // Fallback Combos - Old Price = 2 Singles ka actual total, Combo Price = Old - Save
   const combos = useMemo(() => {
     if (adminCombos.length > 0) return adminCombos.map((c: any) => ({ tag: c.tag || "COMBO", title: c.title, desc: c.desc || c.description || "", detail: c.detail || "", oldPrice: Number(c.oldPrice ?? c.old_price ?? 0), price: Number(c.price || 0), image: c.image || "/images/messenger-bag.jpg", items: Array.isArray(c.items) ? c.items : [], alt: c.alt || c.title }));
     return combosFallback.map((c: any) => {
@@ -89,8 +69,6 @@ export default function ComboDealsPage() {
       return { ...c, oldPrice: fb.oldPrice, price: fb.price, items: [] };
     });
   }, [adminCombos, allProducts]);
-
-  // CALCULATOR MATH - Actual Price + Actual Price = Total -> Tier se Discount % AUTO -> Combo Price
   const calc = useMemo(() => {
     const p1 = allProducts.find((p: any) => p.slug === prod1Slug);
     const p2 = allProducts.find((p: any) => p.slug === prod2Slug);
@@ -100,13 +78,11 @@ export default function ComboDealsPage() {
     const pct = getTierDiscount(total);
     const discountAmt = (total * pct) / 100;
     const comboPrice = total - discountAmt;
-    // Next tier tak kitna baaki hai - buyer ko batane ke liye
     const nextTierAt = total < 150 ? 150 : total < 249 ? 249 : null;
     const needMore = nextTierAt ? nextTierAt - total : 0;
     const nextTierPct = nextTierAt === 150 ? 10 : nextTierAt === 249 ? 15 : 0;
     return { p1, p2, price1, price2, total, pct, discountAmt, comboPrice, save: discountAmt, sameProduct: !!prod1Slug && prod1Slug === prod2Slug, nextTierAt, needMore, nextTierPct };
   }, [prod1Slug, prod2Slug, allProducts]);
-
   if (live === null) return null;
   if (!live) {
     return (
@@ -126,11 +102,9 @@ export default function ComboDealsPage() {
       <div className="max-w-7xl mx-auto px-4 mt-10 text-center bg-transparent">
         <h1 className="text-4xl md:text-5xl font-bold tracking-wide break-words bg-transparent text-white" style={{ background: "transparent" }}>COMBO DEALS</h1>
         <p className="text-zinc-400 text-sm mt-3 tracking-wider">BUY 2 PRODUCTS TOGETHER - BETTER VALUE THAN BUYING SEPARATELY - HANDCRAFTED - GENUINE LEATHER</p>
-        <p className="text-zinc-500 text-sm mt-2 tracking-wider">Handcrafted • Custom Made On Demand • Estimated Total: 12-17 Working Days • Ships worldwide with full tracking</p>
+        <p className="text-zinc-500 text-sm mt-2 tracking-wider">Handcrafted • Custom Made On Demand • Retail delivery to Gulf / UK / USA / Europe, with full tracking</p>
         <p className="text-zinc-500 text-xs leading-relaxed max-w-2xl mx-auto mt-3 normal-case tracking-normal">Handcrafted from full-grain leather — vegetable-tanned, carefully cut and hand-finished by KROSSFORD. Fixed combo sets, fixed discount, no confusion. Sample before bulk.</p>
       </div>
-
-      {/* FIXED COMBO DEALS - 3 CARDS - TEXT AB VISIBLE HAI */}
       <div className="max-w-7xl mx-auto px-4 mt-10 grid md:grid-cols-3 gap-6">
         {combos.map((c) => (
           <div key={c.title} className="bg-white text-black rounded-lg overflow-hidden shadow-xl">
@@ -149,13 +123,10 @@ export default function ComboDealsPage() {
           </div>
         ))}
       </div>
-
-      {/* BUILD YOUR OWN COMBO - CALCULATOR - Koi bhi 2 Products + TIERED Discount AUTO */}
       <div className="max-w-7xl mx-auto px-4 mt-10">
         <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4 sm:p-6">
           <h2 className="text-center text-sm font-bold tracking-widest text-[#D4AF37]">BUILD YOUR OWN COMBO — CALCULATOR</h2>
           <p className="text-center text-xs text-zinc-400 mt-2">Pick any 2 products. Their actual prices will add up, then your tier discount will apply automatically.</p>
-          {/* TIER BADGES - $ / € / £ - same numbers */}
           <div className="flex flex-col sm:flex-row justify-center gap-2 mt-4 text-center">
             <span className={`text-xs font-bold px-3 py-2 rounded border ${calc.pct === 0 ? "bg-zinc-950 border-zinc-700 text-zinc-400" : "bg-zinc-950 border-zinc-700 text-zinc-400"}`}>Under 150 — 0% OFF</span>
             <span className={`text-xs font-bold px-3 py-2 rounded border ${calc.pct === 10 ? "bg-[#D4AF37] text-black border-[#D4AF37]" : "bg-zinc-950 border-zinc-700 text-zinc-400"}`}>150+ — 10% OFF</span>
@@ -194,7 +165,6 @@ export default function ComboDealsPage() {
           <p className="text-center text-xs text-zinc-500 mt-3">Formula: (Product 1 Price + Product 2 Price) - Auto Tier Discount % = Combo Price • 150+ = 10% • 249+ = 15%</p>
         </div>
       </div>
-
       <div className="max-w-7xl mx-auto px-4 mt-10">
         <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4 sm:p-5">
           <h2 className="text-center text-sm font-bold tracking-widest text-[#D4AF37]">1 PIECE vs 2 PIECE COMBO — HOW MUCH DO YOU SAVE?</h2>

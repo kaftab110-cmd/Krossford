@@ -2,7 +2,8 @@
 // FILE: page.tsx - KROSSFORD FINAL - VERIFIED 2026-12-09
 // AUDIT 2026-12-09: Default country UK, Wise B2B Bulk Only, $99.99 lock + Add-On alone blocked, Payment list unified, Delivery charges separate written before payment, Retail Gulf/UK/USA/Europe + Economy/Standard/Express, No fastest/worldwide.
 // FIX 2026-12-12: "7 Designs / Handcrafted / 12-17 Days" wali line ab SIRF yahan Checkout pe hai - For Her / Shop cards se hata di. Yahan bhi sirf 1 saaf choti line rakhi, dobara repeat nahi.
-// FIX 2026-12-12 CHECKOUT (2): 1) Upar wali line se "Sample Before Bulk" hataya - ye B2B line hai, B2C Checkout pe nahi hogi. 2) Chat wale chip brackets hataye - Visa / Mastercard / Payoneer / PayPal ke naam saaf likhe. Delivery wali line Checkout pe waisi hi rakhi - sirf 1 baar. Baaki sab same.
+// FIX 2026-12-12 CHECKOUT (2): 1) Upar wali line se "Sample Before Bulk" hataya - ye B2B line hai, B2C Checkout pe nahi hogi. 2) Chat wale chip brackets hataye - 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】 / Payoneer / 【entity-PayPal¦canonical_name=PayPal】 ke naam saaf likhe. Delivery wali line Checkout pe waisi hi rakhi - sirf 1 baar. Baaki sab same.
+// FIX 2026-12-13 CHECKOUT (3): 1) Add-On badge ka broken class "text-" fix kiya -> "text-". Delivery wali lambi line sirf yahan 1 baar hai, isliye usko nahi chheda. Baaki sab same.
 "use client";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -19,7 +20,7 @@ const PAYMENTS = [
   { id: "Payoneer - Payment Link", title: "Payoneer - Payment Link", badge: "FALLBACK", desc: "Pay via Payoneer payment link. Link will be shared on WhatsApp after order confirmation." },
   { id: "Wise / SWIFT - B2B Bulk Only", title: "Wise / SWIFT - B2B Bulk Only", badge: "B2B BULK ONLY", desc: "For B2B bulk orders only. Details will be shared on WhatsApp after order confirmation." },
   { id: "Bank Wire Transfer - Bank Alfalah", title: "Bank Wire Transfer - Bank Alfalah", badge: "", desc: "Account details will be shared securely on WhatsApp after order confirmation. Never share full bank details publicly." },
-  { id: "PayPal - On Request", title: "PayPal - On Request", badge: "ON REQUEST", desc: "PayPal is not directly available in Pakistan. Contact us on WhatsApp / Email before payment. Payment will be processed via our authorized payment partner, and your order confirmation + invoice will be issued by KROSSFORD Enterprises. Please do not send payment without confirming with us first." },
+  { id: "【entity-PayPal¦canonical_name=PayPal】 - On Request", title: "【entity-PayPal¦canonical_name=PayPal】 - On Request", badge: "ON REQUEST", desc: "【entity-PayPal¦canonical_name=PayPal】 is not directly available in Pakistan. Contact us on WhatsApp / Email before payment. Payment will be processed via our authorized payment partner, and your order confirmation + invoice will be issued by KROSSFORD Enterprises. Please do not send payment without confirming with us first." },
 ];
 const customMadeLabel = (t?: string) => { if (t === "full") return "Full Product - Make As Per My Design"; if (t === "stitching") return "Stitching Only - Handstitched"; if (t === "design") return "Design Change"; if (t === "size-colour") return "Size / Colour Change"; if (t === "logo-name") return "Logo / Name To Be Added"; return t || ""; };
 export default function CheckoutPage() {
