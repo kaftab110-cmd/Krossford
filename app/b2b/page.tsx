@@ -1,5 +1,6 @@
 // FOLDER: app/b2b
 // FILE: page.tsx - KROSSFORD B2B / WHOLESALE - UPDATED 2026-12-13
+// FIX 2026-12-13 NEW ENQUIRY: Logged-in buyer view me NEW ENQUIRY button. Product naam + image + sizes + customer demand (hide type, kitne pieces) ke saath. Email + WhatsApp dono pe jayega.
 // FIX 2026-12-13 AUTO-COMPRESS: Badi image khud compress hoke jayegi. Chhoti image original jayegi. PDF / AI / DOC compress nahi hoga.
 // FIX 2026-12-13 B2B (5): Password SHOW / HIDE eye button - Login + Signup + Reset New + Reset Confirm. IMAGE UPLOAD - Logo + Reference + Tech Pack asli files base64 ban ke /api/lead email ke saath attachments me jayengi.
 // FLOW: Signup + Human Verify -> AUTO-APPROVED (Google Sheet) -> Login with Email + Password. No Buyer ID.
@@ -138,6 +139,32 @@ function B2BPageInner() {
   const [showRequest, setShowRequest] = useState(false);
   const [qtyMap, setQtyMap] = useState<Record<string, number>>({});
 
+  // NEW ENQUIRY - LOGGED IN VIEW ONLY
+  const [showNewEnquiry, setShowNewEnquiry] = useState(false);
+  const [newEnquirySent, setNewEnquirySent] = useState(false);
+  const [newEnquiryRef, setNewEnquiryRef] = useState("");
+  const [newEnquirySending, setNewEnquirySending] = useState(false);
+  const [newEnquiryMsg, setNewEnquiryMsg] = useState("");
+  const [newEnquiryFiles, setNewEnquiryFiles] = useState<File[]>([]);
+  const [newEnquiry, setNewEnquiry] = useState({
+    product: "Leather Jacket - Biker / Bomber",
+    hideType: "Full-Grain Cow Leather",
+    quantity: "100",
+    sizes: "XS-3XL",
+    sizeBreakdown: "",
+    colour: "Black",
+    dimensions: "",
+    hardware: "Gold - Zipper / Buckle",
+    lining: "Satin - Black",
+    logoPlacement: "Chest - Left",
+    logoSize: "Small - Gold",
+    packaging: "Gift Box + Dust Bag",
+    targetDate: "",
+    message: "",
+    whiteLabel: "Yes",
+  });
+  const selectedNewProduct = B2B_PRODUCTS.find((p) => p.name === newEnquiry.product) || B2B_PRODUCTS[0];
+
   const [showForgot, setShowForgot] = useState(false);
   const [forgotStep, setForgotStep] = useState<1 | 2>(1);
   const [forgotEmail, setForgotEmail] = useState("");
@@ -218,8 +245,8 @@ function B2BPageInner() {
       const r = await callB2BApi({ action: "login", email: loginEmail.trim(), password: loginPass.trim() });
       if (!r.ok) { setLoginError(r.error || "Wrong Email or Password. Please check and try again."); setLoginLoading(false); return; }
       const found = r.buyer;
-      if (found.status === "blocked") { setLoginError("Your B2B account is BLOCKED. Please contact KROSSFORD on 【entity-WhatsApp¦canonical_name=WhatsApp】."); setLoginLoading(false); return; }
-      if (found.status === "pending") { setLoginError("Your request is PENDING approval. Please wait for 【entity-WhatsApp¦canonical_name=WhatsApp】 / Email confirmation."); setLoginLoading(false); return; }
+      if (found.status === "blocked") { setLoginError("Your B2B account is BLOCKED. Please contact KROSSFORD on WhatsApp."); setLoginLoading(false); return; }
+      if (found.status === "pending") { setLoginError("Your request is PENDING approval. Please wait for WhatsApp / Email confirmation."); setLoginLoading(false); return; }
       if (found.status !== "approved") { setLoginError("Your request is PENDING approval. Please wait."); setLoginLoading(false); return; }
       localStorage.setItem("krossford_b2b_session", JSON.stringify(found));
       setBuyer(found);
@@ -243,12 +270,12 @@ function B2BPageInner() {
       } else {
         setForgotStep(1);
         setForgotSent(false);
-        setForgotError(r?.error || "Code could not be sent automatically. Please tap 【entity-WhatsApp¦canonical_name=WhatsApp】 below - we will send you a code / new password.");
+        setForgotError(r?.error || "Code could not be sent automatically. Please tap WhatsApp below - we will send you a code / new password.");
       }
     } catch {
       setForgotStep(1);
       setForgotSent(false);
-      setForgotError("Could not reach server. Please tap 【entity-WhatsApp¦canonical_name=WhatsApp】 below - we will send you a code / new password.");
+      setForgotError("Could not reach server. Please tap WhatsApp below - we will send you a code / new password.");
     }
     setForgotLoading(false);
   };
@@ -312,6 +339,8 @@ function B2BPageInner() {
     setBuyer(null);
     setLoginEmail("");
     setLoginPass("");
+    setShowNewEnquiry(false);
+    setNewEnquirySent(false);
   };
 
   const handleGetQuote = (p: (typeof B2B_PRODUCTS)[number]) => {
@@ -326,6 +355,64 @@ function B2BPageInner() {
       return;
     }
     setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  };
+
+  // NEW ENQUIRY - CARD SE KHULEGA TO PRODUCT PEHLE SE SELECT HOGA
+  const openNewEnquiry = (productName?: string, qty?: number) => {
+    if (productName) setNewEnquiry((prev) => ({ ...prev, product: productName, quantity: qty ? String(qty) : prev.quantity }));
+    setNewEnquirySent(false);
+    setNewEnquiryMsg("");
+    setShowNewEnquiry(true);
+    setTimeout(() => document.getElementById("new-enquiry-form")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  };
+
+  const handleNewEnquirySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setNewEnquiryMsg("");
+    if (!newEnquiry.quantity || Number(newEnquiry.quantity) < 1) { setNewEnquiryMsg("Please enter quantity - how many pieces do you need?"); return; }
+    setNewEnquirySending(true);
+    const ref = makeEnquiryRef();
+    setNewEnquiryRef(ref);
+    const originalFiles = [...newEnquiryFiles];
+    let finalFiles: File[] = originalFiles;
+    try {
+      const results = await Promise.all(originalFiles.map((f) => compressImageFile(f)));
+      finalFiles = results.map((r) => r.file);
+    } catch { finalFiles = originalFiles; }
+    const brief = `NEW ENQUIRY (Logged-in Buyer) - ${ref}\n\nName: ${buyer?.name || ""}\nCompany: ${buyer?.company || ""}\nEmail: ${buyer?.email || ""}\nPhone: ${buyer?.phone || "On file"}\nCountry: ${buyer?.country || ""}\n\n--- CUSTOMER DEMAND ---\nProduct: ${newEnquiry.product}\nHide / Leather Type: ${newEnquiry.hideType}\nQuantity Needed: ${newEnquiry.quantity} Pcs\nSizes: ${newEnquiry.sizes}\nSize Breakdown: ${newEnquiry.sizeBreakdown || "Not given"}\nColour: ${newEnquiry.colour}\nDimensions: ${newEnquiry.dimensions || "Standard"}\nHardware: ${newEnquiry.hardware}\nLining: ${newEnquiry.lining}\nLogo Placement: ${newEnquiry.logoPlacement}\nLogo Size / Colour: ${newEnquiry.logoSize}\nPackaging: ${newEnquiry.packaging}\nWhite Label: ${newEnquiry.whiteLabel}\nTarget Delivery Date: ${newEnquiry.targetDate || "Not given"}\n\n--- MESSAGE ---\n${newEnquiry.message || "Not given"}`;
+    let emailOk = false;
+    try {
+      const attachments: { filename: string; content: string; contentType: string }[] = [];
+      for (const f of finalFiles) {
+        const dataUrl = await fileToBase64(f);
+        attachments.push({ filename: f.name, content: dataUrl, contentType: f.type || "application/octet-stream" });
+      }
+      const qtyNum = parseInt(String(newEnquiry.quantity).replace(/[^0-9]/g, ""), 10) || 1;
+      const res = await fetch("/api/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "submit",
+          attachments,
+          lead: {
+            source: "b2b-enquiry", enquiryType: "B2B", customerName: buyer?.name || "", yourName: buyer?.name || "",
+            company: buyer?.company || "", email: buyer?.email || "", contact: buyer?.phone || "", phone: buyer?.phone || "",
+            country: buyer?.country || "", product: newEnquiry.product, quantity: String(qtyNum), total: 0,
+            message: `B2B New Enquiry - Logged-in Buyer\nEnquiry Reference: ${ref}\n\n${brief}`,
+            items: [{ title: newEnquiry.product, quantity: qtyNum, notes: `Ref: ${ref} | Hide: ${newEnquiry.hideType} | Sizes: ${newEnquiry.sizes} | Breakdown: ${newEnquiry.sizeBreakdown || "-"} | White Label: ${newEnquiry.whiteLabel}` }],
+            paymentTerms: "Wholesale: 50% Advance, 50% Before Dispatch",
+            shippingMethod: "FOB Standard, CIF on request - Incoterms 2020",
+          },
+        }),
+      });
+      const j: any = await res.json().catch(() => ({}));
+      emailOk = res.ok && (j.success !== false);
+    } catch { emailOk = false; }
+    setNewEnquirySending(false);
+    setNewEnquirySent(true);
+    const msg = `Hello Krossford! NEW B2B ENQUIRY - ${ref}\n\n${brief}\n\nFiles sent by Email: ${finalFiles.length} file(s) with Reference ${ref}.\nPlease share Written Quotation - price, MOQ and timeline in writing.\nSample First - Order confirmed only after Sample Approval`;
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+    setNewEnquiryMsg(emailOk ? "Enquiry sent - Email + 【entity-WhatsApp¦canonical_name=WhatsApp】." : "Enquiry sent on WhatsApp. Please check Email.");
   };
 
   const getFinalProduct = () => {
@@ -457,8 +544,81 @@ function B2BPageInner() {
             <h1 className="text-3xl sm:text-4xl tracking-wider uppercase text-white" style={{ fontFamily: "var(--font-brand)" }}>Welcome, {buyer.company || buyer.name}</h1>
             <p className="text-sm text-zinc-300">Email: <span className="text-[#D4AF37] font-bold">{buyer.email}</span> • Wholesale Quotation On Request</p>
             <p className="text-sm text-zinc-300">Sample First • Order confirmed only after Sample Approval • 50% Advance — 50% Before Dispatch.</p>
-            <button suppressHydrationWarning onClick={handleLogout} className="mt-3 border border-zinc-700 text-xs text-white px-4 py-2 rounded hover:border-[#D4AF37] hover:text-[#D4AF37]">Logout</button>
+            <div className="flex flex-wrap justify-center gap-3 pt-2">
+              <button suppressHydrationWarning onClick={() => openNewEnquiry()} className="bg-[#D4AF37] text-black text-xs font-bold uppercase tracking-widest px-6 py-3 rounded hover:bg-[#E8C15A]">+ New Enquiry</button>
+              <button suppressHydrationWarning onClick={handleLogout} className="border border-zinc-700 text-xs text-white px-6 py-3 rounded hover:border-[#D4AF37] hover:text-[#D4AF37]">Logout</button>
+            </div>
           </div>
+
+          {/* NEW ENQUIRY FORM - LOGGED IN */}
+          {showNewEnquiry && (
+            <form id="new-enquiry-form" onSubmit={handleNewEnquirySubmit} className="bg-zinc-950 border border-[#D4AF37]/50 rounded-xl p-6 sm:p-8 space-y-6 scroll-mt-24">
+              <div className="flex items-start justify-between gap-4">
+                <div><h2 className="text-lg uppercase tracking-widest text-white">New Enquiry</h2><p className="text-xs text-zinc-300 mt-1">Select product, tell us hide + quantity + sizes — we will share Written Quotation.</p></div>
+                <button suppressHydrationWarning type="button" onClick={() => setShowNewEnquiry(false)} className="text-zinc-400 text-xl leading-none">✕</button>
+              </div>
+              {newEnquirySent ? (
+                <div className="bg-green-500/10 border border-green-500/40 rounded-lg p-5 text-center space-y-2">
+                  <p className="text-sm font-bold text-green-300">✅ Enquiry Sent!</p>
+                  <p className="text-sm font-bold text-[#D4AF37]">Your Enquiry Reference: {newEnquiryRef}</p>
+                  <p className="text-xs text-zinc-300">{newEnquiryMsg}</p>
+                  <button suppressHydrationWarning type="button" onClick={() => { setShowNewEnquiry(false); setNewEnquirySent(false); setNewEnquiryFiles([]); setNewEnquiry((prev) => ({ ...prev, message: "", sizeBreakdown: "" })); }} className="bg-[#D4AF37] text-black text-xs font-bold px-5 py-2.5 rounded">Done</button>
+                </div>
+              ) : (
+                <>
+                  <div className="space-y-2">
+                    <label className="text-xs uppercase text-zinc-200">1. Select Product *</label>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {B2B_PRODUCTS.map((p) => (
+                        <button suppressHydrationWarning key={p.name} type="button" onClick={() => setNewEnquiry((prev) => ({ ...prev, product: p.name, quantity: String(qtyMap[p.name] ?? Number(p.quantity)) }))} className={`text-left border rounded-lg overflow-hidden ${newEnquiry.product === p.name ? "border-[#D4AF37] ring-1 ring-[#D4AF37]" : "border-zinc-800"}`}>
+                          <div className="h-28 bg-zinc-900 overflow-hidden"><img src={p.img} alt={p.name} className="w-full h-full object-cover" /></div>
+                          <div className="p-3"><p className="text-xs font-bold text-white uppercase leading-snug">{p.name}</p><p className="text-xs text-[#D4AF37] mt-1">{p.moq}</p></div>
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-3 bg-black border border-zinc-800 rounded-lg p-3">
+                      <img src={selectedNewProduct.img} alt={selectedNewProduct.name} className="w-16 h-16 object-cover rounded" />
+                      <div><p className="text-sm font-bold text-white">{selectedNewProduct.name}</p><p className="text-xs text-zinc-300">{selectedNewProduct.desc}</p><p className="text-xs text-[#D4AF37]">Price: On Written Quotation Only</p></div>
+                    </div>
+                  </div>
+                  <div className="border-t border-zinc-800 pt-5 space-y-5">
+                    <p className="text-sm font-bold uppercase tracking-widest text-[#D4AF37]">Customer Demand — What Do You Need?</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Which Hide / Leather? *</label><select suppressHydrationWarning value={newEnquiry.hideType} onChange={(e) => setNewEnquiry({ ...newEnquiry, hideType: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Full-Grain Cow Leather</option><option>Sheep Leather</option><option>Goat Leather</option><option>Suede Leather</option><option>Buffalo Leather</option><option>Not Sure - Recommend Me</option></select></div>
+                      <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">How Many Pieces? *</label><input suppressHydrationWarning type="number" min={1} required value={newEnquiry.quantity} onChange={(e) => setNewEnquiry({ ...newEnquiry, quantity: e.target.value })} placeholder="e.g. 100" className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /><p className="text-xs text-zinc-400">Total quantity — Jacket or Wallet, write total pieces here.</p></div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Sizes *</label><select suppressHydrationWarning value={newEnquiry.sizes} onChange={(e) => setNewEnquiry({ ...newEnquiry, sizes: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>XS-3XL</option><option>S-XL</option><option>M-XL</option><option>L-XL</option><option>One Size</option><option>Custom Sizes - Mention Below</option></select></div>
+                      <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Size Breakdown (How Many Each?)</label><input suppressHydrationWarning type="text" placeholder="e.g. M 30, L 40, XL 30" value={newEnquiry.sizeBreakdown} onChange={(e) => setNewEnquiry({ ...newEnquiry, sizeBreakdown: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Colour</label><select suppressHydrationWarning value={newEnquiry.colour} onChange={(e) => setNewEnquiry({ ...newEnquiry, colour: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Black</option><option>Brown</option><option>Tan / Cognac</option><option>Burgundy</option><option>Navy</option><option>Custom Colour - Mention In Message</option></select></div>
+                      <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Dimensions / Size Run</label><input suppressHydrationWarning type="text" placeholder="e.g. Jacket: XS-3XL / Wallet: 11 x 9 cm" value={newEnquiry.dimensions} onChange={(e) => setNewEnquiry({ ...newEnquiry, dimensions: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Hardware</label><select suppressHydrationWarning value={newEnquiry.hardware} onChange={(e) => setNewEnquiry({ ...newEnquiry, hardware: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Gold - Zipper / Buckle</option><option>Silver - Zipper / Buckle</option><option>Gunmetal / Black - Zipper / Buckle</option><option>Antique Brass</option><option>No Hardware</option></select></div>
+                      <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Lining</label><select suppressHydrationWarning value={newEnquiry.lining} onChange={(e) => setNewEnquiry({ ...newEnquiry, lining: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Satin - Black</option><option>Satin - Custom Colour</option><option>Cotton - Black</option><option>Cotton - Custom Colour</option><option>No Lining</option></select></div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Logo Placement</label><select suppressHydrationWarning value={newEnquiry.logoPlacement} onChange={(e) => setNewEnquiry({ ...newEnquiry, logoPlacement: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Chest - Left</option><option>Chest - Right</option><option>Back - Centre</option><option>Inside Label</option><option>Belt Buckle</option><option>Wallet - Front Corner</option><option>Bag - Front Centre</option><option>No Logo - Plain</option></select></div>
+                      <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Logo Size / Colour</label><select suppressHydrationWarning value={newEnquiry.logoSize} onChange={(e) => setNewEnquiry({ ...newEnquiry, logoSize: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Small - Gold</option><option>Small - Silver</option><option>Small - Black / Debossed</option><option>Medium - Gold</option><option>Medium - Silver</option><option>Large - Gold</option><option>As Per Artwork</option></select></div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Packaging</label><select suppressHydrationWarning value={newEnquiry.packaging} onChange={(e) => setNewEnquiry({ ...newEnquiry, packaging: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Gift Box + Dust Bag</option><option>Gift Box Only</option><option>Dust Bag Only</option><option>Polybag Only</option><option>Custom Packaging - Mention In Message</option></select></div>
+                      <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Target Delivery Date (Optional)</label><input suppressHydrationWarning type="date" value={newEnquiry.targetDate} onChange={(e) => setNewEnquiry({ ...newEnquiry, targetDate: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+                    </div>
+                    <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">White Label Needed?</label><div className="flex items-center gap-6 text-sm text-white"><label className="flex items-center gap-2 cursor-pointer"><input suppressHydrationWarning type="radio" name="newWhiteLabel" value="Yes" checked={newEnquiry.whiteLabel === "Yes"} onChange={(e) => setNewEnquiry({ ...newEnquiry, whiteLabel: e.target.value })} className="accent-[#D4AF37]" /><span>Yes</span></label><label className="flex items-center gap-2 cursor-pointer"><input suppressHydrationWarning type="radio" name="newWhiteLabel" value="No" checked={newEnquiry.whiteLabel === "No"} onChange={(e) => setNewEnquiry({ ...newEnquiry, whiteLabel: e.target.value })} className="accent-[#D4AF37]" /><span>No</span></label></div></div>
+                    <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Upload Logo / Reference / Tech Pack (Optional)</label><input suppressHydrationWarning type="file" multiple accept="image/*,.pdf,.ai,.eps,.svg,.doc,.docx,.xls,.xlsx" onChange={(e) => setNewEnquiryFiles(Array.from(e.target.files || []).slice(0, 5))} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-300 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" />{newEnquiryFiles.length > 0 && <p className="text-xs text-green-400">✅ {newEnquiryFiles.map((f) => f.name).join(", ")}</p>}<p className="text-xs text-zinc-400">Large photo will auto-compress. Total max 30MB.</p></div>
+                    <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Message / Special Demand</label><textarea suppressHydrationWarning rows={3} placeholder="Anything else — stitching, embossing, extra pockets, labels..." value={newEnquiry.message} onChange={(e) => setNewEnquiry({ ...newEnquiry, message: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded p-4 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+                    {newEnquiryMsg && <p className="text-xs text-red-400">{newEnquiryMsg}</p>}
+                    <button suppressHydrationWarning type="submit" disabled={newEnquirySending} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-4 rounded hover:bg-[#E8C15A]">{newEnquirySending ? "Sending... Please Wait..." : "Send New Enquiry →"}</button>
+                    <p className="text-center text-xs text-zinc-400">Price: On Written Quotation Only • Sample First • Bulk: 30-45 Working Days After Order Confirmation (Sample Approved)</p>
+                  </div>
+                </>
+              )}
+            </form>
+          )}
+
           <div className="bg-zinc-950 border border-[#D4AF37]/40 rounded-xl p-5 text-center space-y-2">
             <p className="text-sm font-bold text-[#D4AF37]">Sample First, Then Bulk.</p>
             <p className="text-sm text-zinc-300 leading-relaxed">Bulk starts only after the sample is approved. Before dispatch, you receive production + QC photos / video. No dispatch without your approval.</p>
@@ -483,7 +643,10 @@ function B2BPageInner() {
                       <input suppressHydrationWarning type="number" min={Number(p.quantity)} value={qty} onChange={(e) => setQtyMap((prev) => ({ ...prev, [p.name]: Number(e.target.value) || Number(p.quantity) }))} className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-3 py-2 text-sm text-white focus:border-[#D4AF37] focus:outline-none" />
                     </div>
                     <p className="text-xs text-zinc-300">Sample First • Bulk: 30-45 Working Days After Order Confirmation (Sample Approved)</p>
-                    <a href={`/b2b?product=${encodeURIComponent(p.productType)}&qty=${qty}`} onClick={(e) => { e.preventDefault(); handleGetQuote(p); }} className="block text-center bg-[#D4AF37] text-black text-xs font-bold uppercase tracking-widest px-3 py-3 rounded hover:bg-[#E8C15A]">Request Wholesale Quote →</a>
+                    <div className="space-y-2">
+                      <button suppressHydrationWarning type="button" onClick={() => openNewEnquiry(p.name, qty)} className="block w-full text-center bg-[#D4AF37] text-black text-xs font-bold uppercase tracking-widest px-3 py-3 rounded hover:bg-[#E8C15A]">New Enquiry →</button>
+                      <a href={`/b2b?product=${encodeURIComponent(p.productType)}&qty=${qty}`} onClick={(e) => { e.preventDefault(); handleGetQuote(p); }} className="block text-center border border-zinc-700 text-white text-xs uppercase tracking-widest px-3 py-3 rounded hover:border-[#D4AF37]">Request Wholesale Quote →</a>
+                    </div>
                   </div>
                 </div>
               );
@@ -549,7 +712,7 @@ function B2BPageInner() {
           <p className="text-center text-sm text-zinc-300">Login with your Email + your Password. New here? Signup below.</p>
           <form onSubmit={handleLogin} className="space-y-4">
             <div><label className="text-xs uppercase text-zinc-200">Email *</label><input suppressHydrationWarning type="email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} placeholder="you@company.com" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
-            <div><label className="text-xs uppercase text-zinc-200">Password *</label><div className="relative mt-1"><input suppressHydrationWarning type={showLoginPass ? "text" : "password"} value={loginPass} onChange={(e) => setLoginPass(e.target.value)} placeholder="Your Password" required className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 pr-12 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /><button suppressHydrationWarning type="button" onClick={() => setShowLoginPass(!showLoginPass)} aria-label={showLoginPass ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-lg leading-none">{showLoginPass ? "🙈" : "👁️"}</button></div></div>
+            <div><label className="text-xs uppercase text-zinc-200">Password *</label><div className="relative mt-1"><input suppressHydrationWarning type={showLoginPass ? "text" : "password"} value={loginPass} onChange={(e) => setLoginPass(e.target.value)} placeholder="Your Password" required className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 pr-12 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /><button suppressHydrationWarning type="button" onClick={() => setShowLoginPass(!showLoginPass)} aria-label={showLoginPass ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-lg leading-none">{showLoginPass ? "🙈" : "👁"}</button></div></div>
             {loginError && <p className="text-xs text-red-400 text-center">{loginError}</p>}
             <button suppressHydrationWarning type="submit" disabled={loginLoading} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3.5 rounded hover:bg-[#E8C15A]">{loginLoading ? "Checking..." : "Login →"}</button>
           </form>
@@ -571,8 +734,8 @@ function B2BPageInner() {
                 <form onSubmit={handleForgotVerifyCode} className="space-y-3">
                   <p className="text-xs text-zinc-300 text-center leading-relaxed">Code sent to <span className="text-[#D4AF37] font-bold">{forgotEmail}</span>. Check Inbox / Spam. Code is valid for 15 minutes.</p>
                   <div><label className="text-xs uppercase text-zinc-200">6-Digit Code *</label><input suppressHydrationWarning type="text" inputMode="numeric" maxLength={6} value={forgotCode} onChange={(e) => setForgotCode(e.target.value.replace(/[^0-9]/g, ""))} placeholder="123456" required className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white tracking-[0.5em] text-center focus:border-[#D4AF37] focus:outline-none" /></div>
-                  <div><label className="text-xs uppercase text-zinc-200">New Password *</label><div className="relative mt-1"><input suppressHydrationWarning type={showForgotNewPass ? "text" : "password"} value={forgotNewPass} onChange={(e) => setForgotNewPass(e.target.value)} placeholder="New Password - Min 6 characters" required minLength={6} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 pr-12 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /><button suppressHydrationWarning type="button" onClick={() => setShowForgotNewPass(!showForgotNewPass)} aria-label={showForgotNewPass ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-lg leading-none">{showForgotNewPass ? "🙈" : "👁️"}</button></div></div>
-                  <div><label className="text-xs uppercase text-zinc-200">Confirm New Password *</label><div className="relative mt-1"><input suppressHydrationWarning type={showForgotConfirmPass ? "text" : "password"} value={forgotConfirmPass} onChange={(e) => setForgotConfirmPass(e.target.value)} placeholder="Repeat New Password" required minLength={6} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 pr-12 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /><button suppressHydrationWarning type="button" onClick={() => setShowForgotConfirmPass(!showForgotConfirmPass)} aria-label={showForgotConfirmPass ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-lg leading-none">{showForgotConfirmPass ? "🙈" : "👁️"}</button></div></div>
+                  <div><label className="text-xs uppercase text-zinc-200">New Password *</label><div className="relative mt-1"><input suppressHydrationWarning type={showForgotNewPass ? "text" : "password"} value={forgotNewPass} onChange={(e) => setForgotNewPass(e.target.value)} placeholder="New Password - Min 6 characters" required minLength={6} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 pr-12 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /><button suppressHydrationWarning type="button" onClick={() => setShowForgotNewPass(!showForgotNewPass)} aria-label={showForgotNewPass ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-lg leading-none">{showForgotNewPass ? "🙈" : "👁"}</button></div></div>
+                  <div><label className="text-xs uppercase text-zinc-200">Confirm New Password *</label><div className="relative mt-1"><input suppressHydrationWarning type={showForgotConfirmPass ? "text" : "password"} value={forgotConfirmPass} onChange={(e) => setForgotConfirmPass(e.target.value)} placeholder="Repeat New Password" required minLength={6} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 pr-12 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /><button suppressHydrationWarning type="button" onClick={() => setShowForgotConfirmPass(!showForgotConfirmPass)} aria-label={showForgotConfirmPass ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-lg leading-none">{showForgotConfirmPass ? "🙈" : "👁"}</button></div></div>
                   {forgotError && <p className="text-xs text-red-400 text-center">{forgotError}</p>}
                   {forgotMsg && <p className="text-xs text-green-400 text-center leading-relaxed">{forgotMsg}</p>}
                   <button suppressHydrationWarning type="submit" disabled={forgotLoading} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-3 rounded hover:bg-[#E8C15A]">{forgotLoading ? "Verifying..." : "Verify Code & Reset Password →"}</button>
@@ -618,7 +781,7 @@ function B2BPageInner() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Business Email *</label><input suppressHydrationWarning type="email" required placeholder="you@company.com" value={formData.businessEmail} onChange={(e) => setFormData({ ...formData, businessEmail: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
-              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Create Password *</label><div className="relative"><input suppressHydrationWarning type={showSignupPass ? "text" : "password"} required minLength={6} placeholder="Create a password you will remember" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 pr-12 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /><button suppressHydrationWarning type="button" onClick={() => setShowSignupPass(!showSignupPass)} aria-label={showSignupPass ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-lg leading-none">{showSignupPass ? "🙈" : "👁️"}</button></div><p className="text-xs text-zinc-400">Minimum 6 characters. You will use this password to login.</p></div>
+              <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Create Password *</label><div className="relative"><input suppressHydrationWarning type={showSignupPass ? "text" : "password"} required minLength={6} placeholder="Create a password you will remember" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 pr-12 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /><button suppressHydrationWarning type="button" onClick={() => setShowSignupPass(!showSignupPass)} aria-label={showSignupPass ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-lg leading-none">{showSignupPass ? "🙈" : "👁"}</button></div><p className="text-xs text-zinc-400">Minimum 6 characters. You will use this password to login.</p></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-2"><PhoneInput country={formData.country} value={formData.phone} onChange={(v) => setFormData({ ...formData, phone: v })} label="Phone / WhatsApp" placeholder="3001234567" required={false} /></div>
