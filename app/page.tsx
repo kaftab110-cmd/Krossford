@@ -1,5 +1,6 @@
 // FOLDER: app
 // FILE: page.tsx - KROSSFORD FINAL - UPDATED 2026-12-13
+// FIX 2026-12-13: TRUST_BOXES se B2B hataya - "Retail + B2B Delivery" -> "Retail Delivery", "Wholesale 50% + 50%" -> "Retail 100% Advance". Homepage B2C ke liye hai, B2B payment terms sirf /b2b page pe. Baaki sab same.
 // FIX 2026-12-13 PREMIUM CLEAN: 1) Neeche wala duplicate "Retail + Wholesale Both Available" box hataya - B2B box upar pehle se hai, dobara nahi hoga. 2) KROSSFORD label se "Retail + Wholesale" hataya. 3) TRUST_BOXES se "Wholesale Quotation" box hataya - Wholesale sirf upar B2B box me. Baaki sab same. Heading LEATHER PRODUCTS & FASHION APPAREL same hai - Western Hair-On usi me aata hai.
 // FIX 2026-12-13 HOMEPAGE B2B COMPACT: Homepage wala B2B block chhota kiya - 4 bade cards + lambi export paragraph hatayi. Ab sirf 1 line + 2 buttons. Detail sirf /b2b page pe. Baaki sab same.
 // FIX 2026-12-13: Retail + Wholesale box se "MOQ applies" lafz hataya - MOQ sirf B2B page pe. "Wholesale: See B2B page for details" kar diya. Baaki sab same.
@@ -48,8 +49,8 @@ const CATEGORY_GROUPS = (MAIN_CATEGORIES as readonly string[]).slice(0, 7).map((
 const LARGE_GROUPS = (MAIN_CATEGORIES as readonly string[]).slice(7).map((n) => buildGroup(n));
 const TRUST_BOXES = [
   { title: "Premium Quality", desc: "Full-grain leather, quality checked", icon: "✓" },
-  { title: "Retail + B2B Delivery", desc: "Retail: Gulf, UK, USA, Europe • B2B orders accepted from anywhere", icon: "➤" },
-  { title: "Clear Payment Terms", desc: "Retail 100% Advance • Wholesale 50% + 50% - Confirmed in writing", icon: "✓" },
+  { title: "Retail Delivery", desc: "Retail delivery to Gulf, UK, USA, Europe", icon: "➤" },
+  { title: "Clear Payment Terms", desc: "Retail 100% Advance • Confirmed in writing", icon: "✓" },
   { title: "WhatsApp + Email Support", desc: "Chat on WhatsApp or Email - Reply on working hours", icon: "◷" },
 ];
 const REAL_COMBOS = [
