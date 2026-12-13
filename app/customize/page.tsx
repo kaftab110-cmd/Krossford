@@ -1,0 +1,229 @@
+// FOLDER: app/customize
+// FILE: page.tsx - KROSSFORD B2C CUSTOMIZE - CREATED 2026-12-13
+// FLOW: B2C Customer apna product customize karega - Name / Initials / Logo / Colour / Leather.
+// LOCKED: B2C only - Yahan B2B / Wholesale / MOQ / Quotation wali koi baat nahi hogi. Price product page wala hi rahega.
+// FIX: Photo Base64 me nahi jayegi. Pehle Supabase bucket b2c-custom-designs me upload hogi, Email me sirf link jayega.
+// ENGLISH ONLY: No Roman Urdu on customer-facing UI.
+"use client";
+
+import { useState, useRef } from "react";
+
+const WHATSAPP_NUMBER = "923030006759";
+
+function makeRef() {
+  const y = new Date().getFullYear();
+  const n = Math.floor(1000 + Math.random() * 9000);
+  return `KF-CUST-${y}-${n}`;
+}
+
+async function compressImageFile(file: File): Promise<File> {
+  if (!file.type.startsWith("image/")) return file;
+  if (file.size <= 1.5 * 1024 * 1024) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const maxSide = 1920;
+    let w = bitmap.width;
+    let h = bitmap.height;
+    if (w > maxSide || h > maxSide) { const s = Math.min(maxSide / w, maxSide / h); w = Math.round(w * s); h = Math.round(h * s); }
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", 0.82));
+    if (!blob) return file;
+    return new File([blob], file.name.replace(/\.(png|webp|heic|heif)$/i, ".jpg"), { type: "image/jpeg", lastModified: Date.now() });
+  } catch { return file; }
+}
+
+async function uploadToSupabase(file: File): Promise<string | null> {
+  try {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("bucket", "b2c-custom-designs");
+    const res = await fetch("/api/upload", { method: "POST", body: fd });
+    const j = await res.json().catch(() => ({}));
+    if (res.ok && (j.url || j.image)) return j.url || j.image;
+    return null;
+  } catch { return null; }
+}
+
+function makeMaths() { const a = Math.floor(Math.random() * 8) + 2; const b = Math.floor(Math.random() * 8) + 2; return { a, b, ans: a + b }; }
+
+export default function CustomizePage() {
+  const [form, setForm] = useState({ name: "", email: "", phone: "", country: "United Kingdom", product: "Leather Wallet - Bifold", customType: "Name / Initials", customText: "", fontStyle: "Classic - Gold", leather: "Full-Grain Cow Leather", colour: "Black", hardware: "Gold", lining: "Black", packaging: "Gift Box + Dust Bag", message: "" });
+  const [files, setFiles] = useState<File[]>([]);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [ref, setRef] = useState("");
+  const [msg, setMsg] = useState("");
+  const [uploadStatus, setUploadStatus] = useState("");
+  const [humanChecked, setHumanChecked] = useState(false);
+  const [maths, setMaths] = useState({ a: 2, b: 3, ans: 5 });
+  const [mathsAnswer, setMathsAnswer] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const formStart = useRef(Date.now());
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMsg("");
+    if (honeypot.trim() !== "") { setMsg("Verification failed. Please try again."); return; }
+    if (!humanChecked) { setMsg("Please tick 'I'm not a robot' first."); return; }
+    if (parseInt(mathsAnswer.trim(), 10) !== maths.ans) { setMsg("Wrong answer. Please try again."); setMaths(makeMaths()); setMathsAnswer(""); return; }
+    if (Date.now() - formStart.current < 3000) { setMsg("Please wait a moment and try again."); return; }
+    if (form.customType !== "No Customization - Plain" && !form.customText.trim() && files.length === 0) { setMsg("Please write your Name / Text OR upload your Logo / Design."); return; }
+
+    setSending(true);
+    const newRef = makeRef();
+    setRef(newRef);
+
+    // 1. Compress + Upload to Supabase
+    setUploadStatus(files.length ? "Uploading your design files... Please wait, do not close." : "");
+    const uploadedUrls: string[] = [];
+    for (const f of files) {
+      const small = await compressImageFile(f);
+      const url = await uploadToSupabase(small);
+      if (url) uploadedUrls.push(`${f.name} -> ${url}`);
+    }
+    const filesText = uploadedUrls.length
+      ? `\n\n--- YOUR DESIGN FILES (Supabase Links - Open To View) ---\n${uploadedUrls.join("\n")}`
+      : (files.length ? `\n\n--- YOUR DESIGN FILES ---\n${files.map((f) => f.name).join(", ")} (Upload failed - please send on WhatsApp with Ref ${newRef})` : "\n\n--- YOUR DESIGN FILES ---\nNot uploaded");
+
+    const brief = `B2C CUSTOMIZE REQUEST - ${newRef}\n\nName: ${form.name}\nEmail: ${form.email}\nPhone / WhatsApp: ${form.phone || "Not given"}\nCountry: ${form.country}\n\n--- WHAT TO CUSTOMIZE ---\nProduct: ${form.product}\nCustomization Type: ${form.customType}\nYour Text / Name: ${form.customText || "See uploaded design"}\nFont Style: ${form.fontStyle}\nLeather: ${form.leather}\nColour: ${form.colour}\nHardware: ${form.hardware}\nLining: ${form.lining}\nPackaging: ${form.packaging}${filesText}\n\n--- MESSAGE ---\n${form.message || "Not given"}`;
+
+    // 2. Email via /api/lead - sirf text + link, koi Base64 nahi
+    let emailOk = false;
+    try {
+      const res = await fetch("/api/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "submit",
+          attachments: [],
+          lead: {
+            source: "b2c-customize",
+            enquiryType: "B2C Customize",
+            customerName: form.name,
+            yourName: form.name,
+            email: form.email,
+            contact: form.phone,
+            phone: form.phone,
+            country: form.country,
+            product: form.product,
+            quantity: "1",
+            total: 0,
+            message: `B2C Customize Request\nReference: ${newRef}\n\n${brief}`,
+            items: [{ title: form.product, quantity: 1, notes: `Ref: ${newRef} | Customize: ${form.customType} - ${form.customText || "Logo uploaded"}` }],
+          },
+        }),
+      });
+      const j: any = await res.json().catch(() => ({}));
+      emailOk = res.ok && (j.success !== false);
+      setUploadStatus(uploadedUrls.length ? `Done - ${uploadedUrls.length} file link(s) sent in email.` : "");
+    } catch { emailOk = false; setUploadStatus("Email could not be sent - please send on WhatsApp with Reference."); }
+
+    setSending(false);
+    setSent(true);
+
+    // 3. WhatsApp
+    const wa = `Hello Krossford! B2C CUSTOMIZE REQUEST - ${newRef}\n\n${brief}\n\nI have also sent my design file link(s) by Email with Reference ${newRef}. Please check Email links.`;
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(wa)}`, "_blank");
+  };
+
+  if (sent) {
+    return (
+      <main className="bg-black text-white min-h-screen py-16 px-6 flex items-center justify-center">
+        <div className="bg-zinc-950 border border-green-500/40 rounded-xl p-8 max-w-md w-full text-center space-y-3">
+          <p className="text-lg font-bold text-green-300">✅ Customize Request Sent!</p>
+          <p className="text-sm font-bold text-[#D4AF37]">Your Reference: {ref}</p>
+          <p className="text-xs text-zinc-300 leading-relaxed">We will check your design and reply on Email / WhatsApp. Please press Send on WhatsApp if it is open.</p>
+          {uploadStatus && <p className="text-xs text-green-300">{uploadStatus}</p>}
+          <button onClick={() => { setSent(false); setFiles([]); setForm({ ...form, customText: "", message: "" }); setHumanChecked(false); setMaths(makeMaths()); setMathsAnswer(""); }} className="bg-[#D4AF37] text-black text-xs font-bold px-5 py-3 rounded">Send Another</button>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="bg-black text-white min-h-screen py-16 px-6 sm:px-12">
+      <div className="max-w-3xl mx-auto space-y-8">
+        <div className="text-center space-y-2">
+          <span className="text-xs tracking-widest uppercase text-[#D4AF37] font-bold">KROSSFORD — Make It Yours</span>
+          <h1 className="text-3xl sm:text-4xl uppercase tracking-wider">Customize Your Product</h1>
+          <p className="text-sm text-zinc-300 leading-relaxed max-w-xl mx-auto">Add your Name, Initials or Logo. Hand-made for you — same leather, same stitching, just yours.</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="bg-zinc-950 border border-zinc-800 rounded-xl p-6 sm:p-8 space-y-6">
+          {/* 1. YOUR DETAILS */}
+          <div className="space-y-4">
+            <p className="text-sm font-bold uppercase tracking-widest text-[#D4AF37]">1. Your Details</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1"><label className="text-xs uppercase text-zinc-200">Your Name *</label><input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your Full Name" className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+              <div className="space-y-1"><label className="text-xs uppercase text-zinc-200">Email *</label><input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@email.com" className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1"><label className="text-xs uppercase text-zinc-200">Phone / WhatsApp</label><input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="3001234567" className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+              <div className="space-y-1"><label className="text-xs uppercase text-zinc-200">Country</label><input value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+            </div>
+          </div>
+
+          {/* 2. PRODUCT */}
+          <div className="border-t border-zinc-800 pt-5 space-y-4">
+            <p className="text-sm font-bold uppercase tracking-widest text-[#D4AF37]">2. Which Product?</p>
+            <div className="space-y-1"><label className="text-xs uppercase text-zinc-200">Select Product *</label>
+              <select value={form.product} onChange={(e) => setForm({ ...form, product: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none">
+                <option>Leather Wallet - Bifold</option><option>Leather Wallet - Trifold</option><option>Slim Card Holder</option><option>Long Wallet</option><option>Mini Wallet</option><option>Leather Belt</option><option>Leather Handbag</option><option>Leather Duffle Bag</option><option>Leather Jacket</option><option>Keychain</option><option>Quran Cover Set</option><option>Gift Box Set</option><option>Others - Mention In Message</option>
+              </select>
+            </div>
+          </div>
+
+          {/* 3. CUSTOMIZE */}
+          <div className="border-t border-zinc-800 pt-5 space-y-4">
+            <p className="text-sm font-bold uppercase tracking-widest text-[#D4AF37]">3. What To Customize?</p>
+            <div className="space-y-1"><label className="text-xs uppercase text-zinc-200">Customization Type *</label>
+              <select value={form.customType} onChange={(e) => setForm({ ...form, customType: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none">
+                <option>Name / Initials</option><option>Name + Date</option><option>Logo - Upload Below</option><option>Logo + Name</option><option>Message / Quote</option><option>No Customization - Plain</option>
+              </select>
+            </div>
+            <div className="space-y-1"><label className="text-xs uppercase text-zinc-200">Your Text — Name / Initials / Message</label><input value={form.customText} onChange={(e) => setForm({ ...form, customText: e.target.value })} placeholder="e.g. A. Khan  /  AK  /  Happy Birthday Ammi" className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /><p className="text-xs text-zinc-400">Exactly as you want it on the product. Check spelling — same will be made.</p></div>
+            <div className="space-y-1"><label className="text-xs uppercase text-zinc-200">Font / Logo Style</label>
+              <select value={form.fontStyle} onChange={(e) => setForm({ ...form, fontStyle: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none">
+                <option>Classic - Gold</option><option>Classic - Silver</option><option>Classic - Black / Debossed</option><option>Bold - Gold</option><option>Bold - Silver</option><option>As Per Uploaded Logo</option>
+              </select>
+            </div>
+            <div className="space-y-1"><label className="text-xs uppercase text-zinc-200">Upload Logo / Design / Reference (Optional)</label><input type="file" multiple accept="image/*,.pdf,.ai,.eps,.svg" onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, 5))} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-300 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" />{files.length > 0 && <p className="text-xs text-green-400">✅ {files.map((f) => f.name).join(", ")}</p>}<p className="text-xs text-zinc-400">Max 5 files. Large photo will auto-compress. AI / EPS / SVG / PDF / JPG / PNG accepted.</p></div>
+          </div>
+
+          {/* 4. LEATHER + COLOUR */}
+          <div className="border-t border-zinc-800 pt-5 space-y-4">
+            <p className="text-sm font-bold uppercase tracking-widest text-[#D4AF37]">4. Leather &amp; Colour</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1"><label className="text-xs uppercase text-zinc-200">Leather</label><select value={form.leather} onChange={(e) => setForm({ ...form, leather: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Full-Grain Cow Leather</option><option>Sheep Leather</option><option>Goat Leather</option><option>Suede Leather</option><option>Buffalo Leather</option><option>Not Sure - Recommend Me</option></select></div>
+              <div className="space-y-1"><label className="text-xs uppercase text-zinc-200">Colour</label><select value={form.colour} onChange={(e) => setForm({ ...form, colour: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Black</option><option>Brown</option><option>Tan / Cognac</option><option>Burgundy</option><option>Navy</option><option>Custom Colour - Mention In Message</option></select></div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1"><label className="text-xs uppercase text-zinc-200">Hardware</label><select value={form.hardware} onChange={(e) => setForm({ ...form, hardware: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Gold</option><option>Silver</option><option>Gunmetal / Black</option><option>Antique Brass</option></select></div>
+              <div className="space-y-1"><label className="text-xs uppercase text-zinc-200">Lining</label><select value={form.lining} onChange={(e) => setForm({ ...form, lining: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Black</option><option>Brown</option><option>Custom Colour</option></select></div>
+            </div>
+            <div className="space-y-1"><label className="text-xs uppercase text-zinc-200">Packaging</label><select value={form.packaging} onChange={(e) => setForm({ ...form, packaging: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none"><option>Gift Box + Dust Bag</option><option>Gift Box Only</option><option>Dust Bag Only</option><option>Polybag Only</option></select></div>
+          </div>
+
+          <div className="space-y-1"><label className="text-xs uppercase text-zinc-200">Message / Special Note</label><textarea rows={3} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Anything else — placement, size of name, gift note..." className="w-full bg-zinc-900 border border-zinc-800 rounded p-4 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
+
+          <div style={{ position: "absolute", left: "-9999px", height: 1, overflow: "hidden" }} aria-hidden="true"><label>Website</label><input type="text" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} tabIndex={-1} autoComplete="off" /></div>
+
+          <div className="bg-black border border-[#D4AF37]/40 rounded-xl p-4 space-y-3">
+            <p className="text-xs uppercase tracking-widest text-[#D4AF37] font-bold">Human Verification</p>
+            <label className="flex items-center gap-3 cursor-pointer bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3"><input type="checkbox" checked={humanChecked} onChange={(e) => setHumanChecked(e.target.checked)} className="w-5 h-5 accent-[#D4AF37]" /><span className="text-sm text-white">I&apos;m not a robot</span></label>
+            <div className="flex items-center gap-3"><span className="text-sm bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 whitespace-nowrap text-white">{maths.a} + {maths.b} = ?</span><input type="number" value={mathsAnswer} onChange={(e) => setMathsAnswer(e.target.value)} placeholder="Answer" required className="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /><button type="button" onClick={() => { setMaths(makeMaths()); setMathsAnswer(""); }} className="text-xs underline text-zinc-300">New Q ↻</button></div>
+            {msg && <p className="text-xs text-red-400">{msg}</p>}
+          </div>
+
+          {uploadStatus && <p className="text-xs text-green-300 text-center">{uploadStatus}</p>}
+          <button type="submit" disabled={sending} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-4 rounded hover:bg-[#E8C15A]">{sending ? "Uploading + Sending... Please Wait..." : "Send Customize Request →"}</button>
+          <p className="text-center text-xs text-zinc-400">Customized products are made on your order. Delivery time will be confirmed in writing before payment.</p>
+        </form>
+      </div>
+    </main>
+  );
+}

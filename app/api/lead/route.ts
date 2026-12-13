@@ -2,6 +2,7 @@
 // FILE: route.ts - KROSSFORD LEAD API - UPDATED 2026-12-13
 // FIX 2026-12-13 MATCHED WITH B2B AUTO-COMPRESS: 1 file max 10MB, total max 30MB - B2B page se match. Badi image page pe hi compress hoke aayegi, isliye route pe skip nahi hogi. PDF / AI / DOC compress nahi hoga, waisa hi jayega.
 // FIX 2026-12-13 ATTACHMENTS: B2B page se aane wale attachments (Logo + Reference + Tech Pack) ab email ke saath asli attachment ban ke jayenge.
+// FIX 2026-12-13 CUSTOMIZE: B2C Customize (source b2c-customize / enquiryType B2C Customize) ab kabhi "Proceed to Order" nahi banega - hamesha Enquiry rahega. Pehle har b2c ko Order samajh raha tha.
 // FIX 2026-12-11: B2B me Total / Subtotal / Shipping / Item Price kabhi $ me nahi jayega - B2B hamesha "On Written Quotation" rahega. B2C pe koi farq nahi.
 // LOCKED: B2C = Retail Order ($ Total), B2B = Enquiry only (On Written Quotation). B2B price kabhi public nahi.
 import { NextResponse } from "next/server";
@@ -80,13 +81,18 @@ export async function POST(req: Request) {
     const sourceLower = sourcePageRaw.toLowerCase();
     const enquiryTypeRaw = cleanStr((p as any).enquiryType || body.enquiryType).toUpperCase();
     const channelRaw = cleanStr(p.channel || body.channel).toUpperCase();
+    // FIX 2026-12-13 CUSTOMIZE: enquiryType me "B2C CUSTOMIZE" bhi aata hai - sirf pura "B2C" check karne se miss ho raha tha. STARTSWITH se pakdo.
     let channel: "B2B" | "B2C" = "B2C";
-    if (channelRaw === "B2B" || enquiryTypeRaw === "B2B" || sourceLower.includes("b2b") || sourceLower.includes("wholesale")) channel = "B2B";
-    else if (channelRaw === "B2C" || enquiryTypeRaw === "B2C" || sourceLower.includes("b2c") || sourceLower.includes("checkout")) channel = "B2C";
+    if (channelRaw.startsWith("B2B") || enquiryTypeRaw.startsWith("B2B") || sourceLower.includes("b2b") || sourceLower.includes("wholesale")) channel = "B2B";
+    else if (channelRaw.startsWith("B2C") || enquiryTypeRaw.startsWith("B2C") || sourceLower.includes("b2c") || sourceLower.includes("checkout") || sourceLower.includes("customize")) channel = "B2C";
     const actionRaw = cleanStr(p.action || body.action).toLowerCase();
+    // FIX 2026-12-13 CUSTOMIZE = ENQUIRY ONLY: Customize / Enquiry kabhi Order nahi banega. Sirf asli checkout hi Order banega.
+    const isCustomize = sourceLower.includes("customize") || enquiryTypeRaw.includes("CUSTOMIZE") || incomingMessage.toLowerCase().includes("b2c customize");
+    const isEnquiryOnly = sourceLower.includes("enquiry") || enquiryTypeRaw.includes("ENQUIRY") || isCustomize;
     let action: "enquiry" | "proceed_order" = "enquiry";
     if (channel === "B2B") action = "enquiry";
-    else if (actionRaw === "proceed_order" || actionRaw === "proceed-order" || actionRaw === "order" || actionRaw === "submit" || sourceLower.includes("checkout") || sourceLower.includes("b2c")) action = "proceed_order";
+    else if (isEnquiryOnly) action = "enquiry";
+    else if (actionRaw === "proceed_order" || actionRaw === "proceed-order" || actionRaw === "order" || actionRaw === "submit" || sourceLower.includes("checkout")) action = "proceed_order";
     else action = "enquiry";
     const sourcePage = sourcePageRaw;
     const paymentTerms = cleanStr(p.paymentTerms || body.paymentTerms);
@@ -111,14 +117,16 @@ export async function POST(req: Request) {
     let grandTotal = getNum(grandClean, 0); if (!grandTotal) grandTotal = subtotal + shipping; if (!grandTotal) grandTotal = subtotal;
     const isB2B = channel === "B2B";
     if (isB2B) { subtotal = 0; shipping = 0; grandTotal = 0; }
-    const total = isB2B ? "On Written Quotation" : `$${grandTotal.toFixed(2)}`;
-    const subtotalStr = isB2B ? "On Written Quotation" : `$${subtotal.toFixed(2)}`;
-    const shippingStr = isB2B ? "On Written Quotation" : `$${shipping.toFixed(2)}`;
-    const priceStr = (v: number) => isB2B ? "On Written Quotation" : `$${v}`;
+    // FIX: Customize bhi Enquiry hai - iska Total bhi $ me Order jaisa nahi dikhana. Sirf asli checkout Order ka Total $ me jayega.
+    if (isCustomize) { subtotal = 0; shipping = 0; grandTotal = 0; }
+    const total = (isB2B || isCustomize) ? "On Written Quotation" : `$${grandTotal.toFixed(2)}`;
+    const subtotalStr = (isB2B || isCustomize) ? "On Written Quotation" : `$${subtotal.toFixed(2)}`;
+    const shippingStr = (isB2B || isCustomize) ? "On Written Quotation" : `$${shipping.toFixed(2)}`;
+    const priceStr = (v: number) => (isB2B || isCustomize) ? "On Written Quotation" : `$${v}`;
     const productName = cleanStr(p.product) || (items.length === 1 ? items[0].name : items.length > 1 ? `${items[0].name} + ${items.length - 1} more` : "Order");
     const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.krossford.com").replace(/\/$/, "");
     const toFullImage = (raw: string): string => { if (!raw) return ""; const u = raw.trim(); if (u.startsWith("http")) return encodeURI(u); if (u.startsWith("//")) return encodeURI(`https:${u}`); if (u.startsWith("/")) return encodeURI(`${site}${u}`); return encodeURI(`${site}/${u}`); };
-    const itemsWithImages: Item[] = items.map((i: Item) => ({ ...i, image: toFullImage(i.image), price: isB2B ? 0 : i.price }));
+    const itemsWithImages: Item[] = items.map((i: Item) => ({ ...i, image: toFullImage(i.image), price: (isB2B || isCustomize) ? 0 : i.price }));
     const itemsString = JSON.stringify(itemsWithImages);
     const company = cleanStr(p.company || body.company);
     const message = [`Channel: ${channel} - ${action === "proceed_order" ? "Proceed to Order" : "Enquiry"}`, sourcePage ? `Source Page: ${sourcePage}` : "", company ? `Company: ${company}` : "", `Name: ${name}`, `Email: ${email}`, `Phone / WhatsApp: ${contact}`, address ? `Address: ${address}` : "", city ? `City: ${city}` : "", country ? `Country: ${country}` : "", zip ? `ZIP: ${zip}` : "", `Product: ${productName}`, `Quantity: ${totalQty}`, hideType ? `Hide Type: ${hideType}` : "", paymentTerms ? `Payment Terms: ${paymentTerms}` : "", shippingMethod ? `Shipping Method: ${shippingMethod}` : "", `Subtotal: ${subtotalStr}`, `Shipping: ${shippingStr}`, `Total: ${total}`, attachmentNames ? `Attached Files (${parsed.length}): ${attachmentNames}` : "", skippedCount ? `Skipped Files (too large): ${skippedCount}` : "", notes ? `Notes: ${notes}` : "", incomingMessage ? `--- Checkout Details ---\n${incomingMessage}` : "", `Items: ${itemsString}`].filter(Boolean).join("\n");

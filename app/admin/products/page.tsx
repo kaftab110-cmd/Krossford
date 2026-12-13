@@ -12,6 +12,7 @@ type Product = { id: number; name: string; price: number; category: string; subC
 // FIX 2026-12-11: Refresh button lagaya - Supabase se nayi list dobara aayegi.
 // FIX - 2026-12-12 FRONTEND EDIT ALL: Ab shop.ts wale saare products bhi isi Admin page pe dikhenge - Price Edit / Edit Full / Hide sab yahin se. shop.ts wale ki Price/Category edit karte hi wo Supabase me ban jayega aur uske baad se wahi Supabase wala chalega. shop.ts file ko browser se delete nahi kar sakte, isliye shop.ts wale ka Delete = Hide. Shop page ko Supabase wali Price/Hide ko pehle dekhna hai.
 // FIX - 2026-12-12 HAIR-ON EASY: Category Western / Hair-On select karte hi Description me Hair-On wali line khud lag jayegi - Each Print Varies, Light Shedding... Agar pehle se lagi hai to dobara nahi lagegi. Admin se hi sab manage hoga, shop.ts kholne ki zaroorat nahi. Baaki sab same.
+// FIX - 2026-12-13 SUPABASE BUCKET: Photo ab product-images bucket me save hogi. Bari photo khud compress hogi. Edit Full me bhi photo upload button lag gaya.
 const CATEGORIES = [...MAIN_CATEGORIES] as string[];
 const HAIR_ON_NOTE = "Each Print Varies, Light Shedding At Start Is Normal. Keep Away From Water And Perfume.";
 const withHairOnNote = (desc: string, cat: string) => {
@@ -24,6 +25,38 @@ const slugify = (s: string) => String(s || "").trim().toLowerCase().replace(/[^a
 const getMain = (p: Product | any): string => resolveMainCategory(p as any) || p?.category || "";
 const getAlso = (p: Product | any): string => resolveAlsoShowInMain(p as any) || p?.alsoShowIn || p?.also_show_in || "";
 const getSub = (p: Product | any): string => p?.subCategory || p?.subcategory || "";
+// FIX - COMPRESS: Bari image ko browser me hi chhota karo, taake upload fail na ho. Chhoti image jaisi hai waisi hi jayegi.
+const compressImage = (file: File): Promise<File> => {
+  return new Promise((resolve) => {
+    if (file.size <= 1024 * 1024) return resolve(file);
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const maxSide = 1600;
+      let w = img.width;
+      let h = img.height;
+      if (w > maxSide || h > maxSide) {
+        const ratio = Math.min(maxSide / w, maxSide / h);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return resolve(file);
+      ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((blob) => {
+        if (!blob) return resolve(file);
+        const newName = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+        resolve(new File([blob], newName, { type: "image/jpeg" }));
+      }, "image/jpeg", 0.82);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+};
 export default function AdminProducts() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,6 +75,7 @@ export default function AdminProducts() {
   const [priceOnlyId, setPriceOnlyId] = useState<number | null>(null);
   const [priceOnlyValue, setPriceOnlyValue] = useState("");
   const [savingPriceId, setSavingPriceId] = useState<number | null>(null);
+  const [editUploading, setEditUploading] = useState(false);
   const load = async () => { setLoading(true); try { const res = await fetch("/api/products?all=true"); const j = await res.json() as { products?: Product[] }; const supa = (j.products || []) as Product[]; const supaSlugs = new Set(supa.map((x) => slugify(x.slug || x.name))); const supaIds = new Set(supa.map((x) => x.id)); const shopMapped: Product[] = SHOP_PRODUCTS.filter((s) => !supaSlugs.has(slugify(s.slug)) && !supaIds.has(s.id)).map((s) => ({ id: s.id, name: s.name, price: s.price, category: getMain(s as any) || s.category, subCategory: getSub(s as any), alsoShowIn: getAlso(s as any), image: s.image, stock: 10, description: s.description, is_active: true, slug: s.slug, forHer: !!s.forHer, forHim: !!s.forHim, _source: "shop" as const, _shopId: s.id })); const supaMapped: Product[] = supa.map((x) => ({ ...x, _source: "supabase" as const })); const merged = [...supaMapped, ...shopMapped]; merged.sort((a, b) => a.name.localeCompare(b.name)); setProducts(merged); } catch { const shopMapped: Product[] = SHOP_PRODUCTS.map((s) => ({ id: s.id, name: s.name, price: s.price, category: getMain(s as any) || s.category, subCategory: getSub(s as any), alsoShowIn: getAlso(s as any), image: s.image, stock: 10, description: s.description, is_active: true, slug: s.slug, forHer: !!s.forHer, forHim: !!s.forHim, _source: "shop" as const, _shopId: s.id })); setProducts(shopMapped); } setLoading(false); setRefreshing(false); };
   useEffect(() => { load(); }, []);
   const handleRefresh = () => { setMsg(""); setRefreshing(true); load(); };
@@ -53,8 +87,25 @@ export default function AdminProducts() {
   const editCategoryOptions = editCategory && !CATEGORIES.includes(editCategory) ? [editCategory, ...CATEGORIES] : CATEGORIES;
   const onImageFile = async (f: File | null) => {
     if (!f) return; setUploading(true); setMsg("");
-    try { const fd = new FormData(); fd.append("file", f); const res = await fetch("/api/upload", { method: "POST", body: fd }); const j = await res.json().catch(() => ({})); if (res.ok && (j.url || j.image)) { setImage(j.url || j.image); setMsg("✅ Photo upload ho gayi!"); } else setMsg("Photo upload nahi hui — link paste kar do ya dobara try karo."); }
+    try {
+      const smallFile = await compressImage(f);
+      const fd = new FormData(); fd.append("file", smallFile); fd.append("bucket", "product-images");
+      const res = await fetch("/api/upload", { method: "POST", body: fd }); const j = await res.json().catch(() => ({}));
+      if (res.ok && (j.url || j.image)) { setImage(j.url || j.image); setMsg("✅ Photo upload ho gayi! Supabase me save ho gayi."); }
+      else setMsg(`Photo upload nahi hui — ${j.error || "dobara try karo"}`);
+    }
     catch { setMsg("Photo upload nahi hui — link paste kar do."); } setUploading(false);
+  };
+  const onEditImageFile = async (f: File | null) => {
+    if (!f) return; setEditUploading(true); setMsg("");
+    try {
+      const smallFile = await compressImage(f);
+      const fd = new FormData(); fd.append("file", smallFile); fd.append("bucket", "product-images");
+      const res = await fetch("/api/upload", { method: "POST", body: fd }); const j = await res.json().catch(() => ({}));
+      if (res.ok && (j.url || j.image)) { setEditImage(j.url || j.image); setMsg("✅ Photo upload ho gayi! Save dabao."); }
+      else setMsg(`Photo upload nahi hui — ${j.error || "dobara try karo"}`);
+    }
+    catch { setMsg("Photo upload nahi hui — dobara try karo."); } setEditUploading(false);
   };
   const addProduct = async (e: React.FormEvent) => {
     e.preventDefault(); if (saving) return; setMsg("");
@@ -79,7 +130,6 @@ export default function AdminProducts() {
     setMsg("Deleting..."); setDeletingId(p.id);
     try {
       if (p._source === "shop") {
-        // shop.ts wale ko browser se delete nahi kar sakte - isliye Supabase me HIDDEN entry bana do, Shop page usko chhupa dega.
         const res = await fetch("/api/products", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: p.name, slug: slugify(p.slug || p.name), price: p.price, category: getMain(p), subCategory: getSub(p), alsoShowIn: getAlso(p) || null, image: p.image, stock: p.stock, description: withHairOnNote(p.description, getMain(p)), forHer: !!p.forHer, forHim: !!p.forHim, is_active: false }) });
         const j = await res.json().catch(() => ({}));
         if (!res.ok || j.ok === false) { setMsg(`❌ Hide nahi hua: ${j.error || "API ne mana kar diya"} — HIDE dabao.`); setDeletingId(null); return; }
@@ -96,7 +146,6 @@ export default function AdminProducts() {
   const toggleLive = async (p: Product) => {
     const next = !p.is_active;
     if (p._source === "shop") {
-      // Pehli dafa Hide kar rahe ho to Supabase me entry bana do, uske baad wahi chalegi
       const res = await fetch("/api/products", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: p.name, slug: slugify(p.slug || p.name), price: p.price, category: getMain(p), subCategory: getSub(p), alsoShowIn: getAlso(p) || null, image: p.image, stock: p.stock, description: withHairOnNote(p.description, getMain(p)), forHer: !!p.forHer, forHim: !!p.forHim, is_active: next }) });
       if (!res.ok) { setMsg("Hide save nahi hua — dobara try karo."); return; }
       setMsg(next ? `✅ ${p.name} - LIVE ho gaya, Shop pe dikhega.` : `✅ ${p.name} - HIDE ho gaya, Shop pe nahi dikhega.`); load(); return;
@@ -187,7 +236,7 @@ export default function AdminProducts() {
                   <button onClick={() => setPriceOnlyId(null)} className="bg-zinc-800 px-3 py-1.5 rounded font-bold text-xs uppercase">Cancel</button>
                 </div>
               ) : null}
-              {editId === p.id ? (<div className="space-y-2"><input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="Naam" className="w-full bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded text-xs outline-none focus:border-amber-400" /><div className="flex gap-2 flex-wrap"><input value={editPrice} onChange={(e) => setEditPrice(e.target.value)} placeholder="New Price" className="w-full sm:w-24 bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded text-xs outline-none focus:border-amber-400" /><input value={editStock} onChange={(e) => setEditStock(e.target.value)} placeholder="Stock" className="w-full sm:w-20 bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded text-xs outline-none focus:border-amber-400" /></div><div className="flex gap-2 flex-wrap"><select value={editCategory} onChange={(e) => onEditCategoryChange(e.target.value)} className="flex-1 bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded text-xs outline-none focus:border-amber-400 cursor-pointer"><option value="">Category chuno</option>{editCategoryOptions.map((c) => <option key={c} value={c}>{CATEGORIES.includes(c) ? c : `⚠ Purani: ${c} — Nayi chuno`}</option>)}</select><select value={editSubCategory} onChange={(e) => setEditSubCategory(e.target.value)} disabled={!editCategory} className="flex-1 bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded text-xs outline-none focus:border-amber-400 cursor-pointer disabled:opacity-50"><option value="">Sub-Category chuno — zaroori</option>{editSubList.map((s) => <option key={s} value={s}>{s}</option>)}{editSubCategory && !editSubList.includes(editSubCategory) ? <option value={editSubCategory}>⚠ Purani: {editSubCategory}</option> : null}</select><select value={editAlsoShowIn} onChange={(e) => setEditAlsoShowIn(e.target.value)} disabled={!editCategory} className="flex-1 bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded text-xs outline-none focus:border-amber-400 cursor-pointer disabled:opacity-50"><option value="">Also Show In — Max 1 (Optional)</option>{CATEGORIES.filter((c) => c !== editCategory).map((c) => <option key={c} value={c}>{c}</option>)}</select></div><input value={editImage} onChange={(e) => setEditImage(e.target.value)} placeholder="Image Link" className="w-full bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded text-xs outline-none focus:border-amber-400" /><input value={editDescription} onChange={(e) => setEditDescription(e.target.value)} placeholder="Description" className="w-full bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded text-xs outline-none focus:border-amber-400" /><div className="flex gap-2 flex-wrap"><label className="flex items-center gap-2 bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded cursor-pointer"><input type="checkbox" checked={editForHer} onChange={(e) => setEditForHer(e.target.checked)} className="accent-pink-500" /> For Her</label><label className="flex items-center gap-2 bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded cursor-pointer"><input type="checkbox" checked={editForHim} onChange={(e) => setEditForHim(e.target.checked)} className="accent-blue-500" /> For Him</label><button onClick={saveEdit} className="bg-green-600 px-3 py-1.5 rounded font-bold text-xs uppercase">Save</button><button onClick={() => setEditId(null)} className="bg-zinc-800 px-3 py-1.5 rounded font-bold text-xs uppercase">Cancel</button></div></div>) : (
+              {editId === p.id ? (<div className="space-y-2"><input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="Naam" className="w-full bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded text-xs outline-none focus:border-amber-400" /><div className="flex gap-2 flex-wrap"><input value={editPrice} onChange={(e) => setEditPrice(e.target.value)} placeholder="New Price" className="w-full sm:w-24 bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded text-xs outline-none focus:border-amber-400" /><input value={editStock} onChange={(e) => setEditStock(e.target.value)} placeholder="Stock" className="w-full sm:w-20 bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded text-xs outline-none focus:border-amber-400" /></div><div className="flex gap-2 flex-wrap"><select value={editCategory} onChange={(e) => onEditCategoryChange(e.target.value)} className="flex-1 bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded text-xs outline-none focus:border-amber-400 cursor-pointer"><option value="">Category chuno</option>{editCategoryOptions.map((c) => <option key={c} value={c}>{CATEGORIES.includes(c) ? c : `⚠ Purani: ${c} — Nayi chuno`}</option>)}</select><select value={editSubCategory} onChange={(e) => setEditSubCategory(e.target.value)} disabled={!editCategory} className="flex-1 bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded text-xs outline-none focus:border-amber-400 cursor-pointer disabled:opacity-50"><option value="">Sub-Category chuno — zaroori</option>{editSubList.map((s) => <option key={s} value={s}>{s}</option>)}{editSubCategory && !editSubList.includes(editSubCategory) ? <option value={editSubCategory}>⚠ Purani: {editSubCategory}</option> : null}</select><select value={editAlsoShowIn} onChange={(e) => setEditAlsoShowIn(e.target.value)} disabled={!editCategory} className="flex-1 bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded text-xs outline-none focus:border-amber-400 cursor-pointer disabled:opacity-50"><option value="">Also Show In — Max 1 (Optional)</option>{CATEGORIES.filter((c) => c !== editCategory).map((c) => <option key={c} value={c}>{c}</option>)}</select></div><label className="flex w-full bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded text-xs cursor-pointer text-zinc-400">{editUploading ? "Uploading photo..." : editImage ? `✅ Photo: ${editImage.split("/").pop()}` : "📷 Edit me bhi Device se Photo Upload karo (click karo)"}<input type="file" accept="image/*" className="hidden" onChange={(e) => onEditImageFile(e.target.files?.[0] || null)} /></label><input value={editImage} onChange={(e) => setEditImage(e.target.value)} placeholder="Image Link" className="w-full bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded text-xs outline-none focus:border-amber-400" /><input value={editDescription} onChange={(e) => setEditDescription(e.target.value)} placeholder="Description" className="w-full bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded text-xs outline-none focus:border-amber-400" /><div className="flex gap-2 flex-wrap"><label className="flex items-center gap-2 bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded cursor-pointer"><input type="checkbox" checked={editForHer} onChange={(e) => setEditForHer(e.target.checked)} className="accent-pink-500" /> For Her</label><label className="flex items-center gap-2 bg-zinc-950 border border-zinc-800 px-2 py-1.5 rounded cursor-pointer"><input type="checkbox" checked={editForHim} onChange={(e) => setEditForHim(e.target.checked)} className="accent-blue-500" /> For Him</label><button onClick={saveEdit} className="bg-green-600 px-3 py-1.5 rounded font-bold text-xs uppercase">Save</button><button onClick={() => setEditId(null)} className="bg-zinc-800 px-3 py-1.5 rounded font-bold text-xs uppercase">Cancel</button></div></div>) : (
                 <div className="flex gap-2 flex-wrap"><button onClick={() => { setPriceOnlyId(p.id); setPriceOnlyValue(String(p.price)); setEditId(null); }} className="bg-amber-400 text-black px-3 py-1 rounded font-bold text-xs uppercase">💰 Price Edit</button><button onClick={() => startEdit(p)} className="bg-zinc-700 text-white px-3 py-1 rounded font-bold text-xs uppercase">Edit Full</button><button onClick={() => toggleLive(p)} className={`px-3 py-1 rounded font-bold text-xs uppercase ${p.is_active ? "bg-zinc-800 text-zinc-200" : "bg-green-600 text-white"}`}>{p.is_active ? "Hide" : "Make Live"}</button><button disabled={deletingId === p.id} onClick={() => del(p)} className={`px-3 py-1 rounded font-bold text-xs uppercase ${deletingId === p.id ? "bg-zinc-700 text-zinc-400" : "bg-red-600"}`}>{deletingId === p.id ? "Deleting..." : p._source === "shop" ? "Delete (Hide)" : "Delete"}</button></div>
               )}
             </div>
