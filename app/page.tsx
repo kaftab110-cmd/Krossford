@@ -1,5 +1,6 @@
 // FOLDER: app
 // FILE: page.tsx - KROSSFORD FINAL - UPDATED 2026-12-13
+// FIX 2026-12-13 HOMEPAGE B2B COMPACT: Homepage wala B2B block chhota kiya - 4 bade cards + lambi export paragraph hatayi. Ab sirf 1 line + 2 buttons. Detail sirf /b2b page pe. Baaki sab same.
 // FIX 2026-12-13: Retail + Wholesale box se "MOQ applies" lafz hataya - MOQ sirf B2B page pe. "Wholesale: See B2B page for details" kar diya. Baaki sab same.
 // FIX 2026-12-12: Hair-On Capsule add - GROUP_META me "Western / Hair-On" add kiya - ROW 2 me Bikers ke saath aayega - Baaki sab same - shop.ts me bhi MAIN_CATEGORIES + CATEGORY_TREE me Western / Hair-On add karna hai, warna capsule nahi dikhega.
 // FIX 2026-12-12 (2): CHECKED - GROUP_META me Western / Hair-On maujood hai. CATEGORY_GROUPS slice(0,7)=ROW1, LARGE_GROUPS slice(7)=ROW2. Is file me aur change nahi. Capsule na dikhe to shop.ts check karo.
@@ -88,17 +89,12 @@ export default function Home() {
         </div>
         {openGroup && isLargeOpen && (<div className="mt-2.5 border border-[#E8E0D0] rounded-md bg-white p-3"><p className="text-center text-[#14110D] font-normal text-xs tracking-[0.2em] uppercase mb-2.5">{openGroup.title}</p><div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">{openGroup.subs.map((w) => (<Link key={w.name} href={w.href} className="min-w-0 border border-[#E8E0D0] rounded-md bg-white hover:border-[#C9A96A] transition-colors flex items-center justify-center px-2 py-3 text-center min-h-10"><span className="text-[#14110D] font-normal text-xs leading-snug">{w.name}</span></Link>))}</div><Link href={openGroup.viewAllHref} className="block text-center text-[#C9A96A] text-xs font-normal uppercase tracking-[0.2em] mt-3">{openGroup.viewAll}</Link></div>)}
       </section>
+      {/* FIX 2026-12-13 HOMEPAGE B2B COMPACT: Sirf 1 line + 2 buttons. Detail / MOQ / Export terms sirf /b2b pe. */}
       <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 pt-3 pb-1 overflow-hidden">
         <div className="rounded-md border border-[#C9A96A]/60 bg-[#14110D] text-[#F5F1E8] p-4 sm:p-5">
           <p className="text-center text-xs tracking-[0.2em] uppercase text-[#C9A96A]">B2B / Wholesale — White Label &amp; Custom Production</p>
           <h2 className="text-center text-lg sm:text-xl mt-2 break-words">For Brands, Shops &amp; Bulk Buyers</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4 text-left">
-            <div className="min-w-0 rounded-md border border-white/10 bg-white/5 p-3"><p className="text-xs uppercase tracking-[0.15em] text-[#C9A96A]">1 — Your Brand</p><p className="text-sm mt-1.5 leading-relaxed break-words">White Label + Custom Logo + Custom Design. Made as per your requirement.</p></div>
-            <div className="min-w-0 rounded-md border border-white/10 bg-white/5 p-3"><p className="text-xs uppercase tracking-[0.15em] text-[#C9A96A]">2 — Sample First</p><p className="text-sm mt-1.5 leading-relaxed break-words">Sample first, then bulk. Physical sample or images / videos approval.</p></div>
-            <div className="min-w-0 rounded-md border border-white/10 bg-white/5 p-3"><p className="text-xs uppercase tracking-[0.15em] text-[#C9A96A]">3 — Timeline</p><p className="text-sm mt-1.5 leading-relaxed break-words">30-45 Working Days After Order Confirmation (Sample Approved).</p></div>
-            <div className="min-w-0 rounded-md border border-white/10 bg-white/5 p-3"><p className="text-xs uppercase tracking-[0.15em] text-[#C9A96A]">4 — Payment</p><p className="text-sm mt-1.5 leading-relaxed break-words">50% Advance + 50% Before Dispatch. Written confirmation.</p></div>
-          </div>
-          <p className="text-center text-xs text-[#F5F1E8]/70 mt-3 leading-relaxed break-words">B2B orders accepted from anywhere. Export handled via licensed clearing agent / freight forwarder through Pakistan Single Window — FOB (Standard), Incoterms 2020. CIF available on request. Sample / Small Orders: Courier — Standard, Express or Economy, Buyer chooses. Our responsibility is shipment from Pakistan only. VAT / Customs / Duty + clearance in your country is Buyer&apos;s responsibility. All terms confirmed in writing before dispatch.</p>
+          <p className="text-center text-sm text-[#F5F1E8]/80 mt-2 leading-relaxed break-words">Sample First • Written Quotation • Bulk: 30-45 Working Days After Sample Approval • 50% Advance + 50% Before Dispatch</p>
           <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 mt-4"><a href="/b2b" className="h-10 px-5 rounded-md bg-[#C9A96A] text-[#14110D] hover:bg-[#F5F1E8] text-xs font-normal uppercase tracking-[0.12em] inline-flex items-center justify-center w-full sm:w-auto">Get Wholesale Quote →</a><a href="/contact" className="h-10 px-5 rounded-md border border-[#F5F1E8]/30 hover:border-[#C9A96A] text-xs font-normal uppercase tracking-[0.12em] inline-flex items-center justify-center w-full sm:w-auto">Book Private Consultation</a></div>
         </div>
       </section>
