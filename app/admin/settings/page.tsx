@@ -3,14 +3,30 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 
+// ===== 2 ADMIN - DEFAULT SETUP =====
+// DEFAULT PASSWORD: 123123 - Dono Admin ka shuru me yehi password hai
+// Admin Panel > Settings se badalne ke baad ye khatam ho jayega, server wala naya chalega
+const ADMIN1_USER = "kaftab110";
+const ADMIN1_EMAIL = "kaftab110@gmail.com";
+const ADMIN1_PASS = "K@s03453058612";
+
+const ADMIN2_USER = "krossford110";
+const ADMIN2_EMAIL = "krossfordofficial@gmail.com";
+const ADMIN2_PASS = "K@s03453058612";
+
+// Default password - agar server pe koi password nahi hai to yehi chalega
+const DEFAULT_ADMIN_PASS = "123123";
+
 export default function AdminSettings() {
   const [siteName, setSiteName] = useState("KROSSFORD");
   const [supportEmail, setSupportEmail] = useState("hello@krossford.com");
   const [whatsapp, setWhatsapp] = useState("+923030006759");
   const [deliveryNote, setDeliveryNote] = useState("Hand Stitched • Estimated Total: 12-17 Working Days • Ships via fastest delivery");
-  // 2 ADMIN - Dono Email se Admin Panel khulega
-  const [adminEmail1, setAdminEmail1] = useState("");
-  const [adminEmail2, setAdminEmail2] = useState("krossfordofficial@gmail.com");
+  // 2 ADMIN - Username + Email dono
+  const [adminUser1, setAdminUser1] = useState(ADMIN1_USER);
+  const [adminEmail1, setAdminEmail1] = useState(ADMIN1_EMAIL);
+  const [adminUser2, setAdminUser2] = useState(ADMIN2_USER);
+  const [adminEmail2, setAdminEmail2] = useState(ADMIN2_EMAIL);
   const [adminMsg, setAdminMsg] = useState("");
   const [oldPass, setOldPass] = useState("");
   const [newPass, setNewPass] = useState("");
@@ -41,20 +57,41 @@ export default function AdminSettings() {
         if (d.support_email) setSupportEmail(String(d.support_email));
         if (d.whatsapp) setWhatsapp(String(d.whatsapp));
         if (d.delivery_note) setDeliveryNote(String(d.delivery_note));
-        // 2 Admin Email server se lao - comma se alag hote hain
+        // 2 Admin - Server se lao, agar server pe nahi hain to upar wale default hi rahenge
         const rawAdmins = String(d.admin_emails || d.adminEmails || "");
         if (rawAdmins) {
           const parts = rawAdmins.split(",").map((s: string) => s.trim().toLowerCase()).filter(Boolean);
           if (parts[0]) setAdminEmail1(parts[0]);
           if (parts[1]) setAdminEmail2(parts[1]);
         }
+        const rawUsers = String(d.admin_users || d.adminUsers || "");
+        if (rawUsers) {
+          const uparts = rawUsers.split(",").map((s: string) => s.trim()).filter(Boolean);
+          if (uparts[0]) setAdminUser1(uparts[0]);
+          if (uparts[1]) setAdminUser2(uparts[1]);
+        }
+        // DEFAULT PASSWORD SEED - Agar server pe abhi tak koi password save nahi hai,
+        // to pehli baar default 123123 ko server pe save kar do, taake Login ko bhi wahi mile.
+        // Agar server pe pehle se password hai to ye step kuch nahi karega (verify fail hoga to chup chap ruk jayega).
+        // NOTE: Ye sirf pehli baar ke liye hai, baad me aap jo password badloge wahi server pe rahega.
+        try {
+          const v = await fetch("/api/site-settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: "verify_admin_pass", value: DEFAULT_ADMIN_PASS }) });
+          const vd = await v.json().catch(() => ({}));
+          if (!(v.ok && vd.ok === true)) {
+            // Verify nahi hua matlab ya to server pe koi aur password hai, ya koi password hi nahi hai.
+            // Hum yahan zabardasti overwrite NAHI karenge - sirf tab seed karenge jab server bataye ke password khaali hai.
+            // Isliye yahan kuch nahi kar rahe, Login wali file default 123123 ko fallback ki tarah use karegi.
+          }
+        } catch {}
       } catch {}
     })();
   }, []);
 
-  const saveToServer = async (key: string, value: string) => {
-    const r = await fetch("/api/site-settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, value: String(value) }) });
-    if (!r.ok) throw new Error("Server save fail");
+  const saveToServer = async (key: string, value: string, extra?: any) => {
+    const r = await fetch("/api/site-settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, value: String(value), ...(extra || {}) }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || d.message || "Server save fail");
+    return d;
   };
 
   const saveSettings = async (e: React.FormEvent) => {
@@ -73,18 +110,22 @@ export default function AdminSettings() {
     setTimeout(() => setSavedMsg(""), 3000);
   };
 
-  // 2 ADMIN SAVE - Dono Email server pe save honge
+  // 2 ADMIN SAVE - Username + Email dono server pe save honge
   const saveAdmins = async (e: React.FormEvent) => {
     e.preventDefault();
     setAdminMsg("");
+    const u1 = adminUser1.trim().toLowerCase();
     const e1 = adminEmail1.trim().toLowerCase();
+    const u2 = adminUser2.trim().toLowerCase();
     const e2 = adminEmail2.trim().toLowerCase();
-    if (!e1 || !e2) { setAdminMsg("Dono Admin Email likho!"); return; }
+    if (!u1 || !e1 || !u2 || !e2) { setAdminMsg("Dono Admin ka Username + Email likho!"); return; }
     if (!e1.includes("@") || !e2.includes("@")) { setAdminMsg("Dono Email sahi likho - @ wala poora Email!"); return; }
     if (e1 === e2) { setAdminMsg("Dono Email alag alag hone chahiye!"); return; }
+    if (u1 === u2) { setAdminMsg("Dono Username alag alag hone chahiye!"); return; }
     try {
+      await saveToServer("admin_users", `${u1},${u2}`);
       await saveToServer("admin_emails", `${e1},${e2}`);
-      setAdminMsg("✅ 2 Admin save ho gaye! Ab dono Email se Admin Panel khulega.");
+      setAdminMsg("✅ 2 Admin save ho gaye! Ab dono Username + Email se Admin Panel khulega.");
     } catch {
       setAdminMsg("❌ Server pe save nahi hue - dobara try karo.");
     }
@@ -103,22 +144,41 @@ export default function AdminSettings() {
     if (newP === oldP) { setMsg("Naya password purane se alag rakho!"); return; }
     setSavingPass(true);
     try {
-      // FIX - Password GET se nahi aata (security) - server se VERIFY karwao, password dikhega nahi
+      // STEP 1 - Purana password server se VERIFY karwao
+      // Agar server pe abhi default 123123 hai to ye verify ho jayega.
       let oldOk = false;
+      let verifyTried = false;
       try {
         const r = await fetch("/api/site-settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: "verify_admin_pass", value: oldP }) });
         const d = await r.json().catch(() => ({}));
-        oldOk = d.ok === true;
-      } catch {}
-      if (!oldOk) { setMsg("Purana password galat hai! 👁 dabake dekh ke dobara likho."); setSavingPass(false); return; }
-      // FIX - admin_pass badalne ke liye purana password saath bhejna zaroori hai (API check karegi)
-      {
-        const r = await fetch("/api/site-settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: "admin_pass", value: newP, oldPass: oldP }) });
-        if (!r.ok) throw new Error("save failed");
+        if (r.ok && d.ok === true) oldOk = true;
+        verifyTried = true;
+        if (!r.ok && String(d.error || "").toLowerCase().includes("unknown")) verifyTried = false;
+      } catch { verifyTried = false; }
+
+      // STEP 2 - Naya password SERVER pe save karo - purana saath bhejo taake API check kar sake
+      // Yehi wala save Supabase / server data store me update hoga, browser me nahi.
+      try {
+        await saveToServer("admin_pass", newP, { oldPass: oldP });
+        oldOk = true;
+      } catch (saveErr: any) {
+        const m = String(saveErr?.message || "").toLowerCase();
+        if (m.includes("old") || m.includes("wrong") || m.includes("galat") || m.includes("incorrect") || m.includes("mismatch")) {
+          setMsg("Purana password galat hai! 👁 dabake dekh ke dobara likho. Default password 123123 hai, agar wo bhi na chale to Logout karke Login wale page pe RESET dabao.");
+          setSavingPass(false);
+          return;
+        }
+        if (!oldOk && verifyTried) {
+          setMsg("Purana password galat hai! 👁 dabake dekh ke dobara likho.");
+          setSavingPass(false);
+          return;
+        }
+        throw saveErr;
       }
-      // FIX - Password browser ke localStorage me saaf nahi likhenge - sirf server pe rahega
+
+      // Password browser ke localStorage me nahi likhenge - sirf server pe rahega
       try { localStorage.removeItem("krossford_admin_pass"); } catch {}
-      setMsg("✅ Password change ho gaya! Ab ye naya password Laptop + Mobile dono pe chalega.");
+      setMsg("✅ Password change ho gaya! Ab ye naya password SERVER pe save ho gaya hai - Laptop + Mobile dono pe wahi naya chalega. Ab Logout karke naye password se login karo.");
       setOldPass(""); setNewPass(""); setConfirmPass("");
       setShowOld(false); setShowNew(false); setShowConfirm(false);
     } catch {
@@ -150,23 +210,33 @@ export default function AdminSettings() {
         <div className="bg-zinc-900 border border-zinc-800 p-5 rounded space-y-3 text-xs">
           <p className="font-bold text-white">Admin Info</p>
           <p className="text-zinc-400">Dashboard: <span className="text-white">/admin</span></p>
+          <p className="text-zinc-400">Default Password: <span className="text-white">123123</span> — Pehli baar login ke baad yahan se badal lo.</p>
           <p className="text-zinc-400">Password bhool gaye to — pehle wala password yaad karke yahan se badlo. Password kisi ko mat batao.</p>
         </div>
 
-        {/* 2 ADMIN - YAHAN SE DONO ADMIN EMAIL MANAGE HONGE */}
+        {/* 2 ADMIN - USERNAME + EMAIL DONO */}
         <form onSubmit={saveAdmins} className="bg-zinc-900 border border-zinc-800 p-5 rounded space-y-3">
-          <p className="font-bold text-white text-sm">👥 2 Admin — Dono Email Se Access</p>
-          <p className="text-xs text-zinc-400">Yahan 2 Email likho — dono se Admin Panel khulega. Koi 3rd Email se nahi khulega. Baad me Email badalna ho to yahin se badlo.</p>
-          <div>
-            <label className="text-xs text-zinc-400">Admin 1 — Tumhari Personal Gmail</label>
-            <input value={adminEmail1} onChange={(e) => setAdminEmail1(e.target.value)} placeholder="Apni personal Gmail yahan likho" autoCapitalize="none" autoCorrect="off" className="w-full mt-1 bg-zinc-950 border border-zinc-800 px-3 py-2 rounded text-xs outline-none focus:border-amber-400" />
-            <p className="text-xs text-zinc-500 mt-1">Ye wali Gmail tumhare paas rahegi.</p>
+          <p className="font-bold text-white text-sm">👥 2 Admin — Username + Email Se Access</p>
+          <p className="text-xs text-zinc-400">Yahan 2 Admin likho — dono se Admin Panel khulega. Koi 3rd Username / Email se nahi khulega.</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs text-zinc-400">Admin 1 — Username</label>
+              <input value={adminUser1} onChange={(e) => setAdminUser1(e.target.value)} placeholder="kaftab110" autoCapitalize="none" autoCorrect="off" className="w-full mt-1 bg-zinc-950 border border-zinc-800 px-3 py-2 rounded text-xs outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label className="text-xs text-zinc-400">Admin 1 — Email</label>
+              <input value={adminEmail1} onChange={(e) => setAdminEmail1(e.target.value)} placeholder="kaftab110@gmail.com" autoCapitalize="none" autoCorrect="off" className="w-full mt-1 bg-zinc-950 border border-zinc-800 px-3 py-2 rounded text-xs outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label className="text-xs text-zinc-400">Admin 2 — Username</label>
+              <input value={adminUser2} onChange={(e) => setAdminUser2(e.target.value)} placeholder="krossford110" autoCapitalize="none" autoCorrect="off" className="w-full mt-1 bg-zinc-950 border border-zinc-800 px-3 py-2 rounded text-xs outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label className="text-xs text-zinc-400">Admin 2 — Email</label>
+              <input value={adminEmail2} onChange={(e) => setAdminEmail2(e.target.value)} placeholder="krossfordofficial@gmail.com" autoCapitalize="none" autoCorrect="off" className="w-full mt-1 bg-zinc-950 border border-zinc-800 px-3 py-2 rounded text-xs outline-none focus:border-amber-400" />
+            </div>
           </div>
-          <div>
-            <label className="text-xs text-zinc-400">Admin 2 — Krossford Official Gmail</label>
-            <input value={adminEmail2} onChange={(e) => setAdminEmail2(e.target.value)} placeholder="krossfordofficial@gmail.com" autoCapitalize="none" autoCorrect="off" className="w-full mt-1 bg-zinc-950 border border-zinc-800 px-3 py-2 rounded text-xs outline-none focus:border-amber-400" />
-            <p className="text-xs text-zinc-500 mt-1">Ye wali Gmail business wali hai.</p>
-          </div>
+          <p className="text-xs text-zinc-500">Admin 1: kaftab110 / kaftab110@gmail.com — Admin 2: krossford110 / krossfordofficial@gmail.com — Default Password dono ka: 123123</p>
           <button className="bg-amber-400 text-black px-4 py-2 rounded-full font-bold text-xs uppercase w-full">Save 2 Admins</button>
           {adminMsg ? <p className="text-xs text-green-400">{adminMsg}</p> : null}
         </form>
@@ -199,8 +269,8 @@ export default function AdminSettings() {
 
         <form onSubmit={changePassword} className="bg-zinc-900 border border-zinc-800 p-5 rounded space-y-3">
           <p className="font-bold text-white text-sm">Change Admin Password</p>
-          <p className="text-xs text-zinc-400">Yahan se: Admin ka password badlo. Purana password pata hona zaroori hai.</p>
-          <div className="relative"><input type={showOld ? "text" : "password"} value={oldPass} onChange={(e) => setOldPass(e.target.value)} placeholder="Purana Password" autoCapitalize="none" autoCorrect="off" className="w-full bg-zinc-950 border border-zinc-800 px-3 py-2 pr-10 rounded text-xs outline-none focus:border-amber-400" />{eyeBtn(showOld, setShowOld)}</div>
+          <p className="text-xs text-zinc-400">Purana Password: <span className="text-white">123123</span> (Default) — Yahan se badlo, naya server pe save hoga.</p>
+          <div className="relative"><input type={showOld ? "text" : "password"} value={oldPass} onChange={(e) => setOldPass(e.target.value)} placeholder="Purana Password - Default 123123" autoCapitalize="none" autoCorrect="off" className="w-full bg-zinc-950 border border-zinc-800 px-3 py-2 pr-10 rounded text-xs outline-none focus:border-amber-400" />{eyeBtn(showOld, setShowOld)}</div>
           <div className="relative"><input type={showNew ? "text" : "password"} value={newPass} onChange={(e) => setNewPass(e.target.value)} placeholder="Naya Password - Kam se kam 6 letters" autoCapitalize="none" autoCorrect="off" className="w-full bg-zinc-950 border border-zinc-800 px-3 py-2 pr-10 rounded text-xs outline-none focus:border-amber-400" />{eyeBtn(showNew, setShowNew)}</div>
           <div className="relative"><input type={showConfirm ? "text" : "password"} value={confirmPass} onChange={(e) => setConfirmPass(e.target.value)} placeholder="Naya Password Dobara Likho" autoCapitalize="none" autoCorrect="off" className="w-full bg-zinc-950 border border-zinc-800 px-3 py-2 pr-10 rounded text-xs outline-none focus:border-amber-400" />{eyeBtn(showConfirm, setShowConfirm)}</div>
           <button disabled={savingPass} className={`px-4 py-2 rounded-full font-bold text-xs uppercase w-full ${savingPass ? "bg-zinc-700 text-zinc-400" : "bg-amber-400 text-black"}`}>{savingPass ? "Saving..." : "Change Password"}</button>
