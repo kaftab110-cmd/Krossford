@@ -1,15 +1,16 @@
 // FOLDER: app/contact
 // FILE: page.tsx - KROSSFORD FINAL
-// FIX 2026-12-13 CONTACT (3): Location se "Punjab, Pakistan" hataya - ab sirf "Direct From KROSSFORD" rahega. Baaki sab same - form / Email / 【entity-WhatsApp¦canonical_name=WhatsApp】 / design kuch nahi badla.
-// FIX 2026-12-13 CONTACT SORT OUT: Contact page = sirf enquiry. Company / Alternate Number / Order Type / Quantity / Bulk wali lines / Delivery-Returns box sab hataya - ye sab B2B ya Shipping/Returns page ka kaam hai. Form ab sirf: Name + Email + Country + Mobile + Message + Upload (optional). Right pe sirf Email + 【entity-WhatsApp¦canonical_name=WhatsApp】 + 1 location line. Baaki design / colour same.
-// FIX 2026-12-12 CONTACT: 1) Upar wale "I Want Bulk" card se B2B MOQ numbers hataye - MOQ sirf B2B page pe hoga, Contact pe sirf B2B link rahega. 2) Payment / PayFast / PayPal / Return Address box pehle se hata hua hai - dobara nahi lagana. Baaki sab same.
+// FIX 2026-12-13 CONTACT (4): "MOBILE / 【entity-WhatsApp¦canonical_name=WhatsApp】" wali canonical error hatayi - ab sirf "MOBILE / WhatsApp" likha aayega. const WA = "WhatsApp" kar diya.
+// FIX 2026-12-13 CONTACT (3): Location se "Punjab, Pakistan" hataya - ab sirf "Direct From KROSSFORD" rahega. Baaki sab same - form / Email / WhatsApp / design kuch nahi badla.
+// FIX 2026-12-13 CONTACT SORT OUT: Contact page = sirf enquiry. Company / Alternate Number / Order Type / Quantity / Bulk wali lines / Delivery-Returns box sab hataya - ye sab B2B ya Shipping/Returns page ka kaam hai. Form ab sirf: Name + Email + Country + Mobile + Message + Upload (optional). Right pe sirf Email + WhatsApp + 1 location line. Baaki design / colour same.
+// FIX 2026-12-12 CONTACT: 1) Upar wale "I Want Bulk" card se B2B MOQ numbers hataye - MOQ sirf B2B page pe hoga, Contact pe sirf B2B link rahega. 2) Payment / PayFast / 【entity-PayPal¦canonical_name=PayPal】 / Return Address box pehle se hata hua hai - dobara nahi lagana. Baaki sab same.
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import PhoneInput from "@/components/PhoneInput";
 import { buildFullPhone } from "@/lib/data/phone-codes";
 import { COUNTRIES } from "@/lib/data/countries";
-const WA = "【entity-WhatsApp¦canonical_name=WhatsApp】";
+const WA = "WhatsApp";
 const capWords = (v: string) => v.trim().split(/\s+/).filter(Boolean).map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
 const contact = {
   email: "hello@krossford.com",
@@ -125,7 +126,7 @@ export default function ContactPage() {
               </label>
               {previews.length > 0 && (
                 <div className="mt-3">
-                  <p className="text-xs text-green-400 break-words">✅ {files.length} / 5 Photos Selected</p>
+                  <p className="text-xs text-green-400 break-words">{files.length} / 5 Photos Selected</p>
                   <div className="flex gap-2 mt-2 flex-wrap">
                     {previews.map((src, i) => (
                       <div key={i} className="relative w-20 h-20 rounded overflow-hidden border border-zinc-700">
@@ -135,7 +136,7 @@ export default function ContactPage() {
                       </div>
                     ))}
                   </div>
-                  <p className="text-xs text-[#D4AF37] mt-2 break-words">⚠ Photos are not uploaded from here — After sending the enquiry, please send your design on {WA} (+92303 0006759) or Email (hello@krossford.com) so we receive your design.</p>
+                  <p className="text-xs text-[#D4AF37] mt-2 break-words">Photos are not uploaded from here — After sending the enquiry, please send your design on {WA} (+92303 0006759) or Email (hello@krossford.com) so we receive your design.</p>
                 </div>
               )}
             </div>
@@ -154,7 +155,7 @@ export default function ContactPage() {
             </a>
             <a href={`https://wa.me/${contact.waNumber}?text=${encodeURIComponent("Hi KROSSFORD, I want to enquire about Retail or Wholesale / Bulk leather order.")}`} target="_blank" rel="noopener noreferrer" className="block rounded-md border border-[#25D366]/30 px-4 sm:px-5 py-4 transition hover:border-[#25D366] min-w-0">
               <span className="block text-xs text-zinc-400 uppercase break-words">{WA} / Phone</span>
-              <span className="text-sm font-bold text-[#25D366] break-words">{contact.waDisplay} 💬 Chat Now</span>
+              <span className="text-sm font-bold text-[#25D366] break-words">{contact.waDisplay} Chat Now</span>
             </a>
             <p className="text-xs text-zinc-400 leading-relaxed break-words px-1">{contact.location}</p>
           </div>
