@@ -1,6 +1,7 @@
 // FOLDER: app/api/lead
 // FILE: route.ts - KROSSFORD LEAD API - UPDATED 2026-12-13
-// FIX 2026-12-13 ATTACHMENTS: B2B page se aane wale attachments (Logo + Reference + Tech Pack) ab email ke saath asli attachment ban ke jayenge. Pehle route.ts attachments ko ignore kar raha tha, isliye image kabhi nahi aati thi. Size guard: 1 file max 8MB, total max 25MB - zyada ho to wo file skip hogi, email fail nahi hogi.
+// FIX 2026-12-13 MATCHED WITH B2B AUTO-COMPRESS: 1 file max 10MB, total max 30MB - B2B page se match. Badi image page pe hi compress hoke aayegi, isliye route pe skip nahi hogi. PDF / AI / DOC compress nahi hoga, waisa hi jayega.
+// FIX 2026-12-13 ATTACHMENTS: B2B page se aane wale attachments (Logo + Reference + Tech Pack) ab email ke saath asli attachment ban ke jayenge.
 // FIX 2026-12-11: B2B me Total / Subtotal / Shipping / Item Price kabhi $ me nahi jayega - B2B hamesha "On Written Quotation" rahega. B2C pe koi farq nahi.
 // LOCKED: B2C = Retail Order ($ Total), B2B = Enquiry only (On Written Quotation). B2B price kabhi public nahi.
 import { NextResponse } from "next/server";
@@ -56,7 +57,6 @@ export async function POST(req: Request) {
     const bodyRaw: unknown = await req.json().catch(() => ({}));
     const body = asRecord(bodyRaw); const lead = asRecord(body.lead);
     const hasLead = Object.keys(lead).length > 0; const p: Record<string, unknown> = hasLead ? lead : body;
-    // ATTACHMENT FIX: attachments body se bhi aa sakti hain, lead ke andar se bhi - dono jagah check karo.
     const rawAttachments: unknown[] = Array.isArray(body.attachments) ? (body.attachments as unknown[]) : Array.isArray((lead as any).attachments) ? ((lead as any).attachments as unknown[]) : [];
     const parsed: { filename: string; content: Buffer; contentType: string; size: number }[] = [];
     let skippedCount = 0;
@@ -64,8 +64,9 @@ export async function POST(req: Request) {
     for (const raw of rawAttachments) {
       const one = parseAttachment(asRecord(raw) as IncomingAttachment);
       if (!one) { skippedCount++; continue; }
-      if (one.size > 8 * 1024 * 1024) { skippedCount++; continue; }
-      if (totalAttachBytes + one.size > 25 * 1024 * 1024) { skippedCount++; continue; }
+      // MATCHED WITH B2B PAGE: 1 file max 10MB, total max 30MB
+      if (one.size > 10 * 1024 * 1024) { skippedCount++; continue; }
+      if (totalAttachBytes + one.size > 30 * 1024 * 1024) { skippedCount++; continue; }
       totalAttachBytes += one.size;
       parsed.push(one);
     }
@@ -108,7 +109,6 @@ export async function POST(req: Request) {
     if (!shipping) shipping = moneyFromMessage(incomingMessage, ["Shipping", "Delivery", "Shipping Charge", "Delivery Charge"]);
     const grandClean = getStr(p.grandTotal ?? p.grand_total ?? p.totalAmount ?? p.totalUsd ?? "").replace(/[^0-9.]/g, "");
     let grandTotal = getNum(grandClean, 0); if (!grandTotal) grandTotal = subtotal + shipping; if (!grandTotal) grandTotal = subtotal;
-    // LOCKED B2B: B2B me koi $ price nahi - sirf On Written Quotation
     const isB2B = channel === "B2B";
     if (isB2B) { subtotal = 0; shipping = 0; grandTotal = 0; }
     const total = isB2B ? "On Written Quotation" : `$${grandTotal.toFixed(2)}`;
@@ -132,7 +132,6 @@ export async function POST(req: Request) {
     try {
       const supabase = getSupabase();
       orderId = makeOrderId();
-      // FIX: channel + enquiryType alag se save - taake Admin Orders/Customers filter 100% pakka ho
       const finalSource = sourcePage || (channel === "B2B" ? "b2b-enquiry" : "b2c-checkout");
       const fullRow = { order_id: orderId, name, email, phone: contact, whatsapp: contact, country, product: productName, quantity: String(totalQty), total, amount: total, subtotal: subtotalStr, shipping: shippingStr, delivery_charges: shippingStr, total_quantity: totalQty, total_orders: 1, lead_status: "New", status: "new", source: finalSource, channel: channel, enquiryType: channel, enquiry_type: channel, message, items: itemsWithImages };
       const { error } = await supabase.from("leads").insert([fullRow]);

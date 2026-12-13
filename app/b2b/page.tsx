@@ -1,12 +1,10 @@
 // FOLDER: app/b2b
-// FILE: page.tsx - KROSSFORD B2B / WHOLESALE - LUXURY DESIGN BRIEF + DESIGN PACK + AUTO-APPROVE + HUMAN VERIFY - UPDATED 2026-12-13
-// FIX 2026-12-13 B2B (5): 1) Password SHOW / HIDE eye button - Login + Signup + Reset New + Reset Confirm - 4 jagah. 2) IMAGE UPLOAD FIX - Logo + Reference + Tech Pack ab sirf naam nahi, asli files base64 ban ke /api/lead email ke saath attachments me jayengi. File size check: 1 file max 8MB, total max 20MB.
+// FILE: page.tsx - KROSSFORD B2B / WHOLESALE - UPDATED 2026-12-13
+// FIX 2026-12-13 AUTO-COMPRESS: Badi image khud compress hoke jayegi. Chhoti image original jayegi. PDF / AI / DOC compress nahi hoga.
+// FIX 2026-12-13 B2B (5): Password SHOW / HIDE eye button - Login + Signup + Reset New + Reset Confirm. IMAGE UPLOAD - Logo + Reference + Tech Pack asli files base64 ban ke /api/lead email ke saath attachments me jayengi.
 // FLOW: Signup + Human Verify -> AUTO-APPROVED (Google Sheet) -> Login with Email + Password. No Buyer ID.
-// PROFESSIONAL FLOW (Luxury Manufacturers): Design Brief + Design Pack -> Written Quotation -> Spec Confirmation -> Sample Approval -> Written Confirmation -> Bulk
-// HUMAN VERIFY: 3 Layer - 1) "I'm not a robot" checkbox 2) Simple Maths (new every time) 3) Hidden Honeypot (only robots fill it)
-// SPAM PROTECTION: Robot form will not reach Sheet. Fake buyer can be Blocked later by Admin.
-// LOCKED: No guessed prices - Price only on Written Quotation. Order only after Written Quotation + Sample Approval + Written Confirmation. B2B login is enquiry/quotation only, never payment/order confirmation. No fake reviews, no fake certificates, no "guaranteed / lifetime / 24/7 / cheapest".
-// ENGLISH ONLY: No Roman Urdu on customer-facing UI. All headings use high-contrast white / light grey - no invisible text on black.
+// LOCKED: No guessed prices - Price only on Written Quotation. B2B login is enquiry/quotation only, never payment/order confirmation. No fake reviews, no fake certificates, no "guaranteed / lifetime / 24/7 / cheapest".
+// ENGLISH ONLY: No Roman Urdu on customer-facing UI.
 "use client";
 
 import { useState, useRef, useEffect, Suspense } from "react";
@@ -36,7 +34,6 @@ function makeEnquiryRef() {
   return `KF-${y}-${n}`;
 }
 
-// IMAGE FIX: File -> base64 (data URL) banane ke liye. Email attachment me yehi jayega.
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -44,6 +41,46 @@ function fileToBase64(file: File): Promise<string> {
     reader.onerror = () => reject(new Error("File read failed: " + file.name));
     reader.readAsDataURL(file);
   });
+}
+
+// AUTO-COMPRESS: Sirf image compress hogi. Chhoti image waisi hi rahegi. PDF / AI / DOC ko haath nahi lagayega.
+async function compressImageFile(file: File): Promise<{ file: File; wasCompressed: boolean; oldKB: number; newKB: number }> {
+  const oldKB = Math.round(file.size / 1024);
+  if (!file.type.startsWith("image/")) return { file, wasCompressed: false, oldKB, newKB: oldKB };
+  if (file.size <= 1.5 * 1024 * 1024) return { file, wasCompressed: false, oldKB, newKB: oldKB };
+  try {
+    const bitmap = await createImageBitmap(file);
+    const maxSide = 1920;
+    let w = bitmap.width;
+    let h = bitmap.height;
+    if (w > maxSide || h > maxSide) {
+      const scale = Math.min(maxSide / w, maxSide / h);
+      w = Math.round(w * scale);
+      h = Math.round(h * scale);
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return { file, wasCompressed: false, oldKB, newKB: oldKB };
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    let quality = 0.82;
+    let blob: Blob | null = null;
+    for (let i = 0; i < 2; i++) {
+      blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", quality));
+      if (!blob) break;
+      if (blob.size <= 1.5 * 1024 * 1024) break;
+      quality = 0.68;
+    }
+    if (!blob) return { file, wasCompressed: false, oldKB, newKB: oldKB };
+    const newName = file.name.replace(/\.(png|webp|heic|heif)$/i, ".jpg");
+    const newFile = new File([blob], newName, { type: "image/jpeg", lastModified: Date.now() });
+    const newKB = Math.round(newFile.size / 1024);
+    if (newFile.size >= file.size) return { file, wasCompressed: false, oldKB, newKB: oldKB };
+    return { file: newFile, wasCompressed: true, oldKB, newKB };
+  } catch {
+    return { file, wasCompressed: false, oldKB, newKB: oldKB };
+  }
 }
 
 const B2B_PRODUCTS = [
@@ -88,6 +125,7 @@ function B2BPageInner() {
   const [refFiles, setRefFiles] = useState<File[]>([]);
   const [techPackFile, setTechPackFile] = useState<File | null>(null);
   const [uploadStatus, setUploadStatus] = useState("");
+  const [compressInfo, setCompressInfo] = useState("");
   const [uploading, setUploading] = useState(false);
   const formRef = useRef<HTMLFormElement | null>(null);
 
@@ -180,8 +218,8 @@ function B2BPageInner() {
       const r = await callB2BApi({ action: "login", email: loginEmail.trim(), password: loginPass.trim() });
       if (!r.ok) { setLoginError(r.error || "Wrong Email or Password. Please check and try again."); setLoginLoading(false); return; }
       const found = r.buyer;
-      if (found.status === "blocked") { setLoginError("Your B2B account is BLOCKED. Please contact KROSSFORD on WhatsApp."); setLoginLoading(false); return; }
-      if (found.status === "pending") { setLoginError("Your request is PENDING approval. Please wait for WhatsApp / Email confirmation."); setLoginLoading(false); return; }
+      if (found.status === "blocked") { setLoginError("Your B2B account is BLOCKED. Please contact KROSSFORD on 【entity-WhatsApp¦canonical_name=WhatsApp】."); setLoginLoading(false); return; }
+      if (found.status === "pending") { setLoginError("Your request is PENDING approval. Please wait for 【entity-WhatsApp¦canonical_name=WhatsApp】 / Email confirmation."); setLoginLoading(false); return; }
       if (found.status !== "approved") { setLoginError("Your request is PENDING approval. Please wait."); setLoginLoading(false); return; }
       localStorage.setItem("krossford_b2b_session", JSON.stringify(found));
       setBuyer(found);
@@ -205,12 +243,12 @@ function B2BPageInner() {
       } else {
         setForgotStep(1);
         setForgotSent(false);
-        setForgotError(r?.error || "Code could not be sent automatically. Please tap WhatsApp below - we will send you a code / new password.");
+        setForgotError(r?.error || "Code could not be sent automatically. Please tap 【entity-WhatsApp¦canonical_name=WhatsApp】 below - we will send you a code / new password.");
       }
     } catch {
       setForgotStep(1);
       setForgotSent(false);
-      setForgotError("Could not reach server. Please tap WhatsApp below - we will send you a code / new password.");
+      setForgotError("Could not reach server. Please tap 【entity-WhatsApp¦canonical_name=WhatsApp】 below - we will send you a code / new password.");
     }
     setForgotLoading(false);
   };
@@ -295,17 +333,18 @@ function B2BPageInner() {
     return formData.productType;
   };
 
-  const buildDesignBrief = (ref: string) => {
-    const logoNames = logoFiles.length ? logoFiles.map((f) => `${f.name} (${(f.size / 1024).toFixed(0)} KB)`).join(", ") : "Not uploaded";
-    const refNames = refFiles.length ? refFiles.map((f) => `${f.name} (${(f.size / 1024).toFixed(0)} KB)`).join(", ") : "Not uploaded";
-    const techName = techPackFile ? `${techPackFile.name} (${(techPackFile.size / 1024).toFixed(0)} KB)` : "Not uploaded";
-    return `ENQUIRY REFERENCE: ${ref}\n\n--- DESIGN BRIEF ---\nProduct: ${getFinalProduct()}\nLeather Type: ${formData.leatherType}\nColour: ${formData.colour}\nDimensions / Size Run: ${formData.dimensions || "Not given - Standard Size"}\nHardware: ${formData.hardware}\nLining: ${formData.lining}\nLogo Placement: ${formData.logoPlacement}\nLogo Size / Colour: ${formData.logoSize}\nPackaging: ${formData.packaging}\nQuantity: ${formData.quantity}\nQuantity Breakdown (Colour / Size): ${formData.qtyBreakdown || "Not given"}\nTarget Delivery Date: ${formData.targetDate || "Not given"}\nTech Pack: ${formData.techPackStatus}\nWhite Label: ${formData.whiteLabel}\n\n--- DESIGN PACK FILES (Attached to Email as well) ---\nLogo Artwork Files: ${logoNames}\nReference Photo / Sketch Files: ${refNames}\nTech Pack / Spec Sheet File: ${techName}\n\n--- MESSAGE ---\n${formData.message || "Not given"}`;
+  const buildDesignBrief = (files: File[], ref: string) => {
+    const logoNames = logoFiles.length ? logoFiles.map((f) => `${f.name}`).join(", ") : "Not uploaded";
+    const refNames = refFiles.length ? refFiles.map((f) => `${f.name}`).join(", ") : "Not uploaded";
+    const techName = techPackFile ? `${techPackFile.name}` : "Not uploaded";
+    return `ENQUIRY REFERENCE: ${ref}\n\n--- DESIGN BRIEF ---\nProduct: ${getFinalProduct()}\nLeather Type: ${formData.leatherType}\nColour: ${formData.colour}\nDimensions / Size Run: ${formData.dimensions || "Not given - Standard Size"}\nHardware: ${formData.hardware}\nLining: ${formData.lining}\nLogo Placement: ${formData.logoPlacement}\nLogo Size / Colour: ${formData.logoSize}\nPackaging: ${formData.packaging}\nQuantity: ${formData.quantity}\nQuantity Breakdown (Colour / Size): ${formData.qtyBreakdown || "Not given"}\nTarget Delivery Date: ${formData.targetDate || "Not given"}\nTech Pack: ${formData.techPackStatus}\nWhite Label: ${formData.whiteLabel}\n\n--- DESIGN PACK FILES (Attached to Email) ---\nLogo Artwork Files: ${logoNames}\nReference Photo / Sketch Files: ${refNames}\nTech Pack / Spec Sheet File: ${techName}\nFinal Files Sent (${files.length}): ${files.map((f) => `${f.name} (${(f.size / 1024).toFixed(0)} KB)`).join(", ")}\n\n--- MESSAGE ---\n${formData.message || "Not given"}`;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setVerifyError("");
     setUploadStatus("");
+    setCompressInfo("");
     if (honeypot.trim() !== "") { setVerifyError("Verification failed. Please try again."); return; }
     if (!humanChecked) { setVerifyError("Please tick 'I'm not a robot' first."); return; }
     if (parseInt(mathsAnswer.trim(), 10) !== maths.ans) {
@@ -315,17 +354,26 @@ function B2BPageInner() {
       return;
     }
     if (formStartTimeRef.current && Date.now() - formStartTimeRef.current < 3000) { setVerifyError("Please wait a moment and try again."); return; }
-    // IMAGE FIX: Size check pehle - badi file email fail kar deti hai.
-    const allFiles: File[] = [...logoFiles, ...refFiles, ...(techPackFile ? [techPackFile] : [])];
-    for (const f of allFiles) {
-      if (f.size > 8 * 1024 * 1024) { setVerifyError(`File too large: ${f.name} - 1 file max 8MB. Please compress / resize and try again.`); return; }
-    }
-    const totalSize = allFiles.reduce((s, f) => s + f.size, 0);
-    if (totalSize > 20 * 1024 * 1024) { setVerifyError("Total files too large - max 20MB total. Please remove some files."); return; }
+    const originalFiles: File[] = [...logoFiles, ...refFiles, ...(techPackFile ? [techPackFile] : [])];
+    const originalTotal = originalFiles.reduce((s, f) => s + f.size, 0);
+    if (originalTotal > 30 * 1024 * 1024) { setVerifyError("Total files too large - max 30MB total. Please remove some files or send rest on WhatsApp."); return; }
     const finalProduct = getFinalProduct();
     const ref = makeEnquiryRef();
     setEnquiryRef(ref);
-    const brief = buildDesignBrief(ref);
+    setUploading(true);
+    setUploadStatus(originalFiles.length ? "Optimizing images... Please wait, do not close." : "");
+    let finalFiles: File[] = originalFiles;
+    try {
+      const results = await Promise.all(originalFiles.map((f) => compressImageFile(f)));
+      finalFiles = results.map((r) => r.file);
+      const compressedOnes = results.filter((r) => r.wasCompressed);
+      if (compressedOnes.length) {
+        setCompressInfo(`Auto-compressed ${compressedOnes.length} image(s): ${compressedOnes.map((r) => `${r.file.name} ${(r.oldKB / 1024).toFixed(1)}MB → ${(r.newKB / 1024).toFixed(1)}MB`).join(", ")}`);
+      }
+    } catch {
+      finalFiles = originalFiles;
+    }
+    const brief = buildDesignBrief(finalFiles, ref);
     try {
       const r = await callB2BApi({
         action: "signup",
@@ -338,21 +386,20 @@ function B2BPageInner() {
         product: finalProduct,
         quantity: formData.quantity,
         whiteLabel: formData.whiteLabel,
-        message: `${brief} | Alt Phone: ${formData.altPhone || "Not given"} | Files Attached: ${allFiles.length}`,
+        message: `${brief} | Alt Phone: ${formData.altPhone || "Not given"} | Files Attached: ${finalFiles.length}`,
       });
-      if (!r.ok) { alert(r.error || "Signup failed. Please try again."); return; }
+      if (!r.ok) { setUploading(false); alert(r.error || "Signup failed. Please try again."); return; }
     } catch (err) {
       console.error("B2B SHEET SIGNUP FAILED:", err);
+      setUploading(false);
       alert("Connection failed. Please try again.");
       return;
     }
-    // IMAGE FIX: Files ko base64 bana ke email ke saath attachments me bhejo.
     let emailOk = false;
     try {
-      setUploading(true);
-      setUploadStatus(allFiles.length ? `Uploading ${allFiles.length} file(s)... Please wait, do not close.` : "");
+      setUploadStatus(finalFiles.length ? `Sending ${finalFiles.length} file(s) with email... Please wait.` : "");
       const attachments: { filename: string; content: string; contentType: string }[] = [];
-      for (const f of allFiles) {
+      for (const f of finalFiles) {
         const dataUrl = await fileToBase64(f);
         attachments.push({ filename: f.name, content: dataUrl, contentType: f.type || "application/octet-stream" });
       }
@@ -376,11 +423,11 @@ function B2BPageInner() {
       });
       const j: any = await res.json().catch(() => ({}));
       emailOk = res.ok && (j.success !== false);
-      setUploadStatus(allFiles.length ? `Done - ${allFiles.length} file(s) attached to email.` : "");
+      setUploadStatus(finalFiles.length ? `Done - ${finalFiles.length} file(s) attached to email.` : "");
     } catch (err) { console.error("B2B EMAIL FAILED:", err); emailOk = false; setUploadStatus("Files could not be attached - enquiry text was sent. Please send files on WhatsApp with Reference."); }
     setUploading(false);
     setEmailStatus(emailOk ? "sent" : "failed");
-    const msg = `Hello Krossford! NEW B2B ENQUIRY - ${ref}\n\nName: ${formData.yourName}\nCompany: ${formData.companyName}\nEmail: ${formData.businessEmail}\nPhone / WhatsApp: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\n\n${brief}\n\nI have also sent my Design Pack files (${allFiles.length} file(s)) by Email with Reference ${ref}. Please check Email attachments.\nPlease share Wholesale Quote in writing.\nPayment Terms: 50% Advance - 50% Before Dispatch\nSample First - Order confirmed only after Sample Approval\nBulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)`;
+    const msg = `Hello Krossford! NEW B2B ENQUIRY - ${ref}\n\nName: ${formData.yourName}\nCompany: ${formData.companyName}\nEmail: ${formData.businessEmail}\nPhone / WhatsApp: ${formData.phone || "Not given"}${formData.altPhone ? `\nAlternate: ${formData.altPhone}` : ""}\nCountry: ${formData.country}\n\n${brief}\n\nI have also sent my Design Pack files (${finalFiles.length} file(s)) by Email with Reference ${ref}. Please check Email attachments.\nPlease share Wholesale Quote in writing.\nPayment Terms: 50% Advance - 50% Before Dispatch\nSample First - Order confirmed only after Sample Approval\nBulk Production: 30-45 Working Days After Order Confirmation (Sample Approved)`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
     setSubmitted(true);
   };
@@ -393,6 +440,7 @@ function B2BPageInner() {
     setRefFiles([]);
     setTechPackFile(null);
     setUploadStatus("");
+    setCompressInfo("");
     setHumanChecked(false);
     setMaths(makeMaths());
     setMathsAnswer("");
@@ -554,6 +602,7 @@ function B2BPageInner() {
             <p className="text-sm text-zinc-100 leading-relaxed">Your account is created and approved. Now login above with your Email + Password.</p>
             {enquiryRef && <p className="text-sm font-bold text-[#D4AF37]">Your Enquiry Reference: {enquiryRef}</p>}
             <p className="text-xs text-zinc-300 leading-relaxed">Your Design Pack files were attached to the Email we sent to KROSSFORD. If any file was too large, please send it on WhatsApp with this Reference Number.</p>
+            {compressInfo && <p className="text-xs text-[#D4AF37]">{compressInfo}</p>}
             {uploadStatus && <p className="text-xs text-green-300">{uploadStatus}</p>}
             <p className="text-xs text-zinc-300">Status: {emailStatus === "sent" ? "Email + WhatsApp sent." : "Please press Send on WhatsApp."}</p>
             <button suppressHydrationWarning onClick={handleReset} className="bg-[#D4AF37] text-black text-xs px-5 py-3 rounded">Create Another</button>
@@ -617,13 +666,14 @@ function B2BPageInner() {
             <div className="border-t border-zinc-800 pt-6 space-y-6">
               <div className="text-center space-y-1">
                 <h4 className="text-base uppercase tracking-widest text-white">Design Pack — Upload Your Files</h4>
-                <p className="text-xs text-zinc-300">Your design, logo and tech pack will not be shared with any other buyer. Files are attached to the Email we send to KROSSFORD.</p>
+                <p className="text-xs text-zinc-300">Large photos are auto-optimized before sending. Small photos are sent as original. Files are attached to the Email we send to KROSSFORD.</p>
               </div>
               <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">1. Logo Artwork (Optional)</label><input suppressHydrationWarning type="file" accept=".ai,.eps,.svg,.pdf,.png,.jpg,.jpeg" multiple onChange={(e) => setLogoFiles(Array.from(e.target.files || []))} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-300 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" /><p className="text-xs text-zinc-400">Preferred: Vector - AI / EPS / SVG / PDF. JPG / PNG also accepted. Max 5 files.</p>{logoFiles.length > 0 && <p className="text-xs text-green-400">✅ {logoFiles.map((f) => f.name).join(", ")}</p>}</div>
               <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">2. Reference Photo / Sketch (Optional)</label><input suppressHydrationWarning type="file" accept="image/*,.pdf" multiple onChange={(e) => setRefFiles(Array.from(e.target.files || []).slice(0, 5))} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-300 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" /><p className="text-xs text-zinc-400">Front / Back / Inside / Detail photos. Max 5 files. If no tech pack, these photos are enough.</p>{refFiles.length > 0 && <p className="text-xs text-green-400">✅ {refFiles.map((f) => f.name).join(", ")}</p>}</div>
               <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">3. Tech Pack / Spec Sheet (Optional)</label><input suppressHydrationWarning type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onChange={(e) => setTechPackFile(e.target.files?.[0] || null)} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-300 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" /><p className="text-xs text-zinc-400">If you have a tech pack, upload it here. If not, leave empty — we will make it for you.</p>{techPackFile && <p className="text-xs text-green-400">✅ {techPackFile.name}</p>}</div>
+              {compressInfo && <p className="text-xs text-[#D4AF37] text-center">{compressInfo}</p>}
               {uploadStatus && <p className="text-xs text-green-300 text-center">{uploadStatus}</p>}
-              <p className="text-xs text-zinc-400 text-center leading-relaxed">Files are attached to the Email sent to KROSSFORD. 1 file max 8MB, total max 20MB. Bigger files please send on WhatsApp with your Enquiry Reference Number.</p>
+              <p className="text-xs text-zinc-400 text-center leading-relaxed">Total max 30MB. Badi photo auto-compress hoke chhoti ho jayegi — tumhe kuch karne ki zaroorat nahi. Baaki badi file WhatsApp pe Reference ke saath bhej dein.</p>
             </div>
 
             <div className="space-y-2"><label className="text-xs uppercase text-zinc-200">Project Specifications &amp; Message</label><textarea suppressHydrationWarning rows={4} placeholder="Mention anything not covered above — special stitching, embossing, extra pockets, labels..." value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded p-4 text-sm text-white focus:border-[#D4AF37] focus:outline-none" /></div>
@@ -648,7 +698,7 @@ function B2BPageInner() {
               {verifyError && <p className="text-xs text-red-400">{verifyError}</p>}
             </div>
 
-            <button suppressHydrationWarning type="submit" disabled={uploading} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-4 rounded hover:bg-[#E8C15A] transition-colors">{uploading ? "Uploading Files... Please Wait..." : "Submit Design Brief → Auto-Approved"}</button>
+            <button suppressHydrationWarning type="submit" disabled={uploading} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-4 rounded hover:bg-[#E8C15A] transition-colors">{uploading ? "Optimizing + Sending... Please Wait..." : "Submit Design Brief → Auto-Approved"}</button>
             <p className="text-center text-xs text-zinc-400">Your account will be Auto-Approved, then you can login with your Email + Password. 50% Advance - 50% Before Dispatch • Bulk: 30-45 Working Days After Order Confirmation (Sample Approved)</p>
           </form>
         )}
