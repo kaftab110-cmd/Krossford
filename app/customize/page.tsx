@@ -6,6 +6,7 @@
 // FIX: Photo Base64 me nahi jayegi. Pehle Supabase bucket b2c-custom-designs me upload hogi, Email me sirf link jayega.
 // ENGLISH ONLY: No Roman Urdu on customer-facing UI.
 // FIX 2026-12-13 FROM-PRODUCT: Product page se /customize?product=...&colour=...&design=... aane pe product + colour pehle se bhara hua aayega. Upar gold box me "Customizing: ..." dikhega. Seedha /customize kholne pe purana default rahega.
+// FIX 2026-12-13 COLOUR MAP + MATHS: 1) Product page "Dark Brown" bhejta tha, Customize me option "Brown" tha - select me alag extra option ban jaata tha. Ab Dark Brown -> Brown, Cognac Tan -> Tan / Cognac map hoga, email me bhi 1 hi naam jayega. 2) Maths question hamesha 2+3 se shuru hota tha - ab page khulte hi naya random sawal banega. Baaki sab same.
 "use client";
 
 import { useState, useRef, useEffect, Suspense } from "react";
@@ -53,6 +54,18 @@ async function uploadToSupabase(file: File): Promise<string | null> {
 
 function makeMaths() { const a = Math.floor(Math.random() * 8) + 2; const b = Math.floor(Math.random() * 8) + 2; return { a, b, ans: a + b }; }
 
+// Product page wale colour naam -> Customize wale option naam. Email + select dono me 1 hi naam rahega.
+const mapColourFromProduct = (c: string): string => {
+  const t = String(c || "").trim().toLowerCase();
+  if (!t) return "";
+  if (t === "black") return "Black";
+  if (t === "dark brown" || t === "brown" || t === "chocolate brown") return "Brown";
+  if (t === "cognac tan" || t === "tan / cognac" || t === "tan" || t === "cognac") return "Tan / Cognac";
+  if (t === "burgundy") return "Burgundy";
+  if (t === "navy" || t === "navy blue") return "Navy";
+  return c.trim();
+};
+
 const INPUT_CLS = "w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white placeholder:text-zinc-400 focus:border-[#D4AF37] focus:outline-none";
 const SELECT_CLS = "w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none [&>option]:bg-zinc-900 [&>option]:text-white";
 const LABEL_CLS = "text-xs uppercase text-zinc-200 font-semibold";
@@ -76,10 +89,14 @@ function CustomizeInner() {
   const [honeypot, setHoneypot] = useState("");
   const formStart = useRef(Date.now());
 
-  // FIX 2026-12-13: Product page se aaya hai to ?product / ?colour / ?design se bharo. Sirf 1 baar.
+  // FIX: Page khulte hi naya random maths sawal - hamesha 2+3 nahi rahega.
+  useEffect(() => { setMaths(makeMaths()); }, []);
+
+  // FIX 2026-12-13: Product page se aaya hai to ?product / ?colour / ?design se bharo. Sirf 1 baar. Colour map hoke aayega.
   useEffect(() => {
     const p = (searchParams.get("product") || "").trim();
-    const c = (searchParams.get("colour") || "").trim();
+    const cRaw = (searchParams.get("colour") || "").trim();
+    const c = mapColourFromProduct(cRaw);
     const d = (searchParams.get("design") || "").trim();
     if (!p && !c && !d) return;
     setForm((prev) => ({ ...prev, product: p || prev.product, colour: c || prev.colour }));
@@ -178,7 +195,6 @@ function CustomizeInner() {
       <div className="max-w-3xl mx-auto space-y-8">
         <div className="text-center space-y-2">
           <span className="text-xs tracking-widest uppercase text-[#D4AF37] font-bold">KROSSFORD — Make It Yours</span>
-          {/* FIX: pehle h1 pe koi text colour nahi tha - isliye black-on-black ho gaya tha. Ab text-white pakka hai. */}
           <h1 className="text-3xl sm:text-4xl uppercase tracking-wider text-white font-bold">Customize Your Product</h1>
           <p className="text-sm text-zinc-300 leading-relaxed max-w-xl mx-auto">Add your Name, Initials or Logo. Hand-made for you — same leather, same stitching, just yours.</p>
           {fromProduct && (
@@ -189,7 +205,6 @@ function CustomizeInner() {
         </div>
 
         <form onSubmit={handleSubmit} className="bg-zinc-950 border border-zinc-800 rounded-xl p-6 sm:p-8 space-y-6">
-          {/* 1. YOUR DETAILS */}
           <div className="space-y-4">
             <p className="text-sm font-bold uppercase tracking-widest text-[#D4AF37]">1. Your Details</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -202,7 +217,6 @@ function CustomizeInner() {
             </div>
           </div>
 
-          {/* 2. PRODUCT */}
           <div className="border-t border-zinc-800 pt-5 space-y-4">
             <p className="text-sm font-bold uppercase tracking-widest text-[#D4AF37]">2. Which Product?</p>
             <div className="space-y-1"><label className={LABEL_CLS}>Select Product *</label>
@@ -212,7 +226,6 @@ function CustomizeInner() {
             </div>
           </div>
 
-          {/* 3. CUSTOMIZE */}
           <div className="border-t border-zinc-800 pt-5 space-y-4">
             <p className="text-sm font-bold uppercase tracking-widest text-[#D4AF37]">3. What To Customize?</p>
             <div className="space-y-1"><label className={LABEL_CLS}>Customization Type *</label>
@@ -229,7 +242,6 @@ function CustomizeInner() {
             <div className="space-y-1"><label className={LABEL_CLS}>Upload Logo / Design / Reference (Optional)</label><input type="file" multiple accept="image/*,.pdf,.ai,.eps,.svg" onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, 5))} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-200 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" />{files.length > 0 && <p className="text-xs text-green-400">✅ {files.map((f) => f.name).join(", ")}</p>}<p className="text-xs text-zinc-400">Max 5 files. Large photo will auto-compress. AI / EPS / SVG / PDF / JPG / PNG accepted.</p></div>
           </div>
 
-          {/* 4. LEATHER + COLOUR */}
           <div className="border-t border-zinc-800 pt-5 space-y-4">
             <p className="text-sm font-bold uppercase tracking-widest text-[#D4AF37]">4. Leather &amp; Colour</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

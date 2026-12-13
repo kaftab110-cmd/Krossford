@@ -8,6 +8,7 @@
 // FIX 2026-12-12 PRODUCT HYDRATION: Wishlist localStorage se aati hai - server pe "Add to Wishlist", browser pe "Saved in Wishlist" banne se mismatch aata tha. mounted state lagaya + button pe suppressHydrationWarning. Baaki sab same.
 // FIX 2026-12-13 DOUBLE KHATAM: Product page se bara "I WANT CUSTOM MADE PRODUCT" wala form hata diya - ab sirf 1 button hai jo /customize page kholta hai. Double form / double email khatam. Custom Made ka saara kaam sirf /customize page pe hoga. Additional Options wala chhota option waisa hi hai.
 // FIX 2026-12-13 SORT OUT - GOOGLE RULE: Jo cheez product ko badalti hai (Design / Colour / Qty) wo product page pe rahegi. Jo cheez sirf request/form hai (Engraving / Logo upload / Custom Text+Image) wo sirf /customize page pe hogi. Isliye ADDITIONAL OPTIONS wala poora block bhi product page se DELETE kar diya - ab product page pe koi duplicate customize form nahi hai, sirf 1 button hai. SETTING: PRODUCT_CUSTOMIZE_MODE neeche hai - "BUTTON_ONLY" = sirf 1 button (abhi ye), "OFF" = button bhi chhupa do, "INLINE" = purana form wapas (mat use karo).
+// FIX 2026-12-13 PRODUCT PRICE: Pehle localProduct milte hi /api/products call hi nahi hoti thi - Admin price kabhi dikhti hi nahi thi. Ab hamesha background me Admin check hoga. Admin me same slug hai to Admin price jeetegi, designs / gallery shop.ts wali rahengi taake photos na tootein. Admin me nahi hai to shop.ts wali fallback price dikhegi. Baaki sab same.
 "use client";
 import { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
@@ -15,13 +16,7 @@ import { useParams } from "next/navigation";
 import { products, getProductDesigns, resolveMainCategory, buildDesignImages, type ProductColor } from "@/lib/data/shop";
 import { readCartItems, saveCart } from "@/lib/cart";
 import { useRegion } from "@/lib/region";
-
-// CUSTOMIZE SETTING — Sirf ye 1 line badlo:
-// "BUTTON_ONLY" = Product page pe sirf 1 Customize button (RECOMMENDED - abhi ye rakho)
-// "OFF" = Customize button bhi chhup jayega
-// "INLINE" = Purana wala form wapas aa jayega (mat use karo)
 const PRODUCT_CUSTOMIZE_MODE: "BUTTON_ONLY" | "OFF" | "INLINE" = "BUTTON_ONLY";
-
 const normalize = (s: string | number | null | undefined): string => String(s ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const FALLBACK_IMG = "/images/D2-Bifold-Black-Plain-Front.jpg";
 const FIXED_COLORS: ProductColor[] = [
@@ -40,7 +35,7 @@ export default function ProductPage() {
   const [dbLoading, setDbLoading] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   useEffect(() => {
-    if (localProduct && !isDbSlug) { setDbLoading(false); return; }
+    // FIX 2026-12-13: Pehle yahan localProduct milte hi return ho jaata tha - ab hamesha Admin check hoga, taake Admin price jeete.
     setDbLoading(true); setDbError(""); setDbProduct(null);
     let cancelled = false;
     const controller = new AbortController();
@@ -52,7 +47,7 @@ export default function ProductPage() {
         if (res?.error) { setDbError(String(res.error)); return; }
         const rows: any[] = Array.isArray(res) ? res : res?.products || [];
         const row = rows.find((r: any) => normalize(r.slug) === normalize(slug) || normalize(`admin-${r.id}`) === normalize(slug) || normalize(r.id) === normalize(slug) || normalize(r.name) === normalize(slug));
-        if (!row) { setDbError("Product not found in Supabase for slug: " + slug); return; }
+        if (!row) { if (!localProduct) setDbError("Product not found in Supabase for slug: " + slug); return; }
         let img = row.image || row.image_url || row.photo || FALLBACK_IMG;
         if (!img.startsWith("/") && !img.startsWith("http")) img = "/images/" + img;
         if (!img || img === "/images/") img = FALLBACK_IMG;
@@ -62,7 +57,13 @@ export default function ProductPage() {
       .finally(() => { clearTimeout(timer); if (!cancelled) setDbLoading(false); });
     return () => { cancelled = true; clearTimeout(timer); controller.abort(); };
   }, [slug, retryCount]);
-  const product: any = isDbSlug ? dbProduct : (localProduct || dbProduct);
+  // Merge: local = base (photos / designs surakshit), Admin = price / name / description override (agar Admin me hai to).
+  const product: any = useMemo(() => {
+    if (isDbSlug) return dbProduct;
+    if (!localProduct) return dbProduct;
+    if (!dbProduct) return localProduct;
+    return { ...localProduct, name: dbProduct.name || localProduct.name, description: dbProduct.description || localProduct.description, price: Number(dbProduct.price) > 0 ? Number(dbProduct.price) : localProduct.price, category: dbProduct.category || localProduct.category, subCategory: dbProduct.subCategory || localProduct.subCategory, alsoShowIn: dbProduct.alsoShowIn || localProduct.alsoShowIn, forHer: dbProduct.forHer ?? localProduct.forHer, badge: dbProduct.badge || localProduct.badge };
+  }, [localProduct, dbProduct, isDbSlug]);
   const displayCategory = product ? (resolveMainCategory(product) || product.category || "") : "";
   const productColors: ProductColor[] = FIXED_COLORS;
   const [selectedColor, setSelectedColor] = useState<ProductColor>(FIXED_COLORS[0]);
@@ -116,14 +117,12 @@ export default function ProductPage() {
   const isAddonOnly = Number(finalPrice || 0) > 0 && Number(finalPrice || 0) < 99.99;
   const handleToggleWishlist = () => { const existing = JSON.parse(localStorage.getItem("krossford_wishlist") || "[]") as any[]; const foundIndex = existing.findIndex((it: any) => String(it.slug) === String(product.slug || product.id)); if (foundIndex > -1) { localStorage.setItem("krossford_wishlist", JSON.stringify(existing.filter((_: any, i: number) => i !== foundIndex))); setIsLiked(false); } else { localStorage.setItem("krossford_wishlist", JSON.stringify([...existing, { slug: product.slug || product.id, name: product.name, category: displayCategory, price: finalPrice, image: mainImage, quantity: quantity, colorName: selectedColor.name, design: currentDesignName, savedAt: Date.now() }])); setIsLiked(true); } window.dispatchEvent(new Event("wishlistUpdated")); };
   const handleMainAction = () => {
-    // FIX 2026-12-13: Ab Add To Cart seedha simple order hai - koi engraving / upload yahan nahi. Custom chahiye to neeche wale button se /customize pe jao.
     const cartItem = { id: `${product.slug || product.id}-design${safeDesignIdx + 1}-${selectedColor.name}`, addedAt: Date.now(), slug: product.slug || product.id, name: product.name, category: displayCategory, price: finalPrice, image: mainImage, leather: product.description, quantity: quantity, colorName: selectedColor.name, colorCode: selectedColor.code, design: currentDesignName, customerType: "B2C", customMade: { enabled: false }, shipmentNote: "Delivery charges are separate - confirmed in writing before payment." };
     const existing = readCartItems<typeof cartItem>(); const foundIndex = existing.findIndex((it) => it.id === cartItem.id); if (foundIndex > -1) { existing[foundIndex].quantity = Number(existing[foundIndex].quantity || 1) + Number(quantity); } else { existing.push(cartItem); } saveCart(existing); window.dispatchEvent(new Event("storage")); window.location.href = "/cart";
   };
   const sameCategory = [...products].filter((p) => p.id !== product.id && (resolveMainCategory(p) || p.category) === displayCategory).sort((a, b) => Number(a.price) - Number(b.price));
   const otherCategory = [...products].filter((p) => p.id !== product.id && (resolveMainCategory(p) || p.category) !== displayCategory).sort((a, b) => Number(a.price) - Number(b.price));
   const related = [...sameCategory, ...otherCategory].slice(0, 3);
-  // FIX 2026-12-13: Product page se /customize ka link - product ka naam + colour + design link me jayega taake /customize pe pehle se bhara hua mile.
   const customizeHref = `/customize?product=${encodeURIComponent(product.name)}&colour=${encodeURIComponent(selectedColor.name)}&design=${encodeURIComponent(currentDesignName)}`;
   return (
     <div className="min-h-screen bg-black text-white w-full min-w-0 p-3 sm:p-6 lg:p-8 xl:p-12 overflow-x-hidden">
@@ -162,11 +161,9 @@ export default function ProductPage() {
             {isAddonOnly && (<p className="mt-2 bg-[#D4AF37]/10 border border-[#D4AF37]/40 rounded-md px-3 py-2 text-xs font-bold text-[#D4AF37]">Add-On Item - Add 2-4 products to reach $99.99 minimum order. This item alone cannot be ordered.</p>)}
             <p className="text-xs text-[#D4AF37] mt-1 tracking-wide">Genuine Leather - Leather Type Confirmed In Writing (Cow / Buffalo / Sheep / Goat / Camel)</p>
             {product.badge && <span className="inline-block mt-2 bg-zinc-900 border border-[#D4AF37]/30 text-[#D4AF37] text-xs px-2 py-1 uppercase">{product.badge}</span>}
-            {/* FIX 2026-12-13: Yahan pehle ADDITIONAL OPTIONS + bara form tha - ab dono DELETE. Sirf 1 button hai. Mobile pe full width, laptop pe normal. */}
             {isCustomizable && PRODUCT_CUSTOMIZE_MODE === "BUTTON_ONLY" && (<div className="mt-6"><Link href={customizeHref} className="flex sm:inline-flex items-center justify-center w-full sm:w-auto rounded-full h-11 sm:h-10 px-5 text-xs font-bold uppercase tracking-widest border bg-[#D4AF37] text-black border-[#D4AF37] hover:bg-[#E8C15A]">I Want Custom Made Product →</Link><p className="text-xs text-zinc-400 mt-2">For: {product.name} - {selectedColor.name} - {currentDesignName}</p><p className="text-xs text-zinc-500">Name / Logo / Stitching / Size / Colour / Full Custom — sab kuch 1 jagah, /customize page pe. Enquiry only.</p></div>)}
             <div className="mt-6 flex flex-col sm:flex-row gap-3 sm:items-center w-full min-w-0"><div className="flex items-center justify-between sm:justify-start border border-zinc-700 rounded-md shrink-0 bg-zinc-950 w-full sm:w-auto"><span className="text-xs text-zinc-300 uppercase pl-3 pr-1">Qty:</span><button onClick={() => setQuantity(Math.max(1, quantity - 1))} aria-label="Decrease quantity" className="px-3 py-2 hover:text-[#D4AF37] text-base font-bold text-white">-</button><span className="px-2 font-bold min-w-8 text-center text-white">{quantity}</span><button onClick={() => setQuantity(quantity + 1)} aria-label="Increase quantity" className="px-3 py-2 hover:text-[#D4AF37] text-base font-bold text-white">+</button></div><button onClick={handleMainAction} className="flex-1 min-w-0 w-full sm:w-auto bg-[#D4AF37] text-black py-3 px-3 rounded-md text-sm font-bold uppercase hover:bg-amber-300 break-words leading-snug text-center">{`Add To Cart - ${formatPrice(finalPrice * quantity)}`}</button></div>
             <div className="mt-3 text-center"><Link href="/b2b" className="text-xs font-bold underline text-[#D4AF37] hover:text-amber-300">Need Bulk? Go To B2B Wholesale -&gt;</Link></div>
-            {/* FIX 2026-12-13 TRUST BOX: Add To Cart ke neeche - buyer yahan trust karta hai. */}
             <div className="mt-4 bg-zinc-950 border border-zinc-800 rounded-lg p-4">
               <p className="text-xs font-bold uppercase tracking-widest text-white">How Krossford Works — No Surprise</p>
               <div className="mt-3 space-y-2.5 text-xs leading-relaxed">
