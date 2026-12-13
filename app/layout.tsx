@@ -1,12 +1,10 @@
-// FOLDER: app
-// FILE: layout.tsx - KROSSFORD FINAL
-import "./globals.css";
+﻿import "./globals.css";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AIChatbot from "@/components/AIChatbot";
 import SiteShell from "@/lib/providers";
-const headingFont = Cormorant_Garamond({ weight: ["500", "600"], display: "swap", variable: "--font-heading", subsets: ["latin"] });
+const headingFont = Cormorant_Garamond({ weight: ["500", "600"], display: "swap", variable: "--font-brand", subsets: ["latin"] });
 const bodyFont = Inter({ weight: ["400", "500", "600"], display: "swap", variable: "--font-sans", subsets: ["latin"] });
 export const metadata = { metadataBase: new URL("https://www.krossford.com"), title: "Krossford - Handcrafted Full-Grain Leather Goods | Wallets, Bags, Jackets", description: "Krossford - Handcrafted full-grain leather goods. Wallets, bags, belts, jackets, gloves and custom made on demand leather products." };
 export default function RootLayout({ children }: { children: React.ReactNode }) {

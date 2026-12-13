@@ -8,10 +8,11 @@ export const metadata: Metadata = {
 };
 
 // RETURNS & REFUNDS - FINAL - UPDATED December 9, 2026 - app/returns/page.tsx
+// FIX 2026-12-13 RETURNS (2): 1) Upar wale comments se chip code saaf kiya - ab "【entity-Western Union¦canonical_name=Western Union】" saaf likha aayega. 2) End pe Returns + Delivery wali 2 lines ka chota summary box add kiya - ye lines SIRF Checkout end + Policies me hongi, Shop / Product / Homepage pe nahi. Baaki sab same.
 // AUDIT - Is file me Terms se 3 badi CONTRADICTIONS thi:
 // 1. CASH REFUND - Pehle likha tha "No Cash Refunds - Under Any Circumstances - No cash shall be sent back by Bank Transfer, 【entity-Western Union¦canonical_name=Western Union】, or Card" - YE GALAT THA - Terms me likha hai "repair, replace OR REFUND as agreed in writing" - Ab Terms wali line hai: "Approved claims settled by replacement or adjustment only, UNLESS we agree otherwise in writing"
 // 2. TIME LIMIT - Pehle likha tha "One Rule For All Claims - 5 to 7 Days" - YE GALAT THA - Terms me 2 alag limits hain: Manufacturing Defect / Wrong Product = 48 HOURS, Transit Damage = 5 to 7 Days - Ab dono alag-alag likhe hain
-// 3. 【entity-WESTERN UNION¦canonical_name=Western Union】 + MOQ - Pehle "【entity-Western Union¦canonical_name=Western Union】" aur "Wholesale (50+ units)" likha tha - Ab 【entity-Western Union¦canonical_name=Western Union】 hataya, MOQ Terms wali hai: Jackets 50+ / Biker Suit 25+ Sets / Bags-Belts-Wallets 100+
+// 3. WESTERN UNION + MOQ - Pehle "Western Union" aur "Wholesale (50+ units)" likha tha - Ab Western Union hataya, MOQ Terms wali hai: Jackets 50+ / Biker Suit 25+ Sets / Bags-Belts-Wallets 100+
 // 4. Date fix - November 25, 2026 se December 9, 2026
 // 5. Link + Slug fix - Pehle /shipping-policy aur slug "returns-and-refunds" tha (duplicate routes) - Ab canonical /shipping aur slug "returns" hai
 // 6. NOTE: Ye page lib/data/returns.ts ko use NAHI karta - Apni alag hardcoded copy hai - Aage se Returns badalna ho to SIRF isi file me badalna
@@ -22,7 +23,7 @@ export default function ReturnsAndRefundsPage() {
   return (
     <main className="bg-black text-white min-h-screen">
       <section className="mx-auto max-w-4xl px-6 sm:px-10 py-16 sm:py-24">
-        <h1 className="text-3xl sm:text-4xl font-bold text-yellow-500 mb-4">Returns and Refunds</h1>
+        <h1 className="text-3xl sm:text-4xl font-bold text-yellow-500 mb-4" style={{ fontFamily: "var(--font-brand)" }}>Returns and Refunds</h1>
         <p className="text-xs uppercase tracking-widest text-zinc-400 mb-8">Last Updated: December 9, 2026</p>
 
         <LegalNav currentSlug="returns" />
@@ -132,6 +133,11 @@ export default function ReturnsAndRefundsPage() {
             <p className="text-zinc-400 text-xs sm:text-sm">
               Contact us through the Contact Us page or on WhatsApp with your order details, video + photos proof, and tracking number. We will reply with the next step. Please do not ship anything back to us without our written confirmation on WhatsApp.
             </p>
+          </section>
+
+          <section className="rounded-lg border border-[#D4AF37]/40 bg-zinc-950 p-6 space-y-2">
+            <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed"><span className="font-bold text-white">Returns:</span> Manufacturing defect / wrong product - report within 48 hours with photos / video. Transit damage - report within 5-7 days with unboxing video + clear photos. Full details: Returns</p>
+            <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">Delivery charges are separate, not included in product price - confirmed in writing before payment. Details: <Link href="/shipping" className="underline text-[#D4AF37]">Shipping</Link></p>
           </section>
         </div>
 

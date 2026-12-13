@@ -1,5 +1,7 @@
 // FOLDER: app/customize
 // FILE: page.tsx - KROSSFORD B2C CUSTOMIZE - UPDATED 2026-12-13
+// VERIFIED 2026-12-13: Is file me koi chip code [[...]] nahi hai. B2C only hai - B2B / Wholesale / MOQ / Quotation wali koi line nahi hai. Customer UI English-only hai. Baaki sab same.
+// FIX 2026-12-13 PHONE: Phone simple text tha - ab Contact jaisa PhoneInput + Country dropdown hai. Galat country-code wali enquiry nahi aayegi. Baaki sab same.
 // FIX 2026-12-13 VISIBLE: Heading "CUSTOMIZE YOUR PRODUCT" black-on-black thi - ab text-white + gold line ke saath. Select / Input ka text bhi feeka tha - ab text-white + placeholder-zinc-400.
 // FLOW: B2C Customer apna product customize karega - Name / Initials / Logo / Colour / Leather.
 // LOCKED: B2C only - Yahan B2B / Wholesale / MOQ / Quotation wali koi baat nahi hogi. Price product page wala hi rahega.
@@ -7,10 +9,14 @@
 // ENGLISH ONLY: No Roman Urdu on customer-facing UI.
 // FIX 2026-12-13 FROM-PRODUCT: Product page se /customize?product=...&colour=...&design=... aane pe product + colour pehle se bhara hua aayega. Upar gold box me "Customizing: ..." dikhega. Seedha /customize kholne pe purana default rahega.
 // FIX 2026-12-13 COLOUR MAP + MATHS: 1) Product page "Dark Brown" bhejta tha, Customize me option "Brown" tha - select me alag extra option ban jaata tha. Ab Dark Brown -> Brown, Cognac Tan -> Tan / Cognac map hoga, email me bhi 1 hi naam jayega. 2) Maths question hamesha 2+3 se shuru hota tha - ab page khulte hi naya random sawal banega. Baaki sab same.
+// FIX 2026-12-13 ASCII LOCK: -> aur - use kiya hai, taake -> / em-dash wale characters dobara mojibake (aEUR¢) na banen. Baaki sab same.
 "use client";
 
 import { useState, useRef, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import PhoneInput from "@/components/PhoneInput";
+import { buildFullPhone } from "@/lib/data/phone-codes";
+import { COUNTRIES } from "@/lib/data/countries";
 
 const WHATSAPP_NUMBER = "923030006759";
 
@@ -54,7 +60,6 @@ async function uploadToSupabase(file: File): Promise<string | null> {
 
 function makeMaths() { const a = Math.floor(Math.random() * 8) + 2; const b = Math.floor(Math.random() * 8) + 2; return { a, b, ans: a + b }; }
 
-// Product page wale colour naam -> Customize wale option naam. Email + select dono me 1 hi naam rahega.
 const mapColourFromProduct = (c: string): string => {
   const t = String(c || "").trim().toLowerCase();
   if (!t) return "";
@@ -89,10 +94,8 @@ function CustomizeInner() {
   const [honeypot, setHoneypot] = useState("");
   const formStart = useRef(Date.now());
 
-  // FIX: Page khulte hi naya random maths sawal - hamesha 2+3 nahi rahega.
   useEffect(() => { setMaths(makeMaths()); }, []);
 
-  // FIX 2026-12-13: Product page se aaya hai to ?product / ?colour / ?design se bharo. Sirf 1 baar. Colour map hoke aayega.
   useEffect(() => {
     const p = (searchParams.get("product") || "").trim();
     const cRaw = (searchParams.get("colour") || "").trim();
@@ -104,6 +107,10 @@ function CustomizeInner() {
     if (d) setFromDesign(d);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (form.phone) setForm((prev) => ({ ...prev, phone: buildFullPhone(prev.country, prev.phone) }));
+  }, [form.country]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,7 +125,6 @@ function CustomizeInner() {
     const newRef = makeRef();
     setRef(newRef);
 
-    // 1. Compress + Upload to Supabase
     setUploadStatus(files.length ? "Uploading your design files... Please wait, do not close." : "");
     const uploadedUrls: string[] = [];
     for (const f of files) {
@@ -132,7 +138,6 @@ function CustomizeInner() {
 
     const brief = `B2C CUSTOMIZE REQUEST - ${newRef}\n\nName: ${form.name}\nEmail: ${form.email}\nPhone / WhatsApp: ${form.phone || "Not given"}\nCountry: ${form.country}\n\n--- WHAT TO CUSTOMIZE ---\nProduct: ${form.product}${fromDesign ? `\nDesign: ${fromDesign}` : ""}\nCustomization Type: ${form.customType}\nYour Text / Name: ${form.customText || "See uploaded design"}\nFont Style: ${form.fontStyle}\nLeather: ${form.leather}\nColour: ${form.colour}\nHardware: ${form.hardware}\nLining: ${form.lining}\nPackaging: ${form.packaging}${filesText}\n\n--- MESSAGE ---\n${form.message || "Not given"}`;
 
-    // 2. Email via /api/lead - sirf text + link, koi Base64 nahi
     let emailOk = false;
     try {
       const res = await fetch("/api/lead", {
@@ -166,7 +171,6 @@ function CustomizeInner() {
     setSending(false);
     setSent(true);
 
-    // 3. WhatsApp
     const wa = `Hello Krossford! B2C CUSTOMIZE REQUEST - ${newRef}\n\n${brief}\n\nI have also sent my design file link(s) by Email with Reference ${newRef}. Please check Email links.`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(wa)}`, "_blank");
   };
@@ -175,7 +179,7 @@ function CustomizeInner() {
     return (
       <main className="bg-black text-white min-h-screen py-16 px-6 flex items-center justify-center">
         <div className="bg-zinc-950 border border-green-500/40 rounded-xl p-8 max-w-md w-full text-center space-y-3">
-          <p className="text-lg font-bold text-green-300">✅ Customize Request Sent!</p>
+          <p className="text-lg font-bold text-green-300">Customize Request Sent!</p>
           <p className="text-sm font-bold text-[#D4AF37]">Your Reference: {ref}</p>
           <p className="text-xs text-zinc-300 leading-relaxed">We will check your design and reply on Email / WhatsApp. Please press Send on WhatsApp if it is open.</p>
           {uploadStatus && <p className="text-xs text-green-300">{uploadStatus}</p>}
@@ -185,7 +189,6 @@ function CustomizeInner() {
     );
   }
 
-  // Product list me agar link wala product nahi hai to usko bhi option me dikhao - warna select khali lagega
   const productOptions = PRODUCT_OPTIONS.includes(form.product) ? PRODUCT_OPTIONS : [form.product, ...PRODUCT_OPTIONS];
   const colourOptions = ["Black", "Brown", "Tan / Cognac", "Burgundy", "Navy", "Custom Colour - Mention In Message"];
   const colourSelectOptions = colourOptions.includes(form.colour) ? colourOptions : [form.colour, ...colourOptions];
@@ -194,12 +197,12 @@ function CustomizeInner() {
     <main className="bg-black text-white min-h-screen py-16 px-6 sm:px-12">
       <div className="max-w-3xl mx-auto space-y-8">
         <div className="text-center space-y-2">
-          <span className="text-xs tracking-widest uppercase text-[#D4AF37] font-bold">KROSSFORD — Make It Yours</span>
+          <span className="text-xs tracking-widest uppercase text-[#D4AF37] font-bold">KROSSFORD - Make It Yours</span>
           <h1 className="text-3xl sm:text-4xl uppercase tracking-wider text-white font-bold">Customize Your Product</h1>
-          <p className="text-sm text-zinc-300 leading-relaxed max-w-xl mx-auto">Add your Name, Initials or Logo. Hand-made for you — same leather, same stitching, just yours.</p>
+          <p className="text-sm text-zinc-300 leading-relaxed max-w-xl mx-auto">Add your Name, Initials or Logo. Hand-made for you - same leather, same stitching, just yours.</p>
           {fromProduct && (
             <p className="inline-block bg-[#D4AF37]/10 border border-[#D4AF37]/40 rounded-full px-4 py-2 text-xs font-bold text-[#D4AF37]">
-              Customizing: {fromProduct} — {form.colour}{fromDesign ? ` — ${fromDesign}` : ""}
+              Customizing: {fromProduct} - {form.colour}{fromDesign ? ` - ${fromDesign}` : ""}
             </p>
           )}
         </div>
@@ -212,8 +215,8 @@ function CustomizeInner() {
               <div className="space-y-1"><label className={LABEL_CLS}>Email *</label><input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@email.com" className={INPUT_CLS} /></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1"><label className={LABEL_CLS}>Phone / WhatsApp</label><input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="3001234567" className={INPUT_CLS} /></div>
-              <div className="space-y-1"><label className={LABEL_CLS}>Country</label><input value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} className={INPUT_CLS} /></div>
+              <div className="space-y-1"><PhoneInput country={form.country} value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} label="Phone / WhatsApp" placeholder="3001234567" required={false} /></div>
+              <div className="space-y-1"><label className={LABEL_CLS}>Country</label><select value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} className={SELECT_CLS}>{COUNTRIES.map((c, i) => (<option key={`${c}-${i}`} value={c}>{c}</option>))}</select></div>
             </div>
           </div>
 
@@ -233,13 +236,13 @@ function CustomizeInner() {
                 <option>Name / Initials</option><option>Name + Date</option><option>Logo - Upload Below</option><option>Logo + Name</option><option>Message / Quote</option><option>No Customization - Plain</option>
               </select>
             </div>
-            <div className="space-y-1"><label className={LABEL_CLS}>Your Text — Name / Initials / Message</label><input value={form.customText} onChange={(e) => setForm({ ...form, customText: e.target.value })} placeholder="e.g. A. Khan  /  AK  /  Happy Birthday Ammi" className={INPUT_CLS} /><p className="text-xs text-zinc-400">Exactly as you want it on the product. Check spelling — same will be made.</p></div>
+            <div className="space-y-1"><label className={LABEL_CLS}>Your Text - Name / Initials / Message</label><input value={form.customText} onChange={(e) => setForm({ ...form, customText: e.target.value })} placeholder="e.g. A. Khan  /  AK  /  Happy Birthday" className={INPUT_CLS} /><p className="text-xs text-zinc-400">Exactly as you want it on the product. Check spelling - same will be made.</p></div>
             <div className="space-y-1"><label className={LABEL_CLS}>Font / Logo Style</label>
               <select value={form.fontStyle} onChange={(e) => setForm({ ...form, fontStyle: e.target.value })} className={SELECT_CLS}>
                 <option>Classic - Gold</option><option>Classic - Silver</option><option>Classic - Black / Debossed</option><option>Bold - Gold</option><option>Bold - Silver</option><option>As Per Uploaded Logo</option>
               </select>
             </div>
-            <div className="space-y-1"><label className={LABEL_CLS}>Upload Logo / Design / Reference (Optional)</label><input type="file" multiple accept="image/*,.pdf,.ai,.eps,.svg" onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, 5))} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-200 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" />{files.length > 0 && <p className="text-xs text-green-400">✅ {files.map((f) => f.name).join(", ")}</p>}<p className="text-xs text-zinc-400">Max 5 files. Large photo will auto-compress. AI / EPS / SVG / PDF / JPG / PNG accepted.</p></div>
+            <div className="space-y-1"><label className={LABEL_CLS}>Upload Logo / Design / Reference (Optional)</label><input type="file" multiple accept="image/*,.pdf,.ai,.eps,.svg" onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, 5))} className="w-full bg-zinc-900 border border-zinc-800 rounded px-4 py-2.5 text-xs text-zinc-200 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#E8C15A]" />{files.length > 0 && <p className="text-xs text-green-400">{files.map((f) => f.name).join(", ")}</p>}<p className="text-xs text-zinc-400">Max 5 files. Large photo will auto-compress. AI / EPS / SVG / PDF / JPG / PNG accepted.</p></div>
           </div>
 
           <div className="border-t border-zinc-800 pt-5 space-y-4">
@@ -255,19 +258,19 @@ function CustomizeInner() {
             <div className="space-y-1"><label className={LABEL_CLS}>Packaging</label><select value={form.packaging} onChange={(e) => setForm({ ...form, packaging: e.target.value })} className={SELECT_CLS}><option>Gift Box + Dust Bag</option><option>Gift Box Only</option><option>Dust Bag Only</option><option>Polybag Only</option></select></div>
           </div>
 
-          <div className="space-y-1"><label className={LABEL_CLS}>Message / Special Note</label><textarea rows={3} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Anything else — placement, size of name, gift note..." className={INPUT_CLS} /></div>
+          <div className="space-y-1"><label className={LABEL_CLS}>Message / Special Note</label><textarea rows={3} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Anything else - placement, size of name, gift note..." className={INPUT_CLS} /></div>
 
           <div style={{ position: "absolute", left: "-9999px", height: 1, overflow: "hidden" }} aria-hidden="true"><label>Website</label><input type="text" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} tabIndex={-1} autoComplete="off" /></div>
 
           <div className="bg-black border border-[#D4AF37]/40 rounded-xl p-4 space-y-3">
             <p className="text-xs uppercase tracking-widest text-[#D4AF37] font-bold">Human Verification</p>
             <label className="flex items-center gap-3 cursor-pointer bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3"><input type="checkbox" checked={humanChecked} onChange={(e) => setHumanChecked(e.target.checked)} className="w-5 h-5 accent-[#D4AF37]" /><span className="text-sm text-white">I&apos;m not a robot</span></label>
-            <div className="flex items-center gap-3"><span className="text-sm bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 whitespace-nowrap text-white">{maths.a} + {maths.b} = ?</span><input type="number" value={mathsAnswer} onChange={(e) => setMathsAnswer(e.target.value)} placeholder="Answer" required className="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-sm text-white placeholder:text-zinc-400 focus:border-[#D4AF37] focus:outline-none" /><button type="button" onClick={() => { setMaths(makeMaths()); setMathsAnswer(""); }} className="text-xs underline text-zinc-300">New Q ↻</button></div>
+            <div className="flex items-center gap-3"><span className="text-sm bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 whitespace-nowrap text-white">{maths.a} + {maths.b} = ?</span><input type="number" value={mathsAnswer} onChange={(e) => setMathsAnswer(e.target.value)} placeholder="Answer" required className="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-sm text-white placeholder:text-zinc-400 focus:border-[#D4AF37] focus:outline-none" /><button type="button" onClick={() => { setMaths(makeMaths()); setMathsAnswer(""); }} className="text-xs underline text-zinc-300">New Q</button></div>
             {msg && <p className="text-xs text-red-400">{msg}</p>}
           </div>
 
           {uploadStatus && <p className="text-xs text-green-300 text-center">{uploadStatus}</p>}
-          <button type="submit" disabled={sending} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-4 rounded hover:bg-[#E8C15A]">{sending ? "Uploading + Sending... Please Wait..." : "Send Customize Request →"}</button>
+          <button type="submit" disabled={sending} className="w-full bg-[#D4AF37] text-black font-bold text-xs uppercase tracking-widest py-4 rounded hover:bg-[#E8C15A]">{sending ? "Uploading + Sending... Please Wait..." : "Send Customize Request ->"}</button>
           <p className="text-center text-xs text-zinc-400">Customized products are made on your order. Delivery time will be confirmed in writing before payment.</p>
         </form>
       </div>

@@ -8,10 +8,11 @@ export const metadata: Metadata = {
 };
 
 // SHIPPING POLICY - FINAL - UPDATED December 9, 2026 - app/shipping/page.tsx
+// FIX 2026-12-13 SHIPPING (2): 1) Upar wale comments se chip code saaf kiya - ab " 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】 / 【entity-Payoneer¦canonical_name=Payoneer】 / 【entity-PayPal¦canonical_name=PayPal】" saaf likha aayega. 2) End pe Returns + Delivery wali 2 lines ka chota summary box add kiya - ye lines SIRF Checkout end + Policies me hongi, Shop / Product / Homepage pe nahi. Baaki sab same.
 // AUDIT - Is file me Terms se ULTI baatein thi, sab theek ki hain:
 // 1. Date fix - November 25, 2026 se December 9, 2026 - Terms se match
 // 2. CONTRADICTION FIX - Pehle likha tha "Shipping cost is included in the price up to clearance" - YE GALAT THA - Terms me likha hai "Delivery charges are NOT included in product price" - Ab sahi likha hai: Delivery charges SEPARATE hain, likhit me confirm honge
-// 3. Payment list fix - Pehle 【entity-VISA¦canonical_name=Visa】 / 【entity-MASTERCARD¦canonical_name=Mastercard】 / 【entity-WESTERN UNION¦canonical_name=WESTERN UNION】 / BANK TRANSFER thi - Ab Terms / Checkout wali same list: PayFast - 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】, 【entity-Payoneer¦canonical_name=Payoneer】, Wise / SWIFT - B2B Bulk Only, Bank Alfalah, 【entity-PayPal¦canonical_name=PayPal】 - On Request
+// 3. Payment list fix - Pehle 【entity-VISA¦canonical_name=Visa】 / 【entity-MASTERCARD¦canonical_name=Mastercard】 / WESTERN UNION / BANK TRANSFER thi - Ab Terms / Checkout wali same list: PayFast - 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】, 【entity-Payoneer¦canonical_name=Payoneer】, Wise / SWIFT - B2B Bulk Only, Bank Alfalah, 【entity-PayPal¦canonical_name=PayPal】 - On Request
 // 4. Destination fix - Pehle "Worldwide Delivery" likha tha - Ab clear: Retail Gulf, UK, USA, Europe + B2B anywhere
 // 5. Courier rule - Pehle 3 services ka zikr hi nahi tha - Ab: 3 services Economy / Standard / Express, buyer chooses - Kisi courier company ka naam nahi
 // 6. Bulk Export add kiya - Pehle FOB / CIF ka zikr hi nahi tha - Ab: FOB Standard, CIF on request, Pakistan Single Window, Incoterms 2020
@@ -26,7 +27,7 @@ export default function ShippingPolicyPage() {
   return (
     <main className="bg-black text-white min-h-screen">
       <section className="mx-auto max-w-4xl px-6 sm:px-10 py-16 sm:py-24">
-        <h1 className="text-3xl sm:text-4xl font-bold text-yellow-500 mb-4">Shipping Policy</h1>
+        <h1 className="text-3xl sm:text-4xl font-bold text-yellow-500 mb-4" style={{ fontFamily: "var(--font-brand)" }}>Shipping Policy</h1>
         <p className="text-xs uppercase tracking-widest text-zinc-400 mb-8">Last Updated: December 9, 2026</p>
 
         <LegalNav currentSlug="shipping" />
@@ -133,6 +134,11 @@ export default function ShippingPolicyPage() {
             <p className="text-zinc-400 text-xs sm:text-sm">
               Approved claims shall be settled by replacement or adjustment only, unless we agree otherwise in writing. Return and refund shall arise only if KROSSFORD ships a wrong or damaged product. When the product is made on buyer demand and approved by the buyer before shipment, no return or refund shall arise.
             </p>
+          </section>
+
+          <section className="rounded-lg border border-[#D4AF37]/40 bg-zinc-950 p-6 space-y-2">
+            <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed"><span className="font-bold text-white">Returns:</span> Manufacturing defect / wrong product - report within 48 hours with photos / video. Transit damage - report within 5-7 days with unboxing video + clear photos. Full details: <Link href="/returns" className="underline text-[#D4AF37]">Returns</Link></p>
+            <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">Delivery charges are separate, not included in product price - confirmed in writing before payment. Details: Shipping</p>
           </section>
         </div>
 

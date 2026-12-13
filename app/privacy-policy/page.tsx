@@ -4,10 +4,11 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | KROSSFORD Enterprises",
-  description: "Review the privacy practices, data collection categories, and customer rights for KROSSFORD Enterprises, operating from Punjab, Pakistan.",
+  description: "Review the privacy practices, data collection categories, and customer rights for KROSSFORD Enterprises.",
 };
 
 // PRIVACY POLICY - FINAL - ONE TIME ALL FIXES - app/privacy/page.tsx
+// FIX 2026-12-13 PRIVACY (2): 1) LegalNav me slug abhi bhi "privacy-policy" tha jabke canonical route /privacy hai - ab "privacy" kiya taake Privacy sahi highlight ho. 2) Metadata se "Punjab, Pakistan" hataya - customer-facing pe location sirf "Direct From KROSSFORD" hoga. Returns wali lines is file me nahi lagengi - wo sirf Checkout end + Returns / Shipping Policies me hongi.
 // 1. Ye sahi Privacy wali file hai - Returns wali nahi hai - Isko Returns se mix nahi karna
 // 2. Data lib/data/privacy se aata hai - Data yahan duplicate nahi kiya, taake 2 jagah alag alag policy na ho jaye
 // 3. Style fix - Pehle bg-black nahi tha, text-gray-700 tha jo dark site pe sahi nahi lagta tha - Ab site jaisa dark theme: bg-black + text-gray-300 + gold heading
@@ -22,7 +23,7 @@ export default function PrivacyPage() {
     <div className="min-h-screen bg-black text-gray-300 px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
       <div className="max-w-4xl mx-auto space-y-12">
         <div className="space-y-4 border-b border-gray-800 pb-8">
-          <h1 className="font-serif text-3xl sm:text-4xl text-[#d4af37] tracking-wide">
+          <h1 className="text-3xl sm:text-4xl text-[#d4af37] tracking-wide" style={{ fontFamily: "var(--font-brand)" }}>
             {privacyContent.title}
           </h1>
           <p className="text-xs text-gray-500 uppercase tracking-widest">
@@ -30,7 +31,7 @@ export default function PrivacyPage() {
           </p>
         </div>
 
-        <LegalNav currentSlug="privacy-policy" />
+        <LegalNav currentSlug="privacy" />
 
         <div className="space-y-10">
           {privacyContent.sections.map((section: any) => (
