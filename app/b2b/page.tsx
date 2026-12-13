@@ -3,7 +3,7 @@
 // FIX 2026-12-13 B2B: 【entity-WhatsApp¦canonical_name=WhatsApp】 chip code hataya - ab saaf "【entity-WhatsApp¦canonical_name=WhatsApp】" likha hai. ASCII LOCK - -> / - / | / x / " / ' use kiya, taake mojibake na bane. Baaki sab same.
 // FIX 2026-12-13 ENGLISH ONLY: Saari customer-facing Roman Urdu lines English kar di - Public + Logged-in + Admin + Checklist + Upload note.
 // FIX 2026-12-13 DUPLICATE BUTTON: Logged-in buyer ke har card se "Request Wholesale Quote" hata diya - ab sirf 1 button "New Enquiry" rahega. Public grid ka "Request Wholesale Quote" waisa hi rahega.
-// FIX 2026-12-13 PREMIUM: 1) Public view me bhi B2B products grid - naya buyer login se pehle product dekhega. 2) Request Quote ab logged-in buyer ko 【entity-WhatsApp¦canonical_name=WhatsApp】 pe nahi, New Enquiry form pe bhejega - hide + qty + sizes ek jagah. 3) Emoji hatake saaf lafz - Selected / Show / Hide / Upload Photo. 4) Design Pack "attached to Email" -> "Supabase link in Email".
+// FIX 2026-12-13 PREMIUM: 1) Public view me bhi B2B products grid - naya buyer login se pehle product dekhega. 2) Request Quote ab logged-in buyer ko WhatsApp pe nahi, New Enquiry form pe bhejega - hide + qty + sizes ek jagah. 3) Emoji hatake saaf lafz - Selected / Show / Hide / Upload Photo. 4) Design Pack "attached to Email" -> "Supabase link in Email".
 // FIX 2026-12-13 B2B ADMIN PRODUCT ADD: Admin Panel isi file me. Admin se Product Add / Edit / Delete / Hide.
 // FIX 2026-12-13 SUPABASE: Products Supabase table b2b_products me bhi save honge via /api/b2b-products.
 // FIX 2026-12-13 NEW ENQUIRY: Logged-in buyer view me NEW ENQUIRY button. Product naam + image + sizes + customer demand ke saath. Email + 【entity-WhatsApp¦canonical_name=WhatsApp】 dono pe jayega.
@@ -14,7 +14,7 @@
 // ENGLISH ONLY: No Roman Urdu on customer-facing UI.
 // FIX 2026-12-13 REMOVE REPEAT: Har card ke andar "Higher quantity = Lower price..." + "Sample First | Bulk: 30-45..." + neeche wali footer line hatayi - ye 1 hi rule hai, ab sirf 1 baar upar Welcome ke neeche aayega, saari products ke liye same. Har card me sirf short detail + MOQ + Price: On Written Quotation Only rahega.
 // FIX 2026-12-13 B2B QUICK FACTS: Public B2B top pe MOQ + Reply + Sample box add kiya. Enquiry Checklist + Damage/Defect Rule (7 Days) add kiya. Logged-in view me bhi chhota MOQ box add kiya.
-// FIX 2026-12-13 【entity-WHATSAPP¦canonical_name=WhatsApp】 CHIP: 【entity-WhatsApp¦canonical_name=WhatsApp】 wali 3 jagah se chip code hataya - ab saaf "【entity-WhatsApp¦canonical_name=WhatsApp】" likha aayega, customer ko ajeeb code nazar nahi aayega.
+// FIX 2026-12-13 WHATSAPP CHIP: WhatsApp wali 3 jagah se chip code hataya - ab saaf "WhatsApp" likha aayega, customer ko ajeeb code nazar nahi aayega.
 "use client";
 
 import { useState, useRef, useEffect, Suspense } from "react";
@@ -85,7 +85,7 @@ async function compressImageFile(file: File): Promise<{ file: File; wasCompresse
     const newKB = Math.round(newFile.size / 1024);
     if (newFile.size >= file.size) return { file, wasCompressed: false, oldKB, newKB: oldKB };
     return { file: newFile, wasCompressed: true, oldKB, newKB };
-  } catch { return { file, wasCompressed: false, oldKB, newKB: oldKB }; }
+  } catch { return { file, wasCompressed: false, oldKB, newKB }; }
 }
 
 type B2BProduct = { id: string; name: string; img: string; desc: string; moq: string; tag: string; productType: string; quantity: string; unit: string; showOnB2B: boolean };
@@ -427,7 +427,7 @@ function B2BPageInner() {
           {showForgot && forgotDone && (<div className="border border-green-500/40 rounded-lg p-4 space-y-3 bg-green-500/10 text-center"><p className="text-sm font-bold text-green-300">Password Reset Successful!</p><p className="text-xs text-zinc-100 leading-relaxed">{forgotMsg}</p><button suppressHydrationWarning type="button" onClick={resetForgotAll} className="bg-[#D4AF37] text-black text-xs font-bold px-5 py-2.5 rounded">Back to Login -&gt;</button></div>)}
           <button suppressHydrationWarning onClick={() => setShowRequest(!showRequest)} className="w-full text-center text-xs underline text-[#D4AF37]">{showRequest ? "Hide Signup Form" : "No Account Yet? Create B2B Account -&gt;"}</button>
         </div>
-        {submitted && (<div className="bg-green-500/10 border border-green-500/40 rounded-xl p-6 text-center space-y-3 max-w-md mx-auto"><p className="text-lg font-bold text-green-300">Account Created - Auto-Approved!</p><p className="text-sm text-zinc-100 leading-relaxed">Your account is created and approved. Now login above with your Email + Password.</p>{enquiryRef && <p className="text-sm font-bold text-[#D4AF37]">Your Enquiry Reference: {enquiryRef}</p>}<p className="text-xs text-zinc-300 leading-relaxed">Your Design Pack files were sent to KROSSFORD by Email as Supabase links. If any file was too large, please send it on WhatsApp with this Reference Number.</p>{compressInfo && <p className="text-xs text-[#D4AF37]">{compressInfo}</p>}{uploadStatus && <p className="text-xs text-green-300">{uploadStatus}</p>}<p className="text-xs text-zinc-300">Status: {emailStatus === "sent" ? "Email + 【entity-WhatsApp¦canonical_name=WhatsApp】 sent." : "Please press Send on WhatsApp."}</p><button suppressHydrationWarning onClick={handleReset} className="bg-[#D4AF37] text-black text-xs px-5 py-3 rounded">Create Another</button></div>)}
+        {submitted && (<div className="bg-green-500/10 border border-green-500/40 rounded-xl p-6 text-center space-y-3 max-w-md mx-auto"><p className="text-lg font-bold text-green-300">Account Created - Auto-Approved!</p><p className="text-sm text-zinc-100 leading-relaxed">Your account is created and approved. Now login above with your Email + Password.</p>{enquiryRef && <p className="text-sm font-bold text-[#D4AF37]">Your Enquiry Reference: {enquiryRef}</p>}<p className="text-xs text-zinc-300 leading-relaxed">Your Design Pack files were sent to KROSSFORD by Email as Supabase links. If any file was too large, please send it on WhatsApp with this Reference Number.</p>{compressInfo && <p className="text-xs text-[#D4AF37]">{compressInfo}</p>}{uploadStatus && <p className="text-xs text-green-300">{uploadStatus}</p>}<p className="text-xs text-zinc-300">Status: {emailStatus === "sent" ? "Email + WhatsApp sent." : "Please press Send on WhatsApp."}</p><button suppressHydrationWarning onClick={handleReset} className="bg-[#D4AF37] text-black text-xs px-5 py-3 rounded">Create Another</button></div>)}
         {showRequest && !submitted && (
           <>
           <div className="bg-zinc-950 border border-[#D4AF37]/40 rounded-xl p-6 space-y-3">
