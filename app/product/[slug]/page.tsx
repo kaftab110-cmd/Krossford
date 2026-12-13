@@ -1,5 +1,6 @@
 // FOLDER: app/product/[slug]
-// FILE: page.tsx - KROSSFORD FINAL - VERIFIED 2026-12-09
+// FILE: page.tsx - KROSSFORD FINAL - VERIFIED 2026-12-13
+// FIX 2026-12-13 TRUST BOX ENGLISH: Trust Box me Roman Urdu tha - ab poora English hai. Customer UI English-only. Baaki sab same.
 // FIX 2026-12-13 TRUST BOX: Add To Cart ke neeche 1 saaf Trust Box add kiya - Sample First / Written Me Sab Kuch / QC Photo Before Dispatch / Custom Made On Demand. Fake stars / reviews / sold count kuch nahi lagaya - sach hi trust banayega. Baaki sab same.
 // AUDIT 2026-12-09: No Ships worldwide, MOQ category-wise, Delivery 12-17 = Crafting 7-10 + Delivery 5-7 Mon-Sat, charges separate written before payment, Returns 48h / 5-7 days + /returns link, Price from Supabase Admin / shop.ts fallback only, No courier names.
 // FIX 2026-12-12: Product page se "Estimated Total: 12-17 Days" wali lambi line hatayi - ye sirf Checkout pe hogi. FOR HER badge yahan tha hi nahi, isliye kuch nahi chheda. Baaki sab same.
@@ -35,7 +36,6 @@ export default function ProductPage() {
   const [dbLoading, setDbLoading] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   useEffect(() => {
-    // FIX 2026-12-13: Pehle yahan localProduct milte hi return ho jaata tha - ab hamesha Admin check hoga, taake Admin price jeete.
     setDbLoading(true); setDbError(""); setDbProduct(null);
     let cancelled = false;
     const controller = new AbortController();
@@ -57,7 +57,6 @@ export default function ProductPage() {
       .finally(() => { clearTimeout(timer); if (!cancelled) setDbLoading(false); });
     return () => { cancelled = true; clearTimeout(timer); controller.abort(); };
   }, [slug, retryCount]);
-  // Merge: local = base (photos / designs surakshit), Admin = price / name / description override (agar Admin me hai to).
   const product: any = useMemo(() => {
     if (isDbSlug) return dbProduct;
     if (!localProduct) return dbProduct;
@@ -161,16 +160,16 @@ export default function ProductPage() {
             {isAddonOnly && (<p className="mt-2 bg-[#D4AF37]/10 border border-[#D4AF37]/40 rounded-md px-3 py-2 text-xs font-bold text-[#D4AF37]">Add-On Item - Add 2-4 products to reach $99.99 minimum order. This item alone cannot be ordered.</p>)}
             <p className="text-xs text-[#D4AF37] mt-1 tracking-wide">Genuine Leather - Leather Type Confirmed In Writing (Cow / Buffalo / Sheep / Goat / Camel)</p>
             {product.badge && <span className="inline-block mt-2 bg-zinc-900 border border-[#D4AF37]/30 text-[#D4AF37] text-xs px-2 py-1 uppercase">{product.badge}</span>}
-            {isCustomizable && PRODUCT_CUSTOMIZE_MODE === "BUTTON_ONLY" && (<div className="mt-6"><Link href={customizeHref} className="flex sm:inline-flex items-center justify-center w-full sm:w-auto rounded-full h-11 sm:h-10 px-5 text-xs font-bold uppercase tracking-widest border bg-[#D4AF37] text-black border-[#D4AF37] hover:bg-[#E8C15A]">I Want Custom Made Product →</Link><p className="text-xs text-zinc-400 mt-2">For: {product.name} - {selectedColor.name} - {currentDesignName}</p><p className="text-xs text-zinc-500">Name / Logo / Stitching / Size / Colour / Full Custom — sab kuch 1 jagah, /customize page pe. Enquiry only.</p></div>)}
+            {isCustomizable && PRODUCT_CUSTOMIZE_MODE === "BUTTON_ONLY" && (<div className="mt-6"><Link href={customizeHref} className="flex sm:inline-flex items-center justify-center w-full sm:w-auto rounded-full h-11 sm:h-10 px-5 text-xs font-bold uppercase tracking-widest border bg-[#D4AF37] text-black border-[#D4AF37] hover:bg-[#E8C15A]">I Want Custom Made Product →</Link><p className="text-xs text-zinc-400 mt-2">For: {product.name} - {selectedColor.name} - {currentDesignName}</p><p className="text-xs text-zinc-500">Name / Logo / Stitching / Size / Colour / Full Custom — all in one place, on the /customize page. Enquiry only.</p></div>)}
             <div className="mt-6 flex flex-col sm:flex-row gap-3 sm:items-center w-full min-w-0"><div className="flex items-center justify-between sm:justify-start border border-zinc-700 rounded-md shrink-0 bg-zinc-950 w-full sm:w-auto"><span className="text-xs text-zinc-300 uppercase pl-3 pr-1">Qty:</span><button onClick={() => setQuantity(Math.max(1, quantity - 1))} aria-label="Decrease quantity" className="px-3 py-2 hover:text-[#D4AF37] text-base font-bold text-white">-</button><span className="px-2 font-bold min-w-8 text-center text-white">{quantity}</span><button onClick={() => setQuantity(quantity + 1)} aria-label="Increase quantity" className="px-3 py-2 hover:text-[#D4AF37] text-base font-bold text-white">+</button></div><button onClick={handleMainAction} className="flex-1 min-w-0 w-full sm:w-auto bg-[#D4AF37] text-black py-3 px-3 rounded-md text-sm font-bold uppercase hover:bg-amber-300 break-words leading-snug text-center">{`Add To Cart - ${formatPrice(finalPrice * quantity)}`}</button></div>
             <div className="mt-3 text-center"><Link href="/b2b" className="text-xs font-bold underline text-[#D4AF37] hover:text-amber-300">Need Bulk? Go To B2B Wholesale -&gt;</Link></div>
             <div className="mt-4 bg-zinc-950 border border-zinc-800 rounded-lg p-4">
               <p className="text-xs font-bold uppercase tracking-widest text-white">How Krossford Works — No Surprise</p>
               <div className="mt-3 space-y-2.5 text-xs leading-relaxed">
-                <p className="text-zinc-300"><span className="text-[#D4AF37] font-bold">1. Sample First —</span> Pehle sample dekho, phir faisla karo.</p>
-                <p className="text-zinc-300"><span className="text-[#D4AF37] font-bold">2. Written Me Sab Kuch —</span> Leather, colour, size, price — sab likh ke milega.</p>
-                <p className="text-zinc-300"><span className="text-[#D4AF37] font-bold">3. QC Photo Before Dispatch —</span> Maal bhejne se pehle photo / video bhej ke approval lenge.</p>
-                <p className="text-zinc-300"><span className="text-[#D4AF37] font-bold">4. Custom Made On Demand —</span> Tumhare naam / logo ke saath banega.</p>
+                <p className="text-zinc-300"><span className="text-[#D4AF37] font-bold">1. Sample First —</span> See the sample first, then decide.</p>
+                <p className="text-zinc-300"><span className="text-[#D4AF37] font-bold">2. Everything In Writing —</span> Leather, colour, size and price — all confirmed in writing.</p>
+                <p className="text-zinc-300"><span className="text-[#D4AF37] font-bold">3. QC Photo Before Dispatch —</span> We send photo / video for approval before dispatch.</p>
+                <p className="text-zinc-300"><span className="text-[#D4AF37] font-bold">4. Custom Made On Demand —</span> Made with your name / logo.</p>
               </div>
             </div>
             <div className="mt-3 bg-zinc-950 border border-zinc-800 rounded-lg p-3 space-y-1"><p className="text-xs text-zinc-300">Returns: Manufacturing defect / wrong product - report within 48 hours with photos / video. Transit damage - report within 5-7 days with unboxing video + clear photos. Full details: <Link href="/returns" className="underline text-[#D4AF37]">Returns</Link></p><p className="text-xs text-zinc-400">Delivery charges are separate, not included in product price - confirmed in writing before payment. Details: <Link href="/shipping" className="underline text-[#D4AF37]">Shipping</Link></p></div>
