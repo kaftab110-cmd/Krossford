@@ -1,6 +1,7 @@
 // FOLDER: app/contact
 // FILE: page.tsx - KROSSFORD CONTACT - ENQUIRY ONLY - UPDATED 2026-12-13
 // VERIFIED: Enquiry-only - Name, Email, Country, Phone, Message, optional upload. No company, no alternate number, no order type, no quantity, no bulk, no delivery/returns box. Location only "Direct From KROSSFORD" - no Punjab / Pakistan. English-only. ASCII LOCKED - no mojibake chars.
+// FIX 2026-12-13 CONTACT LUXURY: 1) Email + WhatsApp wala chota box form ke upar lagaya. 2) Send Enquiry button ko -&gt; kiya. 3) Heading ko font-brand diya. Baaki sab same.
 "use client";
 
 import { useState, useRef, useEffect, Suspense } from "react";
@@ -111,9 +112,15 @@ function ContactInner() {
       <div className="max-w-3xl mx-auto space-y-8">
         <div className="text-center space-y-2">
           <span className="text-xs tracking-widest uppercase text-[#C9A96A] font-bold">KROSSFORD - Contact Us</span>
-          <h1 className="text-3xl sm:text-4xl uppercase tracking-wider font-bold">Contact Us</h1>
+          <h1 className="text-3xl sm:text-4xl uppercase tracking-wider" style={{ fontFamily: "var(--font-brand), 'Cormorant Garamond', Georgia, serif", fontWeight: 500 }}>Contact Us</h1>
           <p className="text-sm text-[#14110D]/70 leading-relaxed max-w-xl mx-auto">Send your enquiry. We will reply on Email / WhatsApp.</p>
           <p className="text-xs text-[#14110D]/60">Direct From KROSSFORD</p>
+        </div>
+
+        <div className="bg-white border border-[#E8E0D0] rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-6 text-center text-sm">
+          <span>Email: <a href="mailto:hello@krossford.com" className="text-[#C9A96A] font-semibold hover:underline">hello@krossford.com</a></span>
+          <span className="hidden sm:inline text-[#E8E0D0]">|</span>
+          <span>WhatsApp: <a href="https://wa.me/923030006759" target="_blank" rel="noopener noreferrer" className="text-[#C9A96A] font-semibold hover:underline">+92 303 0006759</a></span>
         </div>
 
         <form onSubmit={handleSubmit} className="bg-white border border-[#E8E0D0] rounded-xl p-6 sm:p-8 space-y-6">
@@ -137,7 +144,7 @@ function ContactInner() {
             {msg && <p className="text-xs text-red-500">{msg}</p>}
           </div>
 
-          <button type="submit" disabled={sending} className="w-full bg-[#14110D] text-[#F5F1E8] font-bold text-xs uppercase tracking-widest py-4 rounded hover:bg-[#C9A96A] hover:text-[#14110D]">{sending ? "Sending... Please Wait..." : "Send Enquiry ->"}</button>
+          <button type="submit" disabled={sending} className="w-full bg-[#14110D] text-[#F5F1E8] font-bold text-xs uppercase tracking-widest py-4 rounded hover:bg-[#C9A96A] hover:text-[#14110D]">{sending ? "Sending... Please Wait..." : "Send Enquiry -&gt;"}</button>
         </form>
       </div>
     </main>
