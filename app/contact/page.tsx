@@ -1,7 +1,3 @@
-// FOLDER: app/contact
-// FILE: page.tsx - KROSSFORD CONTACT - ENQUIRY ONLY - UPDATED 2026-12-13
-// VERIFIED: Enquiry-only - Name, Email, Country, Phone, Message, optional upload. No company, no alternate number, no order type, no quantity, no bulk, no delivery/returns box. Location only "Direct From KROSSFORD" - no Punjab / Pakistan. English-only. ASCII LOCKED - no mojibake chars.
-// FIX 2026-12-13 CONTACT LUXURY: 1) Email + WhatsApp wala chota box form ke upar lagaya. 2) Send Enquiry button ko -&gt; kiya. 3) Heading ko font-brand diya. Baaki sab same.
 "use client";
 
 import { useState, useRef, useEffect, Suspense } from "react";

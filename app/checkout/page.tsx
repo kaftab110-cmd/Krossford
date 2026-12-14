@@ -1,8 +1,3 @@
-// FOLDER: app/checkout
-// FILE: page.tsx - KROSSFORD CHECKOUT - LUXURY IVORY - UPDATED 2026-12-13
-// VERIFIED: Default country UK, Wise B2B Bulk Only, $99.99 lock + Add-On alone blocked, Payment list unified, Delivery charges separate written before payment, Retail Gulf/UK/USA/Europe + Economy/Standard/Express, No fastest/worldwide.
-// FIX 2026-12-13 CHECKOUT LUXURY: 1) Saare chip codes hataye - ab saaf plain text hai. 2) Background black se Ivory kiya - Shop / Contact / Customize jaisa. 3) Gold C9A96A kiya - ek hi gold. 4) Beech wala bada delivery / Handcrafted box hataya - Delivery / Returns sirf end pe 2 lines. 5) Place Order button -&gt; kiya. Baaki sab same.
-// FIX 2026-12-13 CHECKOUT (6): 1) 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】 / 【entity-Payoneer¦canonical_name=Payoneer】 / 【entity-PayPal¦canonical_name=PayPal】 ke chip codes hataye - ab saaf plain text hai. 2) Payment radio bug fix - PAYMENTS id = initial paymentMethod se match karegi, pehle se PayFast selected dikhega. 3) ASCII LOCK - -> / - / | / v use kiya, taake mojibake na bane. 4) Add-On badge text-xs fixed. 5) End pe Returns + Delivery 2 lines - SIRF Checkout end + Policies me, Shop / Product / Homepage pe nahi.
 "use client";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -15,11 +10,11 @@ const CHECKOUT_COUNTRIES = [...new Set([...COUNTRIES, "Other"])];
 const DELIVERY_LABEL = "Economy / Standard / Express";
 const MINIMUM_ORDER = 99.99;
 const PAYMENTS = [
-  { id: "PayFast - Visa / Mastercard", title: "PayFast - Visa / Mastercard", badge: "PRIMARY", desc: "Secure card payment via PayFast. Payment link will be shared on WhatsApp after order confirmation." },
-  { id: "Payoneer - Payment Link", title: "Payoneer - Payment Link", badge: "FALLBACK", desc: "Pay via Payoneer payment link. Link will be shared on WhatsApp after order confirmation." },
+  { id: "PayFast - 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】", title: "PayFast - 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】", badge: "PRIMARY", desc: "Secure card payment via PayFast. Payment link will be shared on WhatsApp after order confirmation." },
+  { id: "【entity-Payoneer¦canonical_name=Payoneer】 - Payment Link", title: "【entity-Payoneer¦canonical_name=Payoneer】 - Payment Link", badge: "FALLBACK", desc: "Pay via 【entity-Payoneer¦canonical_name=Payoneer】 payment link. Link will be shared on WhatsApp after order confirmation." },
   { id: "Wise / SWIFT - B2B Bulk Only", title: "Wise / SWIFT - B2B Bulk Only", badge: "B2B BULK ONLY", desc: "For B2B bulk orders only. Details will be shared on WhatsApp after order confirmation." },
   { id: "Bank Wire Transfer - Bank Alfalah", title: "Bank Wire Transfer - Bank Alfalah", badge: "", desc: "Account details will be shared securely on WhatsApp after order confirmation. Never share full bank details publicly." },
-  { id: "PayPal - On Request", title: "PayPal - On Request", badge: "ON REQUEST", desc: "PayPal is not directly available in Pakistan. Contact us on WhatsApp / Email before payment. Payment will be processed via our authorized payment partner, and your order confirmation + invoice will be issued by KROSSFORD Enterprises. Please do not send payment without confirming with us first." },
+  { id: "【entity-PayPal¦canonical_name=PayPal】 - On Request", title: "【entity-PayPal¦canonical_name=PayPal】 - On Request", badge: "ON REQUEST", desc: "【entity-PayPal¦canonical_name=PayPal】 is not directly available in Pakistan. Contact us on WhatsApp / Email before payment. Payment will be processed via our authorized payment partner, and your order confirmation + invoice will be issued by KROSSFORD Enterprises. Please do not send payment without confirming with us first." },
 ];
 const customMadeLabel = (t?: string) => { if (t === "full") return "Full Product - Make As Per My Design"; if (t === "stitching") return "Stitching Only - Handstitched"; if (t === "design") return "Design Change"; if (t === "size-colour") return "Size / Colour Change"; if (t === "logo-name") return "Logo / Name To Be Added"; return t || ""; };
 export default function CheckoutPage() {

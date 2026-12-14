@@ -1,16 +1,3 @@
-// FOLDER: app/customize
-// FILE: page.tsx - KROSSFORD B2C CUSTOMIZE - UPDATED 2026-12-13
-// VERIFIED 2026-12-13: Is file me koi chip code [[...]] nahi hai. B2C only hai - B2B / Wholesale / MOQ / Quotation wali koi line nahi hai. Customer UI English-only hai. Baaki sab same.
-// FIX 2026-12-13 PHONE: Phone simple text tha - ab Contact jaisa PhoneInput + Country dropdown hai. Galat country-code wali enquiry nahi aayegi. Baaki sab same.
-// FIX 2026-12-13 VISIBLE: Heading "CUSTOMIZE YOUR PRODUCT" black-on-black thi - ab text-white + gold line ke saath. Select / Input ka text bhi feeka tha - ab text-white + placeholder-zinc-400.
-// FLOW: B2C Customer apna product customize karega - Name / Initials / Logo / Colour / Leather.
-// LOCKED: B2C only - Yahan B2B / Wholesale / MOQ / Quotation wali koi baat nahi hogi. Price product page wala hi rahega.
-// FIX: Photo Base64 me nahi jayegi. Pehle Supabase bucket b2c-custom-designs me upload hogi, Email me sirf link jayega.
-// ENGLISH ONLY: No Roman Urdu on customer-facing UI.
-// FIX 2026-12-13 FROM-PRODUCT: Product page se /customize?product=...&colour=...&design=... aane pe product + colour pehle se bhara hua aayega. Upar gold box me "Customizing: ..." dikhega. Seedha /customize kholne pe purana default rahega.
-// FIX 2026-12-13 COLOUR MAP + MATHS: 1) Product page "Dark Brown" bhejta tha, Customize me option "Brown" tha - select me alag extra option ban jaata tha. Ab Dark Brown -> Brown, Cognac Tan -> Tan / Cognac map hoga, email me bhi 1 hi naam jayega. 2) Maths question hamesha 2+3 se shuru hota tha - ab page khulte hi naya random sawal banega. Baaki sab same.
-// FIX 2026-12-13 ASCII LOCK: -> aur - use kiya hai, taake -> / em-dash wale characters dobara mojibake (aEUR¢) na banen. Baaki sab same.
-// FIX 2026-12-13 CUSTOMIZE LUXURY: 1) Background black se Ivory kiya - Shop / Contact jaisa. 2) Inputs white kiye. 3) Gold C9A96A kiya - ek hi gold. 4) Heading font-brand. 5) Send button -&gt; kiya. 6) Neeche wali delivery line hatayi. Baaki sab same.
 "use client";
 
 import { useState, useRef, useEffect, Suspense } from "react";

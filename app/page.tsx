@@ -10,32 +10,25 @@ const REST = products.filter((p) => !BEST.includes(p));
 const ALL_SORTED = [...BEST, ...REST];
 const TOP8 = ALL_SORTED.slice(0, 8).map((p) => ({ slug: p.slug, name: p.name, tag: (p as any).badge ?? "", image: p.image ?? "" }));
 const getTop8Images = (slug: string, fallback: string): string[] => { const found = findProductBySlug(slug); if (!found) return [fallback].filter(Boolean); const designs = getProductDesigns(found); const allDesignImages = (designs || []).flatMap((d: any) => d?.images || []).filter(Boolean); if (allDesignImages.length) return [...new Set(allDesignImages)].slice(0, 8); const all = [fallback, found?.image, ...(found?.gallery || [])].filter((x): x is string => Boolean(x)); return [...new Set(all)]; };
-const LEATHER_TYPES = [
-  { name: "Cow Leather", img: "/images/leather-cow.jpg", colors: "Brown | Black | Tan | Natural", slug: "cow-leather" },
-  { name: "Buffalo Leather", img: "/images/leather-buffalo.jpg", colors: "Brown | Black | Tan | Natural", slug: "buffalo-leather" },
-  { name: "Sheep Leather", img: "/images/leather-sheep.jpg", colors: "Brown | Black | Tan | Natural", slug: "sheep-leather" },
-  { name: "Goat Leather", img: "/images/leather-goat.jpg", colors: "Brown | Black | Tan | Natural", slug: "goat-leather" },
-  { name: "Camel Leather", img: "/images/leather-camel.jpg", colors: "Brown | Black | Tan | Natural", slug: "camel-leather" },
-];
-const GROUP_META: Record<string, { key: string; icon: string; title: string; viewAll: string }> = {
-  "Leather Accessories": { key: "accessories", icon: "*", title: "Leather Accessories - Choose Your Accessory", viewAll: "View All Accessories ->" },
-  "Belts": { key: "belts", icon: "-", title: "Belts - Choose Your Belt", viewAll: "View All Belts ->" },
-  "Wallets": { key: "wallets", icon: "+", title: "Wallets - Choose Your Style", viewAll: "View All Wallets ->" },
-  "Handbags": { key: "handbags", icon: "*", title: "Handbags - Choose Your Bag", viewAll: "View All Handbags ->" },
-  "Leather Jackets": { key: "jackets", icon: "+", title: "Leather Jackets - Choose Your Jacket", viewAll: "View All Jackets ->" },
-  "Gift Sets": { key: "gift-sets", icon: "*", title: "Gift Sets - Choose Your Gift Set", viewAll: "View All Gift Sets ->" },
-  "Luggage & Travel": { key: "luggage-travel", icon: "-", title: "Luggage & Travel - Choose Your Travel Bag", viewAll: "View All Luggage & Travel ->" },
-  "Bikers & Car Racing Gear": { key: "racing-gear", icon: "*", title: "Bikers & Car Racing Gear - Choose Your Gear", viewAll: "View All Racing Gear ->" },
-  "Western / Hair-On": { key: "western-hair-on", icon: "*", title: "Western / Hair-On - Choose Your Hair-On Style", viewAll: "View All Western / Hair-On ->" },
+const GROUP_META: Record<string, { key: string; title: string; viewAll: string }> = {
+  "Leather Accessories": { key: "accessories", title: "Leather Accessories - Choose Your Accessory", viewAll: "View All Accessories ->" },
+  "Belts": { key: "belts", title: "Belts - Choose Your Belt", viewAll: "View All Belts ->" },
+  "Wallets": { key: "wallets", title: "Wallets - Choose Your Style", viewAll: "View All Wallets ->" },
+  "Handbags": { key: "handbags", title: "Handbags - Choose Your Bag", viewAll: "View All Handbags ->" },
+  "Leather Jackets": { key: "jackets", title: "Leather Jackets - Choose Your Jacket", viewAll: "View All Jackets ->" },
+  "Gift Sets": { key: "gift-sets", title: "Gift Sets - Choose Your Gift Set", viewAll: "View All Gift Sets ->" },
+  "Luggage & Travel": { key: "luggage-travel", title: "Luggage & Travel - Choose Your Travel Bag", viewAll: "View All Luggage & Travel ->" },
+  "Bikers & Car Racing Gear": { key: "racing-gear", title: "Bikers & Car Racing Gear - Choose Your Gear", viewAll: "View All Racing Gear ->" },
+  "Western / Hair-On": { key: "western-hair-on", title: "Western / Hair-On - Choose Your Hair-On Style", viewAll: "View All Western / Hair-On ->" },
 };
-const buildGroup = (name: string) => { const meta = GROUP_META[name] || { key: categorySlug(name), icon: "*", title: `${name} - Choose Your ${name}`, viewAll: `View All ${name} ->` }; return { key: meta.key, name, icon: meta.icon, title: meta.title, viewAll: meta.viewAll, viewAllHref: `/shop?category=${categorySlug(name)}`, subs: (CATEGORY_TREE[name] || []).map((sub) => ({ name: sub, href: `/shop?category=${categorySlug(name)}&sub=${subCategorySlug(sub)}`, slug: subCategorySlug(sub) })) }; };
+const buildGroup = (name: string) => { const meta = GROUP_META[name] || { key: categorySlug(name), title: `${name} - Choose Your ${name}`, viewAll: `View All ${name} ->` }; return { key: meta.key, name, title: meta.title, viewAll: meta.viewAll, viewAllHref: `/shop?category=${categorySlug(name)}`, subs: (CATEGORY_TREE[name] || []).map((sub) => ({ name: sub, href: `/shop?category=${categorySlug(name)}&sub=${subCategorySlug(sub)}`, slug: subCategorySlug(sub) })) }; };
 const CATEGORY_GROUPS = (MAIN_CATEGORIES as readonly string[]).slice(0, 7).map((n) => buildGroup(n));
 const LARGE_GROUPS = (MAIN_CATEGORIES as readonly string[]).slice(7).map((n) => buildGroup(n));
 const TRUST_BOXES = [
-  { title: "Premium Quality", desc: "Full-grain leather, quality checked", icon: "v" },
-  { title: "Checked Before Dispatch", desc: "Every piece checked before it leaves us", icon: ">" },
-  { title: "Clear Payment Terms", desc: "Retail 100% Advance | Confirmed in writing", icon: "v" },
-  { title: "WhatsApp + Email Support", desc: "Chat on WhatsApp or Email - Reply on working hours", icon: "o" },
+  { title: "Premium Quality", desc: "Full-grain leather, quality checked" },
+  { title: "Checked Before Dispatch", desc: "Every piece checked before it leaves us" },
+  { title: "Clear Payment Terms", desc: "Retail 100% Advance | Confirmed in writing" },
+  { title: "WhatsApp + Email Support", desc: "Chat on WhatsApp or Email - Reply on working hours" },
 ];
 const REAL_COMBOS = [
   { title: "Bag + Wallet Set", desc: "Duffle / Messenger + RFID Wallet", slug: "combo-bag-wallet" },
@@ -64,13 +57,13 @@ export default function Home() {
     <main className="bg-[#F5F1E8] text-[#14110D] min-h-screen w-full max-w-full overflow-x-clip relative box-border">
       <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 pt-6 pb-1 overflow-hidden min-w-0">
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-2 sm:gap-2.5 min-w-0 w-full">
-          {CATEGORY_GROUPS.map((c) => { const isOpen = openSection === c.key; return (<button key={c.name} onClick={() => toggleSection(c.key)} className={`${CAPSULE_BTN} ${isOpen ? CAPSULE_ACTIVE : CAPSULE_IDLE}`}><span className="text-xs shrink-0">{c.icon}</span><span className="font-normal text-xs uppercase tracking-[0.08em] sm:tracking-[0.12em]">{c.name}</span><span className="text-xs shrink-0">{isOpen ? "^" : "v"}</span></button>); })}
+          {CATEGORY_GROUPS.map((c) => { const isOpen = openSection === c.key; return (<button key={c.name} onClick={() => toggleSection(c.key)} className={`${CAPSULE_BTN} ${isOpen ? CAPSULE_ACTIVE : CAPSULE_IDLE}`}><span className="font-normal text-xs uppercase tracking-[0.08em] sm:tracking-[0.12em]">{c.name}</span><span className="text-xs shrink-0">{isOpen ? "-" : "+"}</span></button>); })}
         </div>
         {openGroup && !isLargeOpen && (<div className="mt-2.5 border border-[#E8E0D0] rounded-md bg-white p-3"><p className="text-center text-[#14110D] font-normal text-xs tracking-[0.2em] uppercase mb-2.5">{openGroup.title}</p><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">{openGroup.subs.map((w) => (<Link key={w.name} href={w.href} className="min-w-0 border border-[#E8E0D0] rounded-md bg-white hover:border-[#C9A96A] transition-colors flex items-center justify-center px-2 py-3 text-center min-h-10"><span className="text-[#14110D] font-normal text-xs leading-snug">{w.name}</span></Link>))}</div><Link href={openGroup.viewAllHref} className="block text-center text-[#C9A96A] text-xs font-normal uppercase tracking-[0.2em] mt-3">{openGroup.viewAll}</Link></div>)}
       </section>
       <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 pt-2 pb-1 overflow-hidden min-w-0">
         <div className="grid grid-cols-1 sm:flex sm:flex-wrap sm:justify-center gap-2 sm:gap-2.5 min-w-0 w-full">
-          {LARGE_GROUPS.map((c) => { const isOpen = openSection === c.key; return (<button key={c.name} onClick={() => toggleSection(c.key)} className={`${CAPSULE_BTN_LARGE} ${isOpen ? CAPSULE_ACTIVE : CAPSULE_IDLE}`}><span className="text-xs shrink-0">{c.icon}</span><span className="font-normal text-xs uppercase tracking-[0.08em] sm:tracking-[0.12em] leading-snug">{c.name}</span><span className="text-xs shrink-0">{isOpen ? "^" : "v"}</span></button>); })}
+          {LARGE_GROUPS.map((c) => { const isOpen = openSection === c.key; return (<button key={c.name} onClick={() => toggleSection(c.key)} className={`${CAPSULE_BTN_LARGE} ${isOpen ? CAPSULE_ACTIVE : CAPSULE_IDLE}`}><span className="font-normal text-xs uppercase tracking-[0.08em] sm:tracking-[0.12em] leading-snug">{c.name}</span><span className="text-xs shrink-0">{isOpen ? "-" : "+"}</span></button>); })}
         </div>
         {openGroup && isLargeOpen && (<div className="mt-2.5 border border-[#E8E0D0] rounded-md bg-white p-3"><p className="text-center text-[#14110D] font-normal text-xs tracking-[0.2em] uppercase mb-2.5">{openGroup.title}</p><div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">{openGroup.subs.map((w) => (<Link key={w.name} href={w.href} className="min-w-0 border border-[#E8E0D0] rounded-md bg-white hover:border-[#C9A96A] transition-colors flex items-center justify-center px-2 py-3 text-center min-h-10"><span className="text-[#14110D] font-normal text-xs leading-snug">{w.name}</span></Link>))}</div><Link href={openGroup.viewAllHref} className="block text-center text-[#C9A96A] text-xs font-normal uppercase tracking-[0.2em] mt-3">{openGroup.viewAll}</Link></div>)}
       </section>
@@ -93,19 +86,12 @@ export default function Home() {
         </div>
         <div className="text-center mt-8 px-1"><Link href="/shop" className="btn-luxury max-w-full break-words">View All Products -&gt;</Link></div>
       </section>
-      <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 py-12 sm:py-16 overflow-hidden">
-        <hr className="divider-gold mb-8" />
-        <div className="flex items-center gap-4 mb-4"><span className="h-px flex-1 bg-[#C9A96A]/30" /><p className="text-[#14110D] text-xs sm:text-sm font-normal text-center leading-snug">Select a Leather Type to craft your finished product.</p><span className="h-px flex-1 bg-[#C9A96A]/30" /></div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-8">
-          {LEATHER_TYPES.map((h) => (<div key={h.name} className="min-w-0 card-luxury overflow-hidden text-center flex flex-col"><Link href="/shop" className="block"><div className="relative w-full aspect-video overflow-hidden shrink-0"><img src={h.img} alt={h.name} onError={(e) => { const t = e.currentTarget as HTMLImageElement; if (!t.src.endsWith("/images/D2-Bifold-Black-Plain-Front.jpg")) t.src = "/images/D2-Bifold-Black-Plain-Front.jpg"; }} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform" /></div></Link><div className="p-3 min-w-0 flex flex-col justify-center shrink-0 flex-1"><p className="text-[#14110D] font-normal text-xs sm:text-sm break-words">{h.name}</p><p className="text-xs text-[#14110D]/70 mt-1 break-words leading-snug">{h.colors}</p><p className="text-xs text-[#14110D] mt-2 border border-[#E8E0D0] inline-block self-center px-2 py-0.5 rounded-md">View Product</p></div></div>))}
-        </div>
-      </section>
       <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 py-12 sm:py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 overflow-hidden">
         <div className="min-w-0 text-center lg:text-left"><p className="label-luxury break-words leading-relaxed">Premium Full-Grain Leather Goods</p><h2 className="mt-2 break-words">KROSSFORD</h2><p className="text-sm text-[#14110D]/70 mt-3 leading-relaxed break-words">Handcrafted leather bags, wallets and belts. Want your name or logo on it? <Link href="/customize" className="text-[#C9A96A] underline">Customize here -&gt;</Link></p><div className="grid grid-cols-2 gap-3 sm:gap-4 mt-5 text-center"><div className="min-w-0"><p className="text-[#14110D] font-normal text-sm break-words">Genuine Leather</p><p className="text-xs text-[#14110D]/70 mt-1 break-words leading-relaxed">Full-grain, genuine leather. Leather type confirmed in writing before you order.</p></div><div className="min-w-0"><p className="text-[#14110D] font-normal text-sm break-words">Handicraft</p><p className="text-xs text-[#14110D]/70 mt-1 break-words leading-relaxed">Handcrafted with strong hand-finishing, built for long life.</p></div><div className="min-w-0 col-span-2"><p className="text-[#14110D] font-normal text-sm break-words">Handcrafted For Your Order</p><p className="text-xs text-[#14110D]/70 mt-1 break-words leading-relaxed">Made after your order - cut, stitched and finished for you.</p></div></div><Link href="/shop" className="btn-luxury max-w-full break-words mt-6">Shop Retail - $99.99 Minimum</Link></div>
         <div className="min-w-0"><h2 className="text-center break-words">Our Story</h2><p className="text-center label-luxury break-words leading-relaxed mt-2">Of Passion And Purpose</p><div className="grid grid-cols-2 gap-2.5 sm:gap-3 mt-3"><img src="/images/our-story-1-journal-shiny.jpg" alt="Crafting leather" className="w-full aspect-video object-cover rounded-md min-w-0" /><img src="/images/our-story-2-messenger-shiny.jpg" alt="Measuring leather" className="w-full aspect-video object-cover rounded-md min-w-0" /><img src="/images/our-story-3-belt-shiny.jpg" alt="Hand stitching" className="w-full aspect-video object-cover rounded-md min-w-0" /><img src="/images/our-story-4-closeup-shiny.jpg" alt="Finished wallet" className="w-full aspect-video object-cover rounded-md min-w-0" /></div></div>
         <div className="min-w-0 md:col-span-2 lg:col-span-1"><h2 className="text-center break-words">Bespoke Luxury</h2><div className="grid grid-cols-2 gap-2.5 sm:gap-3 mt-3"><img src="/images/bespoke-1-duffle-shiny.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded-md min-w-0" /><img src="/images/bespoke-2-jacket-shiny.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded-md min-w-0" /><img src="/images/bespoke-3-open-messenger-shiny.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded-md min-w-0" /><img src="/images/bespoke-4-gift-box-shiny.jpg" alt="Bespoke work" className="w-full aspect-video object-cover rounded-md min-w-0" /></div></div>
       </section>
-      <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 pb-28 sm:pb-16 overflow-hidden"><h2 className="text-center break-words">Why Shop With Us</h2><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mt-6">{TRUST_BOXES.map((c) => (<div key={c.title} className="min-w-0 card-luxury p-3 sm:p-4 text-center"><p className="text-[#C9A96A] text-2xl">{c.icon}</p><p className="text-[#14110D] font-normal text-xs sm:text-sm mt-2 break-words leading-snug">{c.title}</p><p className="text-xs text-[#14110D]/70 mt-1 leading-relaxed break-words">{c.desc}</p></div>))}</div></section>
+      <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 pb-28 sm:pb-16 overflow-hidden"><h2 className="text-center break-words">Why Shop With Us</h2><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mt-6">{TRUST_BOXES.map((c) => (<div key={c.title} className="min-w-0 card-luxury p-3 sm:p-4 text-center"><p className="text-[#14110D] font-normal text-xs sm:text-sm mt-2 break-words leading-snug">{c.title}</p><p className="text-xs text-[#14110D]/70 mt-1 leading-relaxed break-words">{c.desc}</p></div>))}</div></section>
       <section className="mx-auto max-w-7xl w-full px-4 lg:px-6 pt-6 pb-6 text-center overflow-hidden"><h2 className="text-center break-words">Combo Deals</h2><p className="text-xs text-[#14110D]/70 mb-4 break-words">Real Combo Sets</p><div className="grid grid-cols-1 sm:grid-cols-3 gap-8">{REAL_COMBOS.map((c) => (<div key={c.title} className="min-w-0 card-luxury p-4 text-center flex flex-col"><Link href="/combo-deals" className="flex-1"><p className="text-[#14110D] font-normal text-sm break-words">{c.title}</p><p className="text-xs text-[#14110D]/70 mt-1 break-words">{c.desc}</p><p className="text-xs font-normal text-[#C9A96A] uppercase tracking-[0.2em] mt-2">View Combo -&gt;</p></Link></div>))}</div><Link href="/combo-deals" className="btn-luxury max-w-full break-words mt-5">View All Combo Deals -&gt;</Link></section>
     </main>
   );

@@ -1,20 +1,5 @@
 // FOLDER: app/shop
 // FILE: page.tsx - KROSSFORD FINAL - UPDATED 2026-12-13
-// VERIFIED 2026-12-13: Is file me koi chip code [[...]] nahi hai. Shop Retail page hai - B2B / Bulk / Sample line nahi hai. Header pe delivery / Estimated line nahi hai. Card pe delivery line nahi hai - sirf Price + Designs Available hai. Baaki sab same.
-// FIX 2026-12-13 SHOP FONT: Heading me --font-heading likha tha jo layout me hai hi nahi - isliye heading fallback font pe ja rahi thi. Ab --font-brand hoga, Cormorant rakho ya Playfair - dono isi variable se chalenge. Baaki sab same.
-// FIX 2026-12-13 SHOP PRICE FORMAT: Price ab raw $55 nahi, useRegion() ka formatPrice() use hoga - Gulf / UK / USA / Europe ke hisaab se currency badlega. Price guard same - price 0 ho to price nahi dikhega.
-// FIX 2026-12-13 SHOP AUDIT: 1) Unused imports hataye - getProductsByCategory / getProductsByMainCategory. 2) Price guard - price 0 ho to $0 nahi dikhega. Baaki sab same - Admin merge / dedupe count / slider / wishlist / FOR HER logic kuch nahi badla.
-// FIX 2026-12-13 BUILD FAIL: getCardImages + getDesignCount naam ke function shop.ts me hain hi nahi - isliye "Cannot find name" pe build fail ho raha tha. Ab getCardSliderImages + getProductDesigns(p).length use hoga. Baaki sab same - price / count / Admin merge / wishlist / slider kuch nahi badla.
-// FIX 2026-12-11: B2B lines hatayi - Shop Retail page hai. Bulk / B2B sample wali lines yahan nahi hongi. Wo sirf B2B page me hongi.
-// FIX 2026-12-12: FOR HIM REMOVED - DISPLAY_CATEGORIES + normalize + filter + count + title se FOR HIM hataya. FOR HER tag hai, baaki sab by default HIM ke liye hai. Koi product delete nahi. Baaki sab same.
-// FIX 2026-12-12: 1) Shop header se "Estimated Total: 12-17 Days" wali lambi line hatayi - ye sirf Checkout pe hogi. 2) FOR HER badge ab sirf All / dusri categories pe dikhega - For Her category ke andar nahi, kyunki poora page hi For Her hai.
-// FIX 2026-12-12 SHOP CARD: 1) Card me delivery wali koi line nahi hai - delivery line sirf Checkout + Contact + Policies me hogi, Shop / Collections / For Her cards pe kahin nahi. 2) Card image pe onError fallback lagaya - image na mile to broken icon nahi aayega. 3) Admin fallback wallet.jpg hataya - wo file disk pe nahi hai, isliye D2-Bifold wali photo lagayi. Baaki sab same.
-// FIX 2026-12-12 SHOP HEADER: Header se "Retail delivery to Gulf / UK / USA / Europe" wali delivery line bhi hatayi - Shop header pe delivery line nahi hogi. Baaki sab same.
-// FIX 2026-12-12 SHOP HYDRATION: Wishlist localStorage se aati hai - server pe heart, browser pe heart banne se hydration mismatch aata tha. mounted state lagaya - wishlist tabhi check hogi jab browser ready ho. Wishlist buttons pe suppressHydrationWarning lagaya. Baaki sab same.
-// FIX 2026-12-13 SHOP CARD (2): 1) Card pe Price wapas lagaya - price gayab tha, sirf Designs Available dikh raha tha. 2) Left badge guard lagaya - agar badge FOR HER / FOR HIM hoga to left pe nahi dikhega, double badge nahi aayega. Baaki sab same.
-// FIX 2026-12-13 SHOP PRICE + COUNT: 1) Admin price kabhi dikhta hi nahi tha - dedupe me shop.ts wali entry pehle aati thi, Map pehli wali rakhta tha, Admin wali haar jaati thi. Ab Admin wali entry jeetegi (slug same ho to Admin price / image / detail dikhega). 2) Category pill count double gin raha tha (shop + admin jod raha tha) - ab deduped count hai, pill = grid. Baaki sab same.
-// FIX 2026-12-13 SHOP ASCII: Card button "View Product ->" ko JSX me -&gt; kiya, slider arrows ko &lt; / &gt; kiya - taake mojibake na bane. Baaki sab same.
-// FIX 2026-12-13 SHOP LUXURY CARD: 1) Card se "Click To View Designs" black strip hataya. 2) Card se lambi description hatayi - ab sirf Photo + Naam + Price. 3) "X Designs Available" line hatayi. 4) Neeche wala double Wishlist button hataya - sirf upar wala heart icon rahega. 5) Card bottom pe sirf 1 full-width View Product button. 6) Neeche wala lamba paragraph chota kiya - 1 trust line. Baaki sab same - filter / search / sort / Admin price / wishlist / slider kuch nahi badla.
 "use client";
 import { useState, useEffect, useMemo, useRef, Suspense } from "react";
 import Link from "next/link";
