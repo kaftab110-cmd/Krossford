@@ -68,7 +68,7 @@ async function compressImageFile(file: File): Promise<{ file: File; wasCompresse
     const newKB = Math.round(newFile.size / 1024);
     if (newFile.size >= file.size) return { file, wasCompressed: false, oldKB, newKB: oldKB };
     return { file: newFile, wasCompressed: true, oldKB, newKB };
-  } catch { return { file, wasCompressed: false, oldKB, newKB }; }
+  } catch { return { file, wasCompressed: false, oldKB, newKB: oldKB }; }
 }
 
 type B2BProduct = { id: string; name: string; img: string; desc: string; moq: string; tag: string; productType: string; quantity: string; unit: string; showOnB2B: boolean };
