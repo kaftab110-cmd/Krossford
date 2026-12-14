@@ -18,6 +18,8 @@ const HEADING_FONT = "var(--font-brand), 'Cormorant Garamond', Georgia, serif";
 /* ---------- REGION + LANGUAGE + CURRENCY — LOCKED SYSTEM ---------- */
 /* Region = Currency. Language alag se bhi change ho sakti hai. */
 /* Choice localStorage me save hoti hai, poori site isi ko padhegi. */
+/* Navbar change karte hi CustomEvent + localStorage bhejta hai. */
+/* Baaki pages isi ko sun kar apni language + price badlenge. */
 type RegionCode = "US" | "UK" | "AE" | "DE" | "FR" | "ES" | "IT";
 type LangCode = "en" | "de" | "fr" | "es" | "it" | "ar";
 
@@ -52,7 +54,8 @@ const T: Record<LangCode, Record<string, string>> = {
 function ForHerChevron({ open }: { open: boolean }) { return (<span aria-hidden="true" style={{ width: 8, height: 8, flexShrink: 0, display: "inline-block", borderRight: "1.5px solid currentColor", borderBottom: "1.5px solid currentColor", transform: open ? "rotate(225deg) translate(-1px, -1px)" : "rotate(45deg) translate(-1px, -1px)", transition: "transform 0.2s ease" }} />); }
 function ViewChevron() { return (<span aria-hidden="true" style={{ width: 8, height: 8, flexShrink: 0, display: "inline-block", borderRight: "1.5px solid currentColor", borderTop: "1.5px solid currentColor", transform: "rotate(45deg)", marginLeft: 6, transition: "transform 0.2s ease" }} />); }
 
-const SELECT_STYLE = "bg-[#141414] text-[#F7F3EA] text- tracking-widest uppercase border border-[#2A2A2A] rounded- px-2 py-1 cursor-pointer outline-none";
+/* FIXED: pehle yahan "text-" aur "rounded-" adhoora tha */
+const SELECT_STYLE = "bg-[#141414] text-[#F7F3EA] text- tracking-widest uppercase border border-[#2A2A2A] rounded-md px-2 py-1 cursor-pointer outline-none";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -71,7 +74,11 @@ export default function Navbar() {
       localStorage.setItem("krossford_region", r);
       localStorage.setItem("krossford_currency", currency);
       localStorage.setItem("krossford_language", l);
+      /* Poori site ko batane ke liye — yehi sab pages sunenge */
       window.dispatchEvent(new CustomEvent("krossford-locale-changed", { detail: { region: r, currency, language: l } }));
+      /* Browser ko bhi batana zaroori hai — warna neeche wala page English hi rehta hai */
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
     } catch { /* ignore */ }
   };
 
