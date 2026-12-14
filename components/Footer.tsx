@@ -40,7 +40,7 @@ export default function Footer() {
           <a href="https://www.linkedin.com/in/krossford-enterprises/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="w-8 h-8 rounded-full border border-[#D4C29A]/30 text-[#D4C29A] flex items-center justify-center text-xs hover:bg-[#D4C29A] hover:text-[#000000] transition-colors shrink-0">in</a>
         </div>
 
-        <p className="text-center text-xs text-[#F7F3EA]/50 mt-5 break-words">PayFast - 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】 - 【entity-Payoneer¦canonical_name=Payoneer】 - Wise / SWIFT (B2B Bulk Only) - Bank Alfalah - 【entity-PayPal¦canonical_name=PayPal】 (On Request)</p>
+        <p className="text-center text-xs text-[#F7F3EA]/50 mt-5 break-words">PayFast - Visa / Mastercard - Payoneer - Wise / SWIFT (B2B Bulk Only) - Bank Alfalah - PayPal (On Request)</p>
 
         <p className="text-center text-xs leading-relaxed mt-4 break-words">
           © {currentYear} <span style={{ fontFamily: HEADING_FONT }} className="text-[#F7F3EA]">KROSSFORD ENTERPRISES</span>. All Rights Reserved.
