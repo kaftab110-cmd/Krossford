@@ -10,7 +10,7 @@ export const metadata = { metadataBase: new URL("https://www.krossford.com"), ti
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${headingFont.variable} ${bodyFont.variable} overflow-x-clip`}>
-      <body suppressHydrationWarning className="bg-[#F5F1E8] text-[#14110D] min-h-screen w-full min-w-0 overflow-x-clip antialiased flex flex-col selection:bg-[#C9A96A] selection:text-[#14110D]" style={{ fontFamily: "var(--font-sans), Inter, sans-serif" }}>
+      <body suppressHydrationWarning className="bg-[#000000] text-[#F7F3EA] min-h-screen w-full min-w-0 overflow-x-clip antialiased flex flex-col selection:bg-[#D4C29A] selection:text-[#000000]" style={{ fontFamily: "var(--font-sans), 【entity-Inter¦canonical_name=Inter】, sans-serif" }}>
         <SiteShell>
           <div className="w-full min-w-0 overflow-x-clip flex-1 flex flex-col">
             <Navbar />

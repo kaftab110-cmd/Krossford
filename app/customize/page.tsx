@@ -59,9 +59,10 @@ const mapColourFromProduct = (c: string): string => {
   return c.trim();
 };
 
-const INPUT_CLS = "w-full bg-white border border-[#E8E0D0] rounded px-4 py-3 text-sm text-[#14110D] placeholder:text-[#14110D]/40 focus:border-[#C9A96A] focus:outline-none";
-const SELECT_CLS = "w-full bg-white border border-[#E8E0D0] rounded px-4 py-3 text-sm text-[#14110D] focus:border-[#C9A96A] focus:outline-none";
-const LABEL_CLS = "text-xs uppercase text-[#14110D] font-semibold";
+const INPUT_CLS = "w-full bg-[#141414] border border-[#2A2A2A] rounded px-4 py-3 text-sm text-[#F7F3EA] placeholder:text-[#F7F3EA]/40 focus:border-[#D4C29A] focus:outline-none";
+const SELECT_CLS = "w-full bg-[#141414] border border-[#2A2A2A] rounded px-4 py-3 text-sm text-[#F7F3EA] focus:border-[#D4C29A] focus:outline-none";
+const LABEL_CLS = "text-xs uppercase text-[#F7F3EA] font-semibold";
+function ViewChevron() { return (<span aria-hidden="true" style={{ width: 8, height: 8, flexShrink: 0, display: "inline-block", borderRight: "1.5px solid currentColor", borderTop: "1.5px solid currentColor", transform: "rotate(45deg)", marginLeft: 6, transition: "transform 0.2s ease" }} />); }
 
 const PRODUCT_OPTIONS = ["Leather Wallet - Bifold", "Leather Wallet - Trifold", "Slim Card Holder", "Long Wallet", "Mini Wallet", "Leather Belt", "Leather Handbag", "Leather Duffle Bag", "Leather Jacket", "Keychain", "Quran Cover Set", "Gift Box Set", "Others - Mention In Message"];
 
@@ -118,7 +119,7 @@ function CustomizeInner() {
     for (const f of files) {
       const small = await compressImageFile(f);
       const url = await uploadToSupabase(small);
-      if (url) uploadedUrls.push(`${f.name} -> ${url}`);
+      if (url) uploadedUrls.push(`${f.name} : ${url}`);
     }
     const filesText = uploadedUrls.length
       ? `\n\n--- YOUR DESIGN FILES (Supabase Links - Open To View) ---\n${uploadedUrls.join("\n")}`
@@ -165,13 +166,15 @@ function CustomizeInner() {
 
   if (sent) {
     return (
-      <main className="bg-[#F5F1E8] text-[#14110D] min-h-screen py-16 px-6 flex items-center justify-center">
-        <div className="bg-white border border-green-500/40 rounded-xl p-8 max-w-md w-full text-center space-y-3">
-          <p className="text-lg font-bold text-green-700">Customize Request Sent!</p>
-          <p className="text-sm font-bold text-[#C9A96A]">Your Reference: {ref}</p>
-          <p className="text-xs text-[#14110D]/70 leading-relaxed">We will check your design and reply on Email / WhatsApp. Please press Send on WhatsApp if it is open.</p>
-          {uploadStatus && <p className="text-xs text-green-700">{uploadStatus}</p>}
-          <button onClick={() => { setSent(false); setFiles([]); setForm({ ...form, customText: "", message: "" }); setHumanChecked(false); setMaths(makeMaths()); setMathsAnswer(""); }} className="bg-[#14110D] text-[#F5F1E8] text-xs font-bold px-5 py-3 rounded">Send Another</button>
+      <main className="bg-[#000000] text-[#F7F3EA] min-h-screen py-16 px-6 flex items-center justify-center">
+        <div className="bg-[#141414] border border-[#D4C29A]/40 rounded-xl p-8 max-w-md w-full text-center space-y-3">
+          <p className="text-xs tracking-widest uppercase text-[#D4C29A] font-bold">Thank You</p>
+          <p className="text-lg font-bold text-[#F7F3EA]" style={{ fontFamily: "var(--font-brand), 'Cormorant Garamond', Georgia, serif" }}>Customize Request Sent!</p>
+          <p className="text-sm font-bold text-[#D4C29A]">Your Reference: {ref}</p>
+          <p className="text-xs text-[#F7F3EA]/70 leading-relaxed">Made only for you. We will check your design and reply soon on Email / WhatsApp.</p>
+          <p className="text-xs text-[#F7F3EA]/60 leading-relaxed">Please press Send on WhatsApp if it is open.</p>
+          {uploadStatus && <p className="text-xs text-[#D4C29A]">{uploadStatus}</p>}
+          <button onClick={() => { setSent(false); setFiles([]); setForm({ ...form, customText: "", message: "" }); setHumanChecked(false); setMaths(makeMaths()); setMathsAnswer(""); }} className="bg-[#D4C29A] text-[#000000] text-xs font-bold px-5 py-3 rounded">Send Another</button>
         </div>
       </main>
     );
@@ -182,22 +185,33 @@ function CustomizeInner() {
   const colourSelectOptions = colourOptions.includes(form.colour) ? colourOptions : [form.colour, ...colourOptions];
 
   return (
-    <main className="bg-[#F5F1E8] text-[#14110D] min-h-screen py-12 px-4 sm:px-6">
+    <main className="bg-[#000000] text-[#F7F3EA] min-h-screen py-12 px-4 sm:px-6">
       <div className="max-w-3xl mx-auto space-y-8">
         <div className="text-center space-y-2">
-          <span className="text-xs tracking-widest uppercase text-[#C9A96A] font-bold">KROSSFORD - Make It Yours</span>
+          <span className="text-xs tracking-widest uppercase text-[#D4C29A] font-bold">KROSSFORD - Make It Yours</span>
           <h1 className="text-3xl sm:text-4xl uppercase tracking-wider" style={{ fontFamily: "var(--font-brand), 'Cormorant Garamond', Georgia, serif", fontWeight: 500 }}>Customize Your Product</h1>
-          <p className="text-sm text-[#14110D]/70 leading-relaxed max-w-xl mx-auto">Add your Name, Initials or Logo. Hand-made for you - same leather, same stitching, just yours.</p>
+          <p className="text-sm text-[#F7F3EA]/70 leading-relaxed max-w-xl mx-auto">Add your Name, Initials or Logo. Hand-made for you - same leather, same stitching, just yours.</p>
+          <p className="text-sm text-[#F7F3EA] leading-relaxed max-w-xl mx-auto">Made only for you. Your name, your style, your product.</p>
           {fromProduct && (
-            <p className="inline-block bg-[#C9A96A]/10 border border-[#C9A96A]/40 rounded-full px-4 py-2 text-xs font-bold text-[#14110D]">
+            <p className="inline-block bg-[#D4C29A]/10 border border-[#D4C29A]/40 rounded-full px-4 py-2 text-xs font-bold text-[#F7F3EA]">
               Customizing: {fromProduct} - {form.colour}{fromDesign ? ` - ${fromDesign}` : ""}
             </p>
           )}
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-white border border-[#E8E0D0] rounded-xl p-6 sm:p-8 space-y-6">
+        <div className="bg-[#141414] border border-[#D4C29A]/40 rounded-xl p-5 space-y-3 text-center">
+          <p className="text-xs tracking-widest uppercase text-[#D4C29A] font-bold">Made Only For You</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+            <div className="border border-[#2A2A2A] rounded-lg p-3"><p className="text-xs font-bold text-[#D4C29A]">Your Design</p><p className="text-xs text-[#F7F3EA]/70 mt-1 leading-relaxed">Your name, initials or logo. Exactly as you write it.</p></div>
+            <div className="border border-[#2A2A2A] rounded-lg p-3"><p className="text-xs font-bold text-[#D4C29A]">Checked First</p><p className="text-xs text-[#F7F3EA]/70 mt-1 leading-relaxed">We check your design before we make it.</p></div>
+            <div className="border border-[#2A2A2A] rounded-lg p-3"><p className="text-xs font-bold text-[#D4C29A]">Hand Made</p><p className="text-xs text-[#F7F3EA]/70 mt-1 leading-relaxed">Same leather. Same stitching. Just yours.</p></div>
+          </div>
+          <p className="text-xs text-[#F7F3EA]/60 leading-relaxed">Check spelling. Same text will be made on your product.</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="bg-[#141414] border border-[#2A2A2A] rounded-xl p-6 sm:p-8 space-y-6">
           <div className="space-y-4">
-            <p className="text-sm font-bold uppercase tracking-widest text-[#C9A96A]">1. Your Details</p>
+            <p className="text-sm font-bold uppercase tracking-widest text-[#D4C29A]">1. Your Details</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1"><label className={LABEL_CLS}>Your Name *</label><input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your Full Name" className={INPUT_CLS} /></div>
               <div className="space-y-1"><label className={LABEL_CLS}>Email *</label><input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@email.com" className={INPUT_CLS} /></div>
@@ -208,8 +222,8 @@ function CustomizeInner() {
             </div>
           </div>
 
-          <div className="border-t border-[#E8E0D0] pt-5 space-y-4">
-            <p className="text-sm font-bold uppercase tracking-widest text-[#C9A96A]">2. Which Product?</p>
+          <div className="border-t border-[#2A2A2A] pt-5 space-y-4">
+            <p className="text-sm font-bold uppercase tracking-widest text-[#D4C29A]">2. Which Product?</p>
             <div className="space-y-1"><label className={LABEL_CLS}>Select Product *</label>
               <select value={form.product} onChange={(e) => { setForm({ ...form, product: e.target.value }); setFromProduct(""); setFromDesign(""); }} className={SELECT_CLS}>
                 {productOptions.map((o) => (<option key={o}>{o}</option>))}
@@ -217,24 +231,24 @@ function CustomizeInner() {
             </div>
           </div>
 
-          <div className="border-t border-[#E8E0D0] pt-5 space-y-4">
-            <p className="text-sm font-bold uppercase tracking-widest text-[#C9A96A]">3. What To Customize?</p>
+          <div className="border-t border-[#2A2A2A] pt-5 space-y-4">
+            <p className="text-sm font-bold uppercase tracking-widest text-[#D4C29A]">3. What To Customize?</p>
             <div className="space-y-1"><label className={LABEL_CLS}>Customization Type *</label>
               <select value={form.customType} onChange={(e) => setForm({ ...form, customType: e.target.value })} className={SELECT_CLS}>
                 <option>Name / Initials</option><option>Name + Date</option><option>Logo - Upload Below</option><option>Logo + Name</option><option>Message / Quote</option><option>No Customization - Plain</option>
               </select>
             </div>
-            <div className="space-y-1"><label className={LABEL_CLS}>Your Text - Name / Initials / Message</label><input value={form.customText} onChange={(e) => setForm({ ...form, customText: e.target.value })} placeholder="e.g. A. Khan  /  AK  /  Happy Birthday" className={INPUT_CLS} /><p className="text-xs text-[#14110D]/60">Exactly as you want it on the product. Check spelling - same will be made.</p></div>
+            <div className="space-y-1"><label className={LABEL_CLS}>Your Text - Name / Initials / Message</label><input value={form.customText} onChange={(e) => setForm({ ...form, customText: e.target.value })} placeholder="e.g. A. Khan  /  AK  /  Happy Birthday" className={INPUT_CLS} /><p className="text-xs text-[#F7F3EA]/60">Exactly as you want it on the product. Check spelling - same will be made.</p></div>
             <div className="space-y-1"><label className={LABEL_CLS}>Font / Logo Style</label>
               <select value={form.fontStyle} onChange={(e) => setForm({ ...form, fontStyle: e.target.value })} className={SELECT_CLS}>
                 <option>Classic - Gold</option><option>Classic - Silver</option><option>Classic - Black / Debossed</option><option>Bold - Gold</option><option>Bold - Silver</option><option>As Per Uploaded Logo</option>
               </select>
             </div>
-            <div className="space-y-1"><label className={LABEL_CLS}>Upload Logo / Design / Reference (Optional)</label><input type="file" multiple accept="image/*,.pdf,.ai,.eps,.svg" onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, 5))} className="w-full bg-white border border-[#E8E0D0] rounded px-4 py-2.5 text-xs text-[#14110D] file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#14110D] file:text-white" />{files.length > 0 && <p className="text-xs text-green-700">{files.map((f) => f.name).join(", ")}</p>}<p className="text-xs text-[#14110D]/60">Max 5 files. Large photo will auto-compress. AI / EPS / SVG / PDF / JPG / PNG accepted.</p></div>
+            <div className="space-y-1"><label className={LABEL_CLS}>Upload Logo / Design / Reference (Optional)</label><input type="file" multiple accept="image/*,.pdf,.ai,.eps,.svg" onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, 5))} className="w-full bg-[#141414] border border-[#2A2A2A] rounded px-4 py-2.5 text-xs text-[#F7F3EA] file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#D4C29A] file:text-[#000000]" />{files.length > 0 && <p className="text-xs text-[#D4C29A]">{files.map((f) => f.name).join(", ")}</p>}<p className="text-xs text-[#F7F3EA]/60">Max 5 files. Large photo will auto-compress. AI / EPS / SVG / PDF / JPG / PNG accepted.</p></div>
           </div>
 
-          <div className="border-t border-[#E8E0D0] pt-5 space-y-4">
-            <p className="text-sm font-bold uppercase tracking-widest text-[#C9A96A]">4. Leather &amp; Colour</p>
+          <div className="border-t border-[#2A2A2A] pt-5 space-y-4">
+            <p className="text-sm font-bold uppercase tracking-widest text-[#D4C29A]">4. Leather &amp; Colour</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1"><label className={LABEL_CLS}>Leather</label><select value={form.leather} onChange={(e) => setForm({ ...form, leather: e.target.value })} className={SELECT_CLS}><option>Full-Grain Cow Leather</option><option>Sheep Leather</option><option>Goat Leather</option><option>Suede Leather</option><option>Buffalo Leather</option><option>Not Sure - Recommend Me</option></select></div>
               <div className="space-y-1"><label className={LABEL_CLS}>Colour</label><select value={form.colour} onChange={(e) => setForm({ ...form, colour: e.target.value })} className={SELECT_CLS}>{colourSelectOptions.map((o) => (<option key={o}>{o}</option>))}</select></div>
@@ -250,15 +264,15 @@ function CustomizeInner() {
 
           <div style={{ position: "absolute", left: "-9999px", height: 1, overflow: "hidden" }} aria-hidden="true"><label>Website</label><input type="text" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} tabIndex={-1} autoComplete="off" /></div>
 
-          <div className="bg-[#F5F1E8] border border-[#C9A96A]/40 rounded-xl p-4 space-y-3">
-            <p className="text-xs uppercase tracking-widest text-[#C9A96A] font-bold">Human Verification</p>
-            <label className="flex items-center gap-3 cursor-pointer bg-white border border-[#E8E0D0] rounded-lg px-4 py-3"><input type="checkbox" checked={humanChecked} onChange={(e) => setHumanChecked(e.target.checked)} className="w-5 h-5 accent-[#C9A96A]" /><span className="text-sm text-[#14110D]">I&apos;m not a robot</span></label>
-            <div className="flex items-center gap-3"><span className="text-sm bg-white border border-[#E8E0D0] rounded-lg px-4 py-3 whitespace-nowrap text-[#14110D]">{maths.a} + {maths.b} = ?</span><input type="number" value={mathsAnswer} onChange={(e) => setMathsAnswer(e.target.value)} placeholder="Answer" required className="flex-1 bg-white border border-[#E8E0D0] rounded-lg px-4 py-3 text-sm text-[#14110D] placeholder:text-[#14110D]/40 focus:border-[#C9A96A] focus:outline-none" /><button type="button" onClick={() => { setMaths(makeMaths()); setMathsAnswer(""); }} className="text-xs underline text-[#14110D]/70">New Q</button></div>
-            {msg && <p className="text-xs text-red-500">{msg}</p>}
+          <div className="bg-[#000000] border border-[#D4C29A]/40 rounded-xl p-4 space-y-3">
+            <p className="text-xs uppercase tracking-widest text-[#D4C29A] font-bold">Human Verification</p>
+            <label className="flex items-center gap-3 cursor-pointer bg-[#141414] border border-[#2A2A2A] rounded-lg px-4 py-3"><input type="checkbox" checked={humanChecked} onChange={(e) => setHumanChecked(e.target.checked)} className="w-5 h-5 accent-[#D4C29A]" /><span className="text-sm text-[#F7F3EA]">I&apos;m not a robot</span></label>
+            <div className="flex items-center gap-3"><span className="text-sm bg-[#141414] border border-[#2A2A2A] rounded-lg px-4 py-3 whitespace-nowrap text-[#F7F3EA]">{maths.a} + {maths.b} = ?</span><input type="number" value={mathsAnswer} onChange={(e) => setMathsAnswer(e.target.value)} placeholder="Answer" required className="flex-1 bg-[#141414] border border-[#2A2A2A] rounded-lg px-4 py-3 text-sm text-[#F7F3EA] placeholder:text-[#F7F3EA]/40 focus:border-[#D4C29A] focus:outline-none" /><button type="button" onClick={() => { setMaths(makeMaths()); setMathsAnswer(""); }} className="text-xs underline text-[#F7F3EA]/70">New Q</button></div>
+            {msg && <p className="text-xs text-[#D4C29A]">{msg}</p>}
           </div>
 
-          {uploadStatus && <p className="text-xs text-green-700 text-center">{uploadStatus}</p>}
-          <button type="submit" disabled={sending} className="w-full bg-[#14110D] text-[#F5F1E8] font-bold text-xs uppercase tracking-widest py-4 rounded hover:bg-[#C9A96A] hover:text-[#14110D]">{sending ? "Uploading + Sending... Please Wait..." : "Send Customize Request -&gt;"}</button>
+          {uploadStatus && <p className="text-xs text-[#D4C29A] text-center">{uploadStatus}</p>}
+          <button type="submit" disabled={sending} className="w-full bg-[#D4C29A] text-[#000000] font-bold text-xs uppercase tracking-widest py-4 rounded hover:bg-[#F7F3EA] inline-flex items-center justify-center">{sending ? "Uploading + Sending... Please Wait..." : <>Send Customize Request <ViewChevron /></>}</button>
         </form>
       </div>
     </main>
@@ -267,7 +281,7 @@ function CustomizeInner() {
 
 export default function CustomizePage() {
   return (
-    <Suspense fallback={<main className="bg-[#F5F1E8] text-[#14110D] min-h-screen py-16 px-6 flex items-center justify-center"><p className="text-sm text-[#14110D]/70">Loading...</p></main>}>
+    <Suspense fallback={<main className="bg-[#000000] text-[#F7F3EA] min-h-screen py-16 px-6 flex items-center justify-center"><p className="text-sm text-[#F7F3EA]/70">Loading...</p></main>}>
       <CustomizeInner />
     </Suspense>
   );
