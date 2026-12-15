@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 import Link from "next/link";
 
 // CRAFTSMANSHIP - NEW PAGE - FINAL
 // RULE: Sirf KROSSFORD hi hoga - Factory / Manufacturer / Partner / Origin - Kuch NAHI likha
 // Handstitched - Sirf Customize / Demand par - Baaki jagah Handcrafted / Handmade
-// No 【entity-DHL¦canonical_name=DHL】 - Sirf Fastest Delivery / Courier
+// No DHL - Sirf Fastest Delivery / Courier
 // No Price - Is page me price NAHI hai - Price DEMO / Deal ke baad hi Shop me hoga
 
 const STEPS = [

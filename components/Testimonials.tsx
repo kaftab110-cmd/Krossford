@@ -1,4 +1,4 @@
-import SafeImage from "./SafeImage";
+﻿import SafeImage from "./SafeImage";
 import { findProductBySlug } from "@/lib/data/shop";
 
 // SYNC FIX: Testimonial ki photo ab hardcode nahi hai - sirf product slug likha hai, photo lib/data/shop.ts se aayegi.
@@ -14,7 +14,7 @@ const testimonials = [
     rating: 5,
   },
   {
-    name: "【entity-Sarah Khan¦canonical_name=Sarah Khan】",
+    name: "Sarah Khan",
     role: "Verified Customer - Punjab, Pakistan",
     text: "Ordered the duffle bag for my husband. Packaging, finishing, everything feels like a luxury brand. Highly recommended.",
     productSlug: "travel-duffle-bag",

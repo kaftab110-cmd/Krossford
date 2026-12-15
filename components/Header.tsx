@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -16,7 +16,7 @@ const navLinks = [
 const tickerItems = [
   "100% Genuine Leather - Hide As Confirmed In Writing (Cow / Buffalo / Sheep / Goat / Camel) - Sample Before Bulk",
   "Wholesale: Leather Jacket - MOQ 50+ | Biker Suit - MOQ 25+ - Get Quote",
-  "Ships to USA / UK / EU - PAYFAST - 【entity-VISA¦canonical_name=VISA】 / 【entity-MASTERCARD¦canonical_name=MASTERCARD】 | 【entity-PAYONEER¦canonical_name=PAYONEER】 | WISE / SWIFT | BANK ALFALAH",
+  "Ships to USA / UK / EU - PAYFAST - VISA / MASTERCARD | PAYONEER | WISE / SWIFT | BANK ALFALAH",
 ];
 
 // Social links - PENDING - Real Links Will Be Added Later - Keep # for now

@@ -1,4 +1,4 @@
-// FOLDER: components
+﻿// FOLDER: components
 // FILE: AIChatbot.tsx - KROSSFORD FINAL - VERIFIED 2026-12-09 - NO CHANGE NEEDED
 // FIX 2026-12-13: 1) Chat box ki tooti hui classes "sm:w-" + "h-" -> "sm:w-" + "h-" - pehle size apply hi nahi ho rahi thi, mobile pe box bigad raha tha. 2) Header se fake "Online" hataya -> "Replies on working hours" - team har waqt online nahi hoti, jhootha dawa nahi karna.
 // FIX 2026-12-13 HUMAN LOOK: "Ask Krossford AI" -> "Chat With Us", "KROSSFORD AI Assistant" -> "Krossford - Chat With Us", emoji 💬 📷 ✅ ➤ hatake saaf lafz lagaye. Buyer ko AI-bani website nahi, human team wali website lagegi. Chat / WhatsApp ka kaam same hai. Baaki sab same.
@@ -32,11 +32,11 @@ export default function AIChatbot() {
     if (lower.includes("b2c") || lower.includes("single")) return `Single-piece orders are available. Retail: Minimum Order $99.99 • 100% Advance • Delivery via Standard / Express / Economy courier service - Delivery charges confirmed in writing before payment.`;
     if (lower.includes("sample")) return "Paid samples are available. Sample First - Bulk order confirmed only after Sample Approval. Sample price and details will be confirmed in writing in your quotation.";
     if (lower.includes("shipment") || lower.includes("delivery") || lower.includes("shipping") || lower.includes("total") || lower.includes("courier")) return "Shipping and delivery charges are separate, not included in the product price, and will be confirmed in writing before payment. Your tracking number will be shared after dispatch. Estimated Total: Retail 12-17 Working Days • Bulk 30-45 Working Days After Order Confirmation (Sample Approved).";
-    if (lower.includes("custom") || lower.includes("engrav") || lower.includes("logo") || lower.includes("design") || lower.includes("photo") || lower.includes("image") || lower.includes("glove")) return `Thanks for your design! For ${q}, custom names, engraving, and logos are available. Extra charges may apply and will be confirmed in writing with your order. You can also send the design on 【entity-WhatsApp¦canonical_name=WhatsApp】.`;
+    if (lower.includes("custom") || lower.includes("engrav") || lower.includes("logo") || lower.includes("design") || lower.includes("photo") || lower.includes("image") || lower.includes("glove")) return `Thanks for your design! For ${q}, custom names, engraving, and logos are available. Extra charges may apply and will be confirmed in writing with your order. You can also send the design on WhatsApp.`;
     if (lower.includes("payment") || lower.includes("pay")) return "Payment Terms: Retail - 100% Advance • Wholesale - 50% Advance + 50% Before Dispatch. Payment details will be shared on WhatsApp / Email after your order is confirmed in writing.";
     const found = products.find(p => lower.includes(p.name.toLowerCase().split(" ")[0]));
     if (found) return `${found.name} - ${found.description || found.category}. Please check the Product Page for final price, colour and designs. Select a colour and add it to your cart.`;
-    return "You can select a product from the Shop page and check out, or place an order on 【entity-WhatsApp¦canonical_name=WhatsApp】. Would you like information about pricing, wholesale orders, samples, or shipping?";
+    return "You can select a product from the Shop page and check out, or place an order on WhatsApp. Would you like information about pricing, wholesale orders, samples, or shipping?";
   };
   const handleSend = async () => {
     if (!input.trim() && !pendingImage) return;

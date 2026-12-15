@@ -1,7 +1,7 @@
-// app/terms/page.tsx - FINAL - CHECKED December 9, 2026
+﻿// app/terms/page.tsx - FINAL - CHECKED December 9, 2026
 // AUDIT RESULT: Ye file SAHI hai - Isme koi badi galti nahi hai
 // - Date sahi hai: December 9, 2026
-// - Payment list sahi hai: PayFast - 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】, 【entity-Payoneer¦canonical_name=Payoneer】, Wise / SWIFT - B2B Bulk Only, Bank Alfalah, 【entity-PayPal¦canonical_name=PayPal】 - On Request
+// - Payment list sahi hai: PayFast - Visa / Mastercard, Payoneer, Wise / SWIFT - B2B Bulk Only, Bank Alfalah, PayPal - On Request
 // - MOQ sahi hai: Jackets 50+ / Biker Suit 25+ Sets / Bags-Belts-Wallets 100+
 // - Retail Minimum $99.99 + Add-On rule sahi hai
 // - Governing Law sahi hai: Laws of Pakistan
@@ -34,14 +34,14 @@ export default function TermsPage() {
           <section className="rounded-lg border border-amber-400/40 bg-amber-400/10 p-6">
             <h2 className="text-lg font-semibold text-white mb-3">Please Read Before You Order</h2>
             <p className="text-zinc-200 text-xs sm:text-sm leading-relaxed">
-              By placing an order on krossford.com or on 【entity-WhatsApp¦canonical_name=WhatsApp】, you agree to these Terms &amp; Conditions. All products are finished products, custom made on demand in 100% Premium Original Leather — inside and outside. Nothing is readymade stock unless clearly stated on the product page.
+              By placing an order on krossford.com or on WhatsApp, you agree to these Terms &amp; Conditions. All products are finished products, custom made on demand in 100% Premium Original Leather — inside and outside. Nothing is readymade stock unless clearly stated on the product page.
             </p>
           </section>
 
           <section className="rounded-lg border border-yellow-500/10 bg-zinc-950 p-6">
             <h2 className="text-lg font-semibold text-white mb-3">1. Who We Are</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              KROSSFORD Enterprises (&quot;KROSSFORD&quot;, &quot;we&quot;, &quot;us&quot;) sells premium leather finished products through krossford.com and 【entity-WhatsApp¦canonical_name=WhatsApp】. By using our website or placing an order, you agree to these Terms. If you do not agree, please do not place an order.
+              KROSSFORD Enterprises (&quot;KROSSFORD&quot;, &quot;we&quot;, &quot;us&quot;) sells premium leather finished products through krossford.com and WhatsApp. By using our website or placing an order, you agree to these Terms. If you do not agree, please do not place an order.
             </p>
           </section>
 
@@ -85,7 +85,7 @@ export default function TermsPage() {
             <h2 className="text-lg font-semibold text-white mb-3">6. Pricing &amp; Payment Methods</h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
               Prices shown on the website are product prices only. Shipping, delivery, VAT, customs duty, clearance charges and any buyer-country taxes are NOT included in the product price, unless clearly confirmed in writing. Currency shown on the website is for display only — base price is in USD.<br />
-              <b className="text-zinc-200">Accepted payment methods:</b> PayFast - 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】, 【entity-Payoneer¦canonical_name=Payoneer】, Wise / SWIFT - B2B Bulk Only, Bank Alfalah, 【entity-PayPal¦canonical_name=PayPal】 - On Request. Payment details are shared on 【entity-WhatsApp¦canonical_name=WhatsApp】 after order confirmation. We never ask for your card number, CVV or bank password on 【entity-WhatsApp¦canonical_name=WhatsApp】 or email.
+              <b className="text-zinc-200">Accepted payment methods:</b> PayFast - Visa / Mastercard, Payoneer, Wise / SWIFT - B2B Bulk Only, Bank Alfalah, PayPal - On Request. Payment details are shared on WhatsApp after order confirmation. We never ask for your card number, CVV or bank password on WhatsApp or email.
             </p>
           </section>
 
@@ -155,3 +155,4 @@ export default function TermsPage() {
     </main>
   );
 }
+

@@ -1,19 +1,19 @@
-import LegalNav from "@/components/LegalNav";
+﻿import LegalNav from "@/components/LegalNav";
 import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Payment Methods | KROSSFORD Enterprises",
-  description: "Retail 100% Secure Advance Payment | Wholesale 50% Advance - 50% Before Dispatch. PayFast 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】 PRIMARY, 【entity-Payoneer¦canonical_name=Payoneer】 FALLBACK, Wise / SWIFT B2B Bulk 50+ only, Bank Alfalah Bank Transfer, 【entity-PayPal¦canonical_name=PayPal】 On Request.",
+  description: "Retail 100% Secure Advance Payment | Wholesale 50% Advance - 50% Before Dispatch. PayFast Visa / Mastercard PRIMARY, Payoneer FALLBACK, Wise / SWIFT B2B Bulk 50+ only, Bank Alfalah Bank Transfer, PayPal On Request.",
 };
 
 // PAYMENT - BLUEPRINT v3 - LOCKED - ENGLISH ONLY - app/payment-policy/page.tsx
-// PRIMARY: PayFast - 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】
-// FALLBACK: 【entity-Payoneer¦canonical_name=Payoneer】
+// PRIMARY: PayFast - Visa / Mastercard
+// FALLBACK: Payoneer
 // B2B BULK 50+ ONLY: Wise / SWIFT
 // BANK TRANSFER: Bank Alfalah
-// 【entity-PayPal¦canonical_name=PayPal】: On Request only via authorized payment partner - never share 【entity-PayPal¦canonical_name=PayPal】 account details publicly
-// REMOVED: 【entity-Western Union¦canonical_name=Western Union】 - everywhere
+// PayPal: On Request only via authorized payment partner - never share PayPal account details publicly
+// REMOVED: Western Union - everywhere
 
 export default function PaymentPage() {
   return (
@@ -35,7 +35,7 @@ export default function PaymentPage() {
               We accept only the methods below. We do not accept Stripe, Apple Pay, Klarna, or Bancontact. If anyone asks you to pay by any other method using our name, please do not pay and contact us on WhatsApp immediately.
             </p>
             <ul className="mt-4 space-y-3 text-xs sm:text-sm text-zinc-300">
-              <li><strong className="text-white">PRIMARY — PayFast:</strong> 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】. For retail and wholesale orders.</li>
+              <li><strong className="text-white">PRIMARY — PayFast:</strong> Visa / Mastercard. For retail and wholesale orders.</li>
               <li><strong className="text-white">FALLBACK — Payoneer:</strong> If PayFast is not available for your order, we will share Payoneer details.</li>
               <li><strong className="text-white">B2B BULK 50+ ONLY — Wise / SWIFT:</strong> For B2B bulk orders of 50+ units only. Not for retail single-piece orders.</li>
               <li><strong className="text-white">BANK TRANSFER — Bank Alfalah:</strong> Direct bank transfer. Details are shared after you confirm your order on WhatsApp.</li>

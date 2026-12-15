@@ -1,4 +1,4 @@
-/* KROSSFORD - GLOBAL LOCK - DO NOT CHANGE WITHOUT CHANGING WHOLE SITE */
+﻿/* KROSSFORD - GLOBAL LOCK - DO NOT CHANGE WITHOUT CHANGING WHOLE SITE */
 /* 1 COLOUR - 1 FONT - 1 SIGN - SAME ON EVERY PAGE */
 /* Page: #000000 | Card: #141414 | Text: #F7F3EA | Gold: #D4C29A | Border: #2A2A2A */
 /* Heading Font: Cormorant Garamond | Body Font: Inter | Sign: Thin Chevron Only */
@@ -12,7 +12,7 @@
   --color-card: #141414;
   --color-card-border: #2A2A2A;
   --font-brand: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "【entity-Inter¦canonical_name=Inter】", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
