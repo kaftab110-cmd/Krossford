@@ -1,4 +1,4 @@
-// FOLDER: app/cart
+﻿// FOLDER: app/cart
 // FILE: page.tsx - KROSSFORD FINAL - 2B LOCKED
 // FIX CART 2B: Theme Pure Black + Champagne, thin chevron only, no entity tags, locale price conversion, no B2B MOQ in Cart, no Roman Urdu, no long delivery line.
 "use client";

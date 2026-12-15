@@ -55,7 +55,7 @@ function ForHerChevron({ open }: { open: boolean }) { return (<span aria-hidden=
 function ViewChevron() { return (<span aria-hidden="true" style={{ width: 8, height: 8, flexShrink: 0, display: "inline-block", borderRight: "1.5px solid currentColor", borderTop: "1.5px solid currentColor", transform: "rotate(45deg)", marginLeft: 6, transition: "transform 0.2s ease" }} />); }
 
 /* FIXED: pehle yahan "text-" aur "rounded-" adhoora tha */
-const SELECT_STYLE = "bg-[#141414] text-[#F7F3EA] text- tracking-widest uppercase border border-[#2A2A2A] rounded-md px-2 py-1 cursor-pointer outline-none";
+const SELECT_STYLE = "bg-[#141414] text-[#F7F3EA] text-xs tracking-widest uppercase border border-[#2A2A2A] rounded-md px-2 py-1 cursor-pointer outline-none";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -119,7 +119,7 @@ export default function Navbar() {
     <header className="relative w-full min-w-0 overflow-x-clip bg-[#000000] border-b border-[#2A2A2A]">
       {/* TOP BAR — REGION + LANGUAGE */}
       <div className="w-full border-b border-[#2A2A2A] bg-[#000000]">
-        <div className="max-w-7xl mx-auto px-4 lg:px-6 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text- tracking-widest uppercase">
+        <div className="max-w-7xl mx-auto px-4 lg:px-6 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs tracking-widest uppercase">
           <span className="text-[#F7F3EA]/70 hidden sm:block">{t.topLeft}</span>
           <div className="flex items-center gap-4 ml-auto">
             <label className="flex items-center gap-2 text-[#F7F3EA]/70"><span>{t.region}</span><select suppressHydrationWarning value={mounted ? region : "US"} onChange={(e) => onRegionChange(e.target.value as RegionCode)} className={SELECT_STYLE} aria-label="Region">{REGIONS.map((r) => (<option key={r.code} value={r.code}>{r.label}</option>))}</select></label>
