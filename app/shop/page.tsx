@@ -5,6 +5,7 @@ import { useState, useEffect, useMemo, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { products, MAIN_CATEGORIES, getProductsBySubCategory, getProductDesigns, getCardSliderImages, getSubCategoriesForCategory, getCategoryFromSlug, getSubCategoryFromSlug, categorySlug, subCategorySlug, resolveCategory, resolveAlsoShowInMain, resolveMainCategory } from "@/lib/data/shop";
+import { useKrossfordLocale, type LangCode } from "@/lib/locale";
 export const dynamic = "force-dynamic";
 const WISHLIST_KEY = "krossford_wishlist";
 const DISPLAY_CATEGORIES = ["All", "For Her", ...MAIN_CATEGORIES] as string[];
@@ -16,12 +17,8 @@ const getProductMain = (p: any): string => resolveMainCategory(p) || normalizeDi
 const isBikersByName = (p: any): boolean => { if (p?.subCategory) return false; const n = String(p.name || "").toLowerCase(); return n.includes("glove") || n.includes("vest") || n.includes("suit") || n.includes("guard"); };
 const mergeShopAndAdmin = (shopList: any[], adminList: any[]): any[] => { const m = new Map<string, any>(); shopList.forEach((p: any) => { if (p?.slug) m.set(p.slug, p); }); adminList.forEach((p: any) => { if (p?.slug) m.set(p.slug, { ...m.get(p.slug), ...p }); }); return [...m.values()]; };
 
-/* ---------- REGION + LANGUAGE + CURRENCY — SAME AS NAVBAR ---------- */
-/* Navbar localStorage me save karta hai: krossford_currency + krossford_language */
-/* Shop usi ko padhti hai, aur krossford-locale-changed event par update hoti hai. */
-type LangCode = "en" | "de" | "fr" | "es" | "it" | "ar";
-const RATES: Record<string, number> = { USD: 1, GBP: 0.79, EUR: 0.92, AED: 3.67 };
-const SYMBOLS: Record<string, string> = { USD: "$", GBP: "£", EUR: "€", AED: "AED " };
+/* ---------- REGION + LANGUAGE + CURRENCY — CENTRAL locale.ts SE ---------- */
+/* Navbar / Homepage / Shop — teeno ek hi signal sunte hain. Alag localStorage nahi. */
 const SHOP_T: Record<LangCode, Record<string, string>> = {
   en: { shopCollection: "Shop Collection", forHerCollection: "For Her Collection", curatedForHer: "Curated For Her", products: "Products", handcrafted: "Handcrafted - Genuine Leather", searchPlaceholder: "Search products - wallet, tote, crossbody...", sort: "Sort:", featured: "Featured", nameAZ: "Name: A to Z", showingFor: "Showing results for", in: "in", noFound: "No products found for", tryAnother: "Try another search or category.", viewProduct: "View Product", save: "Save", saved: "Saved", prevPhoto: "Previous photo", nextPhoto: "Next photo", goToPhoto: "Go to photo", removeWish: "Remove from wishlist", saveWish: "Save to wishlist", all: "All", trust: "Handcrafted Full-Grain Leather — Checked Before Dispatch — Leather Type Confirmed In Writing", loading: "Loading products - Handcrafted - Genuine Leather" },
   de: { shopCollection: "Shop Kollektion", forHerCollection: "Für Sie Kollektion", curatedForHer: "Kuratiert Für Sie", products: "Produkte", handcrafted: "Handgefertigt - Echtes Leder", searchPlaceholder: "Produkte suchen - Geldbörse, Tasche, Umhängetasche...", sort: "Sortieren:", featured: "Empfohlen", nameAZ: "Name: A bis Z", showingFor: "Ergebnisse für", in: "in", noFound: "Keine Produkte gefunden für", tryAnother: "Versuchen Sie eine andere Suche oder Kategorie.", viewProduct: "Produkt Ansehen", save: "Speichern", saved: "Gespeichert", prevPhoto: "Vorheriges Foto", nextPhoto: "Nächstes Foto", goToPhoto: "Zu Foto", removeWish: "Von Wunschliste entfernen", saveWish: "Zur Wunschliste", all: "Alle", trust: "Handgefertigtes Vollnarbenleder — Vor Versand Geprüft — Ledertyp Schriftlich Bestätigt", loading: "Produkte werden geladen - Handgefertigt - Echtes Leder" },
@@ -30,37 +27,12 @@ const SHOP_T: Record<LangCode, Record<string, string>> = {
   it: { shopCollection: "Collezione Negozio", forHerCollection: "Collezione Per Lei", curatedForHer: "Selezione Per Lei", products: "Prodotti", handcrafted: "Fatto A Mano - Vera Pelle", searchPlaceholder: "Cerca prodotti - portafoglio, borsa, tracolla...", sort: "Ordina:", featured: "In Evidenza", nameAZ: "Nome: A a Z", showingFor: "Risultati per", in: "in", noFound: "Nessun prodotto trovato per", tryAnother: "Prova unaltra ricerca o categoria.", viewProduct: "Vedi Prodotto", save: "Salva", saved: "Salvato", prevPhoto: "Foto precedente", nextPhoto: "Foto successiva", goToPhoto: "Vai alla foto", removeWish: "Rimuovi dalla lista", saveWish: "Salva nella lista", all: "Tutto", trust: "Pelle Pieno Fiore Fatta A Mano — Controllata Prima Della Spedizione — Tipo Di Pelle Confermato Per Iscritto", loading: "Caricamento prodotti - Fatto A Mano - Vera Pelle" },
   ar: { shopCollection: "تشكيلة المتجر", forHerCollection: "تشكيلة لها", curatedForHer: "اختيار خاص لها", products: "منتجات", handcrafted: "صناعة يدوية - جلد أصلي", searchPlaceholder: "ابحث عن منتجات - محفظة، حقيبة، حقيبة كتف...", sort: "ترتيب:", featured: "مميز", nameAZ: "الاسم: من أ إلى ي", showingFor: "عرض نتائج لـ", in: "في", noFound: "لم يتم العثور على منتجات لـ", tryAnother: "جرب بحثا أو فئة أخرى.", viewProduct: "عرض المنتج", save: "حفظ", saved: "تم الحفظ", prevPhoto: "الصورة السابقة", nextPhoto: "الصورة التالية", goToPhoto: "الذهاب إلى الصورة", removeWish: "إزالة من قائمة الأمنيات", saveWish: "حفظ في قائمة الأمنيات", all: "الكل", trust: "جلد طبيعي كامل الحبة مصنوع يدويا — تم الفحص قبل الشحن — نوع الجلد مؤكد كتابيا", loading: "جار تحميل المنتجات - صناعة يدوية - جلد أصلي" },
 };
-function useShopLocale() {
-  const [currency, setCurrency] = useState("USD");
-  const [lang, setLang] = useState<LangCode>("en");
-  useEffect(() => {
-    const read = () => {
-      try {
-        const c = localStorage.getItem("krossford_currency") || "USD";
-        const l = (localStorage.getItem("krossford_language") || "en") as LangCode;
-        setCurrency(c); setLang(SHOP_T[l] ? l : "en");
-      } catch {}
-    };
-    read();
-    const onChange = () => read();
-    window.addEventListener("krossford-locale-changed", onChange);
-    window.addEventListener("storage", onChange);
-    return () => { window.removeEventListener("krossford-locale-changed", onChange); window.removeEventListener("storage", onChange); };
-  }, []);
-  const formatPrice = (usd: number) => {
-    const rate = RATES[currency] || 1;
-    const sym = SYMBOLS[currency] || "$";
-    const val = usd * rate;
-    const shown = currency === "AED" ? Math.round(val) : val.toFixed(2);
-    return `${sym}${shown} ${currency}`;
-  };
-  return { currency, lang, t: SHOP_T[lang], formatPrice };
-}
 
 function ViewChevron() { return (<span aria-hidden="true" style={{ width: 8, height: 8, flexShrink: 0, display: "inline-block", borderRight: "1.5px solid currentColor", borderTop: "1.5px solid currentColor", transform: "rotate(45deg)", marginLeft: 6, transition: "transform 0.2s ease" }} />); }
 function SliderChevron({ dir }: { dir: "left" | "right" }) { return (<span aria-hidden="true" style={{ width: 9, height: 9, flexShrink: 0, display: "inline-block", borderLeft: dir === "left" ? "1.5px solid currentColor" : "none", borderBottom: dir === "left" ? "1.5px solid currentColor" : "none", borderRight: dir === "right" ? "1.5px solid currentColor" : "none", borderTop: dir === "right" ? "1.5px solid currentColor" : "none", transform: "rotate(45deg)" }} />); }
 function ShopPageInner() {
-  const { formatPrice, t } = useShopLocale();
+  const { language, price: formatPrice } = useKrossfordLocale();
+  const t = SHOP_T[language] || SHOP_T.en;
   const searchParams = useSearchParams(); const router = useRouter(); const pathname = usePathname();
   const urlCategory = searchParams.get("category") || "All"; const urlSearch = searchParams.get("search") || ""; const urlSub = searchParams.get("sub") || "All";
   const [activeCategory, setActiveCategory] = useState(() => normalizeDisplayCategory(urlCategory)); const [activeSub, setActiveSub] = useState(urlSub); const [searchQuery, setSearchQuery] = useState(urlSearch);
